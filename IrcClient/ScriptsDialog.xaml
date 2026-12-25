@@ -30,7 +30,7 @@
     <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
       <CheckBox x:Name="ActiveBox" Content="{local:T Text='Aktiv'}" IsEnabled="False" Click="OnActiveClick" />
       <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" MaxLines="4" />
-      <TextBlock Text="{local:T Text='Skripte laufen mit deinen Rechten. Python und Tcl können auf deine Dateien zugreifen, nutze also nur Skripte, denen du vertraust.'}"
+      <TextBlock Text="{local:T Text='Skripte laufen mit deinen Rechten. Python kann auf deine Dateien zugreifen, nutze also nur Skripte, denen du vertraust.'}"
                  TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
   </Grid>

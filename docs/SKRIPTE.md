@@ -7,13 +7,12 @@ Die Endung bestimmt die Sprache.
 | --- | --- | --- |
 | `.py` | Python 3.4 mit einigen neueren Funktionen wie f-Strings | IronPython, mit Standardbibliothek. Pakete mit C-Code wie NumPy laufen nicht. |
 | `.js` | Aktuelles JavaScript | Jint, ohne direkten Zugriff auf Dateien und Netz |
-| `.tcl` | Tcl | Eagle |
 | `.mrc` | Aliase, Ereignisse und Menüs im mIRC-Format, ohne `if` und Variablen | eingebaut |
 
 Jedes Skript läuft in einem eigenen Thread. Dauert ein Aufruf länger als 5 Sekunden, wird er abgebrochen.
 Pro Skript sind 30 Befehle oder Nachrichten pro Minute möglich.
 
-**Skripte laufen mit den Rechten des Nutzers.** Python und Tcl können Dateien lesen und Programme starten.
+**Skripte laufen mit den Rechten des Nutzers.** Python kann Dateien lesen und Programme starten.
 Will ein Skript mit `/dcc send` eine Datei verschicken, fragt der Client vorher nach.
 
 ## Systemdaten senden
@@ -33,8 +32,6 @@ Was nicht lesbar ist, fehlt in der Zeile.
 
 ## Das Objekt `irc`
 
-Python und JavaScript schreiben `irc.msg(ziel, text)`, Tcl schreibt `irc msg ziel text`.
-
 | Aufruf | Bedeutung |
 | --- | --- |
 | `command(name, funktion)` | Neuer Befehl `/name` |
@@ -45,8 +42,7 @@ Python und JavaScript schreiben `irc.msg(ziel, text)`, Tcl schreibt `irc msg zie
 | `exec(zeile)` | Führt eine Eingabezeile aus, z. B. `/join #test` |
 | `echo(text)` | Zeigt Text nur bei dir an |
 | `users(channel)`, `channels()` | Listen |
-| `me`, `network`, `channel` | Eigener Nick, Netz, aktueller Channel (in Tcl `irc me` usw.) |
+| `me`, `network`, `channel` | Eigener Nick, Netz, aktueller Channel |
 
-In Python und JavaScript erhält die Funktion ein Ereignis `e` mit `e.nick`, `e.channel`, `e.text`, `e.args` und `e.reply(text)`.
-In Tcl erhält die Prozedur die drei Argumente `nick channel text`. Bei privaten Nachrichten ist der Channel leer.
+Die Funktion erhält ein Ereignis `e` mit `e.nick`, `e.channel`, `e.text`, `e.args` und `e.reply(text)`.
 Bei `nick` ist der Text der neue Name, bei `kick` ist der Nick die hinausgeworfene Person.

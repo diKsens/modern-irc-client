@@ -13,7 +13,7 @@ Moderner IRC-Client nach RFC 2812 für Windows und Linux, gebaut mit [Uno Platfo
 - Modernes Chat-Layout mit Avataren und gruppierten Nachrichten, wahlweise kompakt wie mIRC
 - Vorschau für Bilder, Videos und Links direkt im Chat
 - Bilder, lange Texte und Code auf einen selbst gewählten Server hochladen und als Link teilen (ShareX-Dateien), siehe [docs/TEILEN.md](docs/TEILEN.md)
-- Skripte in Python, JavaScript, Tcl und im mIRC-Format, siehe [docs/SKRIPTE.md](docs/SKRIPTE.md)
+- Skripte in Python, JavaScript und im mIRC-Format, siehe [docs/SKRIPTE.md](docs/SKRIPTE.md)
 - Oberfläche auf Deutsch und Englisch, weitere Sprachen als eigene Datei, siehe [docs/SPRACHEN.md](docs/SPRACHEN.md)
 - Antworten mit Zitat und Reaktionen, ohne zusätzliche Zeilen für andere Clients, siehe unten
 - Chatliste nach Netzen oder in eigenen Ordnern über alle Netze, mit angehefteten Chats, siehe unten

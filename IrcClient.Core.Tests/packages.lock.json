@@ -134,18 +134,11 @@
       "ircclient.scripting": {
         "type": "Project",
         "dependencies": {
-          "Eagle.DotNet.Standard.2.1": "[1.0.8734.30319, )",
           "IrcClient.Core": "[1.0.0, )",
           "IronPython": "[3.4.2, )",
           "IronPython.StdLib": "[3.4.2, )",
           "Jint": "[4.18.2, )"
         }
-      },
-      "Eagle.DotNet.Standard.2.1": {
-        "type": "CentralTransitive",
-        "requested": "[1.0.8734.30319, )",
-        "resolved": "1.0.8734.30319",
-        "contentHash": "ye9O8zhw+W943MLKt+6CKDu+WEmO78hQ3/BP1NDfvBKasIDtOXxKQ9WgGnF0HDEasDfihVBCirI9jdZs0G35Vg=="
       },
       "IronPython": {
         "type": "CentralTransitive",

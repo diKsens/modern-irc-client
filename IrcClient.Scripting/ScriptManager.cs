@@ -35,20 +35,6 @@ public sealed class ScriptManager(string folder, SynchronizationContext ui, Func
             // Eigener Eintrag im Rechtsklick-Menü der Nutzerliste
             irc.menu("nicklist", "Kaffee anbieten", e => irc.exec(`/me bietet ${e.nick} einen Kaffee an`));
             """)),
-        new("Tcl", ".tcl", T("""
-            # Skriptfunktionen erhalten immer nick, channel und text
-            proc begruessen {nick channel text} {
-                if {$nick ne [irc me]} { irc msg $channel "Willkommen, $nick!" }
-            }
-
-            # Zum Einschalten das # vor der nächsten Zeile entfernen
-            # irc on join begruessen
-
-            proc wer {nick channel text} {
-                irc echo "Im Channel sind: [join [irc users $channel] {, }]"
-            }
-            irc command wer wer
-            """)),
         new("mIRC", ".mrc", Script.Example),
     ];
 
