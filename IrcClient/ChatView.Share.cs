@@ -62,13 +62,13 @@ public sealed partial class ChatView
         if (_current is not { } target || !CanShare || Host.IsDialogOpen || !await HasServerAsync(target, forText: true)) return;
         if (FindServer(forText: true) is not { Server: var server }) return;
 
-        var original = InputBox.Text;
+        var original = IrcText.FromInput(InputBox.Text);
         var dialog = new ShareTextDialog(server, original, target);
         await Host.ShowDialogAsync(dialog, XamlRoot!);
         InputBox.Focus(FocusState.Programmatic);
         if (dialog.Result is not { } uploaded) return;
         // Der Text ist jetzt auf dem Server, im Eingabefeld hat er nichts mehr zu suchen.
-        if (_current == target && InputBox.Text == original)
+        if (_current == target && IrcText.FromInput(InputBox.Text) == original)
         {
             SetInput("");
             if (original.Length > 0) _history.Add(original);

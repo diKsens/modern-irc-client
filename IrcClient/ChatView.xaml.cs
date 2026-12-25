@@ -391,7 +391,7 @@ public sealed partial class ChatView : UserControl
             case VirtualKey.Enter when Ui.IsDown(VirtualKey.Shift): break; // Fügt einen Zeilenumbruch ein.
             case VirtualKey.Enter:
                 e.Handled = true;
-                var text = InputBox.Text;
+                var text = IrcText.FromInput(InputBox.Text);
                 if (string.IsNullOrWhiteSpace(text)) break;
                 var lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Length;
                 if (lines > LinesWithoutAsking)
@@ -427,7 +427,7 @@ public sealed partial class ChatView : UserControl
             // In mehrzeiligem Text bewegen die Pfeile erst die Einfügemarke.
             case VirtualKey.Up when !Ui.IsDown(VirtualKey.Menu) && InputBox.Text.AsSpan(0, InputBox.SelectionStart).IndexOfAny('\r', '\n') < 0:
                 e.Handled = true;
-                SetInput(_history.Previous(InputBox.Text));
+                SetInput(_history.Previous(IrcText.FromInput(InputBox.Text)));
                 break;
             case VirtualKey.Down when !Ui.IsDown(VirtualKey.Menu) && InputBox.Text.AsSpan(InputBox.SelectionStart).IndexOfAny('\r', '\n') < 0:
                 e.Handled = true;
@@ -505,6 +505,16 @@ public sealed partial class ChatView : UserControl
 
     private void OnInputChanged(object sender, TextChangedEventArgs e)
     {
+        // Eingefügte Steuerzeichen werden zu Symbolen. Die Änderung meldet sich dann ein zweites Mal.
+        var shown = IrcText.ToInput(InputBox.Text);
+        if (shown != InputBox.Text)
+        {
+            var position = InputBox.SelectionStart;
+            InputBox.Text = shown;
+            InputBox.SelectionStart = position;
+            return;
+        }
+        UpdateFormatPreview();
         var quiet = InputBox.Text == _quietText;
         _quietText = null;
         _suggestions = quiet || !Host.Settings.Suggestions || _current is not { } current ? null : SuggestionList.For(InputBox.Text, InputBox.SelectionStart,
@@ -580,16 +590,27 @@ public sealed partial class ChatView : UserControl
         Host.Settings.Save();
     }
 
+    /// <summary>Zeigt über dem Feld, wie die Nachricht mit Fett, Farbe usw. ankommt.</summary>
+    private void UpdateFormatPreview()
+    {
+        var raw = IrcText.FromInput(InputBox.Text);
+        // Befehle und mehrere Zeilen erscheinen nicht so im Chat, wie sie dastehen.
+        var show = !raw.Contains('\r') && !raw.Contains('\n') && !raw.StartsWith('/') && IrcText.Strip(raw) is var plain && plain != raw && plain.Length > 0;
+        ChatText.SetTopic(FormatPreview, show ? raw : "");
+        FormatPreviewPane.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     public void SetInput(string text)
     {
         HideSuggestions();
-        _quietText = text;
-        InputBox.Text = text;
+        _quietText = IrcText.ToInput(text);
+        InputBox.Text = _quietText;
         InputBox.SelectionStart = text.Length;
     }
 
     private void Insert(string text)
     {
+        text = IrcText.ToInput(text);
         var caret = InputBox.SelectionStart;
         InputBox.Text = InputBox.Text.Remove(caret, InputBox.SelectionLength).Insert(caret, text);
         InputBox.SelectionStart = caret + text.Length;

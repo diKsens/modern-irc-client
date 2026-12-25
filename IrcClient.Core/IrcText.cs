@@ -16,6 +16,21 @@ public static partial class IrcText
     public const char Bold = '\x02', Color = '\x03', HexColor = '\x04', Reset = '\x0F', Monospace = '\x11',
         Reverse = '\x16', Italic = '\x1D', Strikethrough = '\x1E', Underline = '\x1F';
 
+    // Im Eingabefeld steht für jedes Steuerzeichen ein lesbares Symbol. Ein Zeichen für ein Zeichen, damit die Einfügemarke stimmt.
+    private const string Codes = "\x02\x1D\x1F\x1E\x03\x0F\x16\x11\x04", Symbols = "ⒷⒾⓊⓈⒸⓄⓇⓂⒽ";
+
+    /// <summary>Macht die Steuerzeichen für das Eingabefeld sichtbar.</summary>
+    public static string ToInput(string text) => Swap(text, Codes, Symbols);
+
+    /// <summary>Macht aus den Symbolen des Eingabefelds wieder Steuerzeichen.</summary>
+    public static string FromInput(string text) => Swap(text, Symbols, Codes);
+
+    private static string Swap(string text, string from, string to) => string.Create(text.Length, text, (result, source) =>
+    {
+        for (var i = 0; i < source.Length; i++)
+            result[i] = from.IndexOf(source[i]) is var index and >= 0 ? to[index] : source[i];
+    });
+
     [GeneratedRegex(@"https?://[^\s<>""\x00-\x1F]+", RegexOptions.IgnoreCase)]
     private static partial Regex LinkPattern();
 

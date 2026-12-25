@@ -178,6 +178,7 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
@@ -195,14 +196,23 @@
           <FontIcon Glyph="&#xE711;" FontSize="12" />
         </Button>
       </Grid>
-      <TextBox x:Name="InputBox" Grid.Row="1" PlaceholderText="{local:T Text='Nachricht oder /help'}" PreviewKeyDown="OnInputKeyDown" TextChanged="OnInputChanged" BeforeTextChanging="OnBeforeInputChanging" IsEnabled="False"
+      <!-- So kommt die Nachricht mit Fett, Farbe usw. an -->
+      <Grid x:Name="FormatPreviewPane" Grid.Row="1" Grid.ColumnSpan="4" Visibility="Collapsed" ColumnSpacing="10" Padding="12,4">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{local:T Text='Vorschau'}" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Name="FormatPreview" Grid.Column="1" local:ChatText.Size="0" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+      </Grid>
+      <TextBox x:Name="InputBox" Grid.Row="2" PlaceholderText="{local:T Text='Nachricht oder /help'}" PreviewKeyDown="OnInputKeyDown" TextChanged="OnInputChanged" BeforeTextChanging="OnBeforeInputChanging" IsEnabled="False"
                AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150"
                CornerRadius="8" Padding="12,8,12,8" />
-      <Button x:Name="ShareButton" Grid.Row="1" Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" Click="OnShareImage" Visibility="Collapsed"
+      <Button x:Name="ShareButton" Grid.Row="2" Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" Click="OnShareImage" Visibility="Collapsed"
               ToolTipService.ToolTip="{local:T Text='Bild teilen (Strg+V fügt eins aus der Zwischenablage ein)'}" AutomationProperties.Name="{local:T Text='Bild teilen'}">
         <FontIcon Glyph="&#xE8B9;" FontSize="16" />
       </Button>
-      <Button x:Name="EmojiButton" Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Emoji einfügen'}" AutomationProperties.Name="{local:T Text='Emoji einfügen'}">
+      <Button x:Name="EmojiButton" Grid.Row="2" Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Emoji einfügen'}" AutomationProperties.Name="{local:T Text='Emoji einfügen'}">
         <FontIcon Glyph="&#xE76E;" FontSize="16" />
         <Button.Flyout>
           <Flyout x:Name="EmojiFlyout" Placement="TopEdgeAlignedRight" Opened="OnEmojiOpened">
@@ -210,7 +220,7 @@
           </Flyout>
         </Button.Flyout>
       </Button>
-      <Button Grid.Row="1" Grid.Column="3" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Text formatieren'}" AutomationProperties.Name="{local:T Text='Text formatieren'}">
+      <Button Grid.Row="2" Grid.Column="3" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Text formatieren'}" AutomationProperties.Name="{local:T Text='Text formatieren'}">
         <FontIcon Glyph="&#xE8D2;" FontSize="16" />
         <Button.Flyout>
           <MenuFlyout x:Name="FormatMenu" />
