@@ -17,7 +17,7 @@ public class ScriptHostTests
         irc.menu("nicklist", "Punkt", e => irc.exec("/me mag " + e.nick));
         """;
 
-    private static void Run(string file, string source, Func<IrcSession, Conversation, List<string>, ScriptManager, Task> test) => UiThread.Run(async () =>
+    private static void Run(string file, string source, Func<IrcSession, Conversation, List<string>, ScriptManager, Task> test, int seconds = 1) => UiThread.Run(async () =>
     {
         var folder = Directory.CreateTempSubdirectory().FullName;
         await File.WriteAllTextAsync(Path.Combine(folder, file), source);
@@ -28,7 +28,7 @@ public class ScriptHostTests
         var channel = session.Conversations[1];
         sent.Clear();
 
-        using var manager = new ScriptManager(folder, SynchronizationContext.Current!, () => channel) { TimeLimit = TimeSpan.FromSeconds(1) };
+        using var manager = new ScriptManager(folder, SynchronizationContext.Current!, () => channel) { TimeLimit = TimeSpan.FromSeconds(seconds) };
         manager.Attach(session);
         manager.Load([]);
         await test(session, channel, sent, manager);
@@ -90,5 +90,66 @@ public class ScriptHostTests
                 await Task.Delay(1500);
                 Assert.Null(manager.ErrorOf("a" + language.Extension));
             });
+    }
+
+    [Fact]
+    public void Examples_in_the_documentation_work()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(folder!.FullName, "IrcClient.sln"))) folder = folder.Parent;
+        var parts = File.ReadAllText(Path.Combine(folder.FullName, "docs", "SKRIPTE.md")).ReplaceLineEndings("\n").Split("\n### ")[1..];
+        Assert.Equal(5, parts.Length);
+        var home = Directory.CreateTempSubdirectory().FullName; // Der Test schreibt nicht in den Benutzerordner.
+
+        foreach (var part in parts)
+        {
+            var file = part[..part.IndexOf('\n')];
+            var code = part[(part.IndexOf("\n```") + 1)..];
+            code = code[(code.IndexOf('\n') + 1)..code.IndexOf("\n```")].Replace("os.path.expanduser(\"~\")", $"r\"{home}\"");
+            Run(file, code, async (session, channel, sent, manager) =>
+            {
+                // Der Befehl kommt erst nach dem Laden an die Reihe, sobald das Skript ihn angemeldet hat.
+                await Task.Delay(3000);
+                // Ereignisse allein dürfen nichts senden.
+                await session.HandleAsync(IrcMessage.Parse(":bob!b@h PRIVMSG #c :kaffee?")!);
+                await session.HandleAsync(IrcMessage.Parse(":anna!a@h JOIN #c")!);
+                await Task.Delay(500);
+                Assert.Empty(sent);
+
+                if (file == "entscheide.py")
+                {
+                    await session.ExecuteAsync(channel, "/entscheide Tee, Tee");
+                    await UiThread.Until(() => sent.Count == 1);
+                    Assert.Equal("PRIVMSG #c :Die Wahl fällt auf: Tee", sent[0]);
+                }
+                if (file == "statistik.js")
+                {
+                    await session.ExecuteAsync(channel, "/statistik");
+                    await UiThread.Until(() => channel.Lines.Any(l => l.Text == "bob: 1"));
+                }
+                if (file == "merkzettel.py")
+                {
+                    await session.ExecuteAsync(channel, "/merke Milch kaufen äöü");
+                    await session.ExecuteAsync(channel, "/merkzettel");
+                    await UiThread.Until(() => channel.Lines.Any(l => l.Text.EndsWith("Milch kaufen äöü")));
+                }
+                if (file == "menue.js")
+                {
+                    foreach (var item in manager.MenuItems(MenuKind.Nicklist).ToList()) item.Run(channel, "bob");
+                    manager.MenuItems(MenuKind.Channel).Single().Run(channel, "#c");
+                    await UiThread.Until(() => channel.Lines.Any(l => l.Text == "#c: 3 Personen"));
+                    Assert.Equal(["WHOIS bob bob"], sent);
+                }
+                if (file == "kurzbefehle.mrc")
+                {
+                    Assert.Contains(channel.Lines, l => l.Text == "☕ bob redet in #c von Kaffee");
+                    await session.ExecuteAsync(channel, "/pause");
+                    Assert.Equal(["AWAY :Mittagspause"], sent);
+                }
+                Assert.Null(manager.ErrorOf(file));
+            }, seconds: 5); // Dasselbe Zeitlimit wie im Client.
+        }
+        Assert.EndsWith("Milch kaufen äöü", File.ReadAllLines(Path.Combine(home, "irc-merkzettel.txt")).Single());
+        Directory.Delete(home, true);
     }
 }
