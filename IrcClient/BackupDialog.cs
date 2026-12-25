@@ -36,7 +36,7 @@ public sealed class BackupDialog : ContentDialog
                 new Border { Height = 8 },
                 _source,
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { browse, inspect, _apply } },
-                _found,
+                new ScrollViewer { Content = _found, MaxHeight = 220 },
             },
         };
     }
@@ -83,7 +83,9 @@ public sealed class BackupDialog : ContentDialog
             var contents = Backup.Inspect(_inspected);
             _found.Text = T("Gefunden: {0}, {1}, {2}", N(contents.Networks, "{0} Netz", "{0} Netze"), N(contents.Themes.Count, "{0} Theme", "{0} Themes"), N(contents.Scripts.Count, "{0} Skript", "{0} Skripte"))
                 + (contents.HasBookmarks ? T(", Lesezeichen") : "") + (contents.HasWhitelist ? T(", Whitelist der Vorschau") : "") + T(". Deine jetzigen Einstellungen werden ersetzt und vorher gesichert.")
-                + (contents.Scripts.Count > 0 ? T(" Skripte können auf deine Dateien zugreifen, übernimm also nur eigene Sicherungen: {0}{1}", string.Join(", ", contents.Scripts.Take(8)), (contents.Scripts.Count > 8 ? " …" : "")) : "");
+                + (contents.Scripts.Count > 0 ? T(" Skripte können auf deine Dateien zugreifen, übernimm also nur eigene Sicherungen: {0}{1}", string.Join(", ", contents.Scripts.Take(8)), (contents.Scripts.Count > 8 ? " …" : "")) : "")
+                // Alle anzeigen, sonst ließe sich ein Befehl hinter vielen harmlosen verstecken.
+                + (contents.Commands.Count > 0 ? "\n\n" + T("Diese Befehle und Nachrichten kommen mit und laufen nach dem Verbinden oder auf Tastendruck. Übernimm sie nur, wenn du sie kennst:") + "\n" + string.Join('\n', contents.Commands) : "");
             _apply.Visibility = Visibility.Visible;
         }
         catch (IOException ex)

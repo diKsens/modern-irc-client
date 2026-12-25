@@ -27,6 +27,19 @@ public class BouncerTests
     }
 
     [Fact]
+    public void Own_messages_to_services_stay_hidden_when_they_come_back() => UiThread.Run(async () =>
+    {
+        var (session, _) = await Attached();
+        var lines = new List<string>();
+        session.LineAdded += (_, line) => lines.Add(line.Text);
+        await Receive(session, Earlier + ":anna!a@h PRIVMSG NickServ :IDENTIFY geheim",
+            Now + ":anna!a@h PRIVMSG NickServ :IDENTIFY anna geheim",
+            Now + ":altername!a@h PRIVMSG NickServ :GHOST anna geheim",
+            Now + ":anna!a@h NOTICE NickServ :IDENTIFY geheim");
+        Assert.Equal(["IDENTIFY …", "IDENTIFY …", "GHOST …", "IDENTIFY …"], lines);
+    });
+
+    [Fact]
     public void Time_is_read_from_tags()
     {
         var message = IrcMessage.Parse("@aaa=1;time=2026-12-24T07:30:00.123Z;x :bert!b@h PRIVMSG #a :@time=no")!;

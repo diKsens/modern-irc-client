@@ -266,8 +266,11 @@ public sealed partial class IrcSession
             if (!isService) conversation.Add(new(isAction ? LineKind.Action : LineKind.OwnMessage, Nick, part));
         }
         // Dahinter steht oft ein Passwort, das weder auf dem Bildschirm noch im Log stehen soll.
-        if (isService) conversation.Add(new(LineKind.OwnMessage, Nick, Cut(text) is (var first, { Length: > 0 }) ? $"{first} …" : text));
+        if (isService) conversation.Add(new(LineKind.OwnMessage, Nick, Redact(text)));
     }
+
+    /// <summary>Von Nachrichten an Dienste nur das erste Wort, dahinter steht oft ein Passwort.</summary>
+    private static string Redact(string text) => Cut(text) is (var first, { Length: > 0 }) ? $"{first} …" : text;
 
     private async Task SendTextAsync(string command, string target, string text)
     {

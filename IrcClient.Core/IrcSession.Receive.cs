@@ -191,11 +191,12 @@ public sealed partial class IrcSession
         {
             if (OnReadableReaction(nick, text)) return;
             var window = Find(nick) ?? Active;
-            var line = new ChatLine(LineKind.Notice, nick, text) { Time = time, IsReplayed = isReplayed };
+            var shown = !IsMe(target) && IsService(target) ? Redact(text) : text;
+            var line = new ChatLine(LineKind.Notice, nick, shown) { Time = time, IsReplayed = isReplayed };
             if (isReplayed && IsShown(window, line)) return;
             if (window.IsGuarded && window == Find(nick)) window.AddError(T("Die folgende Nachricht kam unverschlüsselt an."));
             window.Add(line);
-            if (!isReplayed) RaiseScriptEvent(ScriptEvent.Notice, window.Kind == ConversationKind.Query ? window : Status, nick, IrcText.Strip(text));
+            if (!isReplayed) RaiseScriptEvent(ScriptEvent.Notice, window.Kind == ConversationKind.Query ? window : Status, nick, IrcText.Strip(shown));
         }
         else Incoming(isNotice ? LineKind.Notice : LineKind.Message, text);
 
@@ -203,6 +204,8 @@ public sealed partial class IrcSession
         {
             var partner = isOwn && !IsMe(target) ? target : nick;
             var conversation = isChannel ? Find(target) : Find(partner) ?? Create(ConversationKind.Query, partner);
+            // An einen Dienst schreibt nur der Nutzer selbst, auch wenn er inzwischen anders heißt.
+            if (!isChannel && !IsMe(target) && IsService(target)) content = Redact(content);
             var mention = kind != LineKind.Notice && isChannel && !isOwn && IsMentioned(content);
             if (conversation is null) return;
             if (ShowReplies && Embedded.ParseReply(content) is not null) _usesThisClient.Add(Features.Fold(nick));

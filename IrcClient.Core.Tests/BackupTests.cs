@@ -53,6 +53,18 @@ public sealed class BackupTests : IDisposable
         Assert.Single(Directory.GetFiles(Path.Combine(New, "sicherungen")));
     }
 
+    [Theory]
+    [InlineData("""{"Networks":[{"Name":"Netz","Rules":[{"Text":"/join #a"},{"Target":"Dienst","Text":"LOGIN fest"},{"Target":"NickServ","Text":"IDENTIFY $passwort"},{"Text":"/aus","Enabled":false}]}],"CommandShortcuts":[{"Keys":"Ctrl+1","Command":"dcc send x /tmp/y"}]}""",
+        "Ctrl+1: /dcc send x /tmp/y|Netz: /join #a|Netz: Nachricht an Dienst: LOGIN …|Netz: Nachricht an NickServ: IDENTIFY $passwort")]
+    // Die alte Form ohne Liste führt ihre Regeln ebenfalls aus.
+    [InlineData("""{"Host":"irc.test","Rules":[{"Text":"/join #a\u202e\n/quit"}]}""", "irc.test: /join #a  /quit")]
+    public void Shows_what_would_run(string settings, string expected)
+    {
+        Write(Old, "settings.json", settings);
+        Backup.Create(Old, Zip);
+        Assert.Equal(expected.Split('|'), Backup.Inspect(Zip).Commands);
+    }
+
     [Fact]
     public void Works_on_a_fresh_installation()
     {

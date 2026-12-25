@@ -90,5 +90,6 @@ public sealed partial class Uploader
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new IOException(T("{0} antwortet nicht.", server.Host)); }
         catch (HttpRequestException ex) { throw new IOException(T("{0} ist nicht erreichbar: {1}", server.Host, ex.Message), ex); }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException) { throw new IOException(ex.Message, ex); }
     }
 }

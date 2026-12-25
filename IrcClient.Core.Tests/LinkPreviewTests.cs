@@ -23,6 +23,16 @@ public sealed class LinkPreviewTests : IDisposable
 
     public void Dispose() => _server.Close();
 
+    [Theory]
+    [InlineData("zeichensatz", "Titel", "")]
+    [InlineData("zeichensatz.txt", "zeichensatz.txt", "Hallo")]
+    public async Task Refused_charset_falls_back_to_utf8(string path, string title, string text)
+    {
+        using var loader = new LinkPreviewLoader(allowPrivate: true);
+        var preview = (await loader.LoadAsync(new(_base + path))).Preview!;
+        Assert.Equal((title, text), (preview.Title, preview.Text.Trim()));
+    }
+
     private static byte[] Film { get; } = [0, 0, 0, 24, .. "ftypmp42"u8, .. Enumerable.Range(0, 100_000).Select(i => (byte)i)];
 
     private static byte[] Png(int width, int height)
@@ -50,6 +60,8 @@ public sealed class LinkPreviewTests : IDisposable
                 "/film.mp4" => ("video/mp4", Film),
                 "/liste.mp4" => ("video/mp4", Encoding.UTF8.GetBytes("#EXTM3U\nhttp://192.168.1.1/neustart\n")),
                 "/seite" => ("text/html", Encoding.UTF8.GetBytes("""<html><title>Alt</title><meta property="og:title" content="Titel &amp; mehr"><meta content='Text' name=description><meta property="og:image" content="/bild.png">""")),
+                "/zeichensatz" => ("text/html; charset=utf-7", Encoding.UTF8.GetBytes("<title>Titel</title>                    ")),
+                "/zeichensatz.txt" => ("text/plain; charset=utf-7", Encoding.UTF8.GetBytes("Hallo                              ")),
                 "/code.py" => ("application/octet-stream", Encoding.UTF8.GetBytes("print(1)\n")),
                 "/u/notiz.md" => ("text/html", Encoding.UTF8.GetBytes("<title>Ansicht</title>")),
                 "/raw/notiz.md" => ("text/plain; charset=utf-8", Encoding.UTF8.GetBytes("# Grüße")),

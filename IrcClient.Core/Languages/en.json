@@ -30,6 +30,8 @@
   "Das hat nicht geklappt: {0}": "That didn't work: {0}",
   "Der Dateidialog lässt sich nicht öffnen ({0}). Trag den Pfad von Hand ein.": "The file dialog can't be opened ({0}). Enter the path by hand.",
   "Gefunden: {0}, {1}, {2}": "Found: {0}, {1}, {2}",
+  "Diese Befehle und Nachrichten kommen mit und laufen nach dem Verbinden oder auf Tastendruck. Übernimm sie nur, wenn du sie kennst:": "These commands and messages come with it and run after connecting or on a key press. Only restore them if you know them:",
+  "Nachricht an {0}: {1}": "Message to {0}: {1}",
   ", Lesezeichen": ", bookmarks",
   ", Whitelist der Vorschau": ", preview whitelist",
   ". Deine jetzigen Einstellungen werden ersetzt und vorher gesichert.": ". Your current settings will be replaced and backed up first.",
