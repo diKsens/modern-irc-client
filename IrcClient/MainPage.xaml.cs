@@ -999,7 +999,7 @@ public sealed partial class MainPage : Page, IChatHost
         menu.Items.Add(choices);
     }
 
-    private async void ManageChannel(Conversation channel)
+    public async void ManageChannel(Conversation channel)
     {
         if (!_networks.TryGetValue(channel.Session, out var entry)) return;
         var key = channel.Session.Features.Fold(channel.Name);

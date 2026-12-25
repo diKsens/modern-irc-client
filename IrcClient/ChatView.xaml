@@ -93,6 +93,7 @@
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <ContentPresenter x:Name="StartPresenter" VerticalAlignment="Top" />
       <StackPanel x:Name="TitlePanel" Grid.Column="1" VerticalAlignment="Center">
@@ -104,9 +105,16 @@
               ToolTipService.ToolTip="{local:T Text='Verschlüsselt schreiben'}" AutomationProperties.Name="{local:T Text='Verschlüsselt schreiben'}">
         <FontIcon Glyph="&#xE785;" FontSize="16" />
       </Button>
-      <ContentPresenter x:Name="EndPresenter" Grid.Column="3" VerticalAlignment="Top" />
+      <Button x:Name="ManageButton" Grid.Column="3" VerticalAlignment="Top" Click="OnManageClick" Visibility="Collapsed"
+              ToolTipService.ToolTip="{local:T Text='Topic, Modi und Bannliste'}" AutomationProperties.Name="{local:T Text='Channel verwalten'}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <FontIcon Glyph="&#xE90F;" FontSize="14" />
+          <TextBlock Text="Channel" FontSize="13" />
+        </StackPanel>
+      </Button>
+      <ContentPresenter x:Name="EndPresenter" Grid.Column="4" VerticalAlignment="Top" />
       <!-- Stand der Verschlüsselung im privaten Chat -->
-      <Grid x:Name="SecurePane" Grid.Row="1" Grid.ColumnSpan="4" Visibility="Collapsed" ColumnSpacing="10" Padding="12,6" CornerRadius="8" Background="{ThemeResource LayerFillColorDefaultBrush}">
+      <Grid x:Name="SecurePane" Grid.Row="1" Grid.ColumnSpan="5" Visibility="Collapsed" ColumnSpacing="10" Padding="12,6" CornerRadius="8" Background="{ThemeResource LayerFillColorDefaultBrush}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />

@@ -138,7 +138,7 @@ Im Verbindungsdialog hat jedes Netz unter „Nach dem Verbinden“ eine Liste vo
 
 ## Channels moderieren
 
-- Rechtsklick auf einen Channel, dann „Channel verwalten“: Modi, Schlüssel, Höchstzahl und Bannliste in einem Fenster. Ohne Operator-Rechte lässt sich alles nur ansehen.
+- Knopf „Channel“ oben im Chat (oder Rechtsklick auf einen Channel, dann „Channel verwalten“): Topic, Modi, Schlüssel, Höchstzahl und Bannliste in einem Fenster. Ohne Operator-Rechte lässt sich alles nur ansehen, außer dem Topic in Channels ohne +t.
 - Der automatische Schutz ist aus, bis du ihn für einen Channel einschaltest. Er wirft Leute raus, die zu schnell schreiben, auf Wunsch mit befristetem Bann auf den Host, oder schließt den Channel nach einer Join-Welle vorübergehend (`+i`). Rückkehrer nach einem Netsplit zählen nicht als Welle.
 - Er läuft nur, solange der Client offen ist und du Operator bist. Beendest du ihn vorher, bleiben Bann und `+i` bestehen, bis sie jemand aufhebt. Teilen sich viele Leute einen Host, etwa bei Webchats, trifft ein Bann alle.
 

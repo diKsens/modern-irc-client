@@ -17,6 +17,7 @@ public interface IChatHost
     void ShowNeighbour(ChatView view, int step);
     /// <summary>Der Nutzer hat diesen Chat vor sich.</summary>
     void Seen(Conversation conversation);
+    void ManageChannel(Conversation channel);
 }
 
 /// <summary>Ein Chat mit Kopfzeile, Verlauf und Eingabefeld. Mehrere davon stehen nebeneinander oder in eigenen Fenstern.</summary>
@@ -191,6 +192,11 @@ public sealed partial class ChatView : UserControl
         InputBox.Focus(FocusState.Programmatic);
     }
 
+    private void OnManageClick(object sender, RoutedEventArgs e)
+    {
+        if (_current is { } current) Host.ManageChannel(current);
+    }
+
     private async void OnSecureNo(object sender, RoutedEventArgs e)
     {
         if (_current is not { } current) return;
@@ -202,6 +208,7 @@ public sealed partial class ChatView : UserControl
     {
         UpdateShareButton();
         UpdateSecurity();
+        ManageButton.Visibility = Ui.Show(_current is { Kind: ConversationKind.Channel, IsJoined: true });
         if (_current is not null && _replyTo is { } reply && !_current.MayQuote(reply)) SetReply(null);
         InputBox.PlaceholderText = _current is null or { Kind: ConversationKind.Status } ? T("Befehl, z. B. /join #channel") : T("Nachricht an {0}", _current.Name.TrimStart('='));
         if (_current is not { } current)
