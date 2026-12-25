@@ -87,7 +87,8 @@ public abstract class Observable : INotifyPropertyChanged
 /// <summary>Ein Fenster im Client: Serverstatus, Channel oder privater Chat.</summary>
 public sealed class Conversation(IrcSession session, ConversationKind kind, string name) : Observable
 {
-    private const int MaxLines = 20_000, SearchedLines = 1000;
+    internal const int MaxLines = 20_000;
+    private const int SearchedLines = 1000;
     private static readonly TimeSpan GroupGap = TimeSpan.FromMinutes(5);
 
     private string _name = name;
@@ -231,9 +232,7 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
         var index = Lines.Count;
         while (line.IsReplayed && index > 0 && Lines[index - 1].IsReplayed && Lines[index - 1].Time > line.Time) index--;
         var previous = index > 0 ? Lines[index - 1] : null;
-        line.StartsDay = previous is not null && previous.Time.Date != line.Time.Date;
-        line.StartsGroup = line.StartsDay || line.IsFirstUnread || line.Reply is not null || previous is null || previous.Kind != line.Kind || previous.Nick != line.Nick || previous.IsEncrypted != line.IsEncrypted
-            || line.Kind is not (LineKind.Message or LineKind.OwnMessage or LineKind.Notice) || line.Time - previous.Time > GroupGap;
+        Group(line, previous);
 
         Lines.Insert(index, line);
         if (Lines.Count > MaxLines) Lines.RemoveAt(0);
@@ -242,6 +241,32 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
         if (isUnread) Unread++;
         if (Attention == AttentionLevel.Muted) return;
         if (line.IsMention || (isMessage && Kind is (ConversationKind.Query or ConversationKind.DccChat))) HasMention = true;
+    }
+
+    /// <summary>Ältere Zeilen an den Anfang, die ältesten zuerst. Weder ungelesen noch gemeldet.</summary>
+    internal void Prepend(IReadOnlyList<ChatLine> older)
+    {
+        if (older.Count == 0) return;
+        for (var i = 0; i < older.Count; i++)
+        {
+            var line = older[i];
+            if (Session.ShowReplies && line.Kind is LineKind.Message or LineKind.OwnMessage) line.Reply = Embedded.ParseReply(line.Text);
+            Group(line, i > 0 ? older[i - 1] : null);
+            Lines.Insert(i, line);
+        }
+        if (Lines.Count == older.Count) return;
+        // Die bisher erste Zeile bekommt vielleicht eine Tageslinie, dafür muss die Ansicht sie neu aufbauen.
+        var first = Lines[older.Count];
+        Lines.RemoveAt(older.Count);
+        Group(first, older[^1]);
+        Lines.Insert(older.Count, first);
+    }
+
+    private static void Group(ChatLine line, ChatLine? previous)
+    {
+        line.StartsDay = previous is not null && previous.Time.Date != line.Time.Date;
+        line.StartsGroup = line.StartsDay || line.IsFirstUnread || line.Reply is not null || previous is null || previous.Kind != line.Kind || previous.Nick != line.Nick || previous.IsEncrypted != line.IsEncrypted
+            || line.Kind is not (LineKind.Message or LineKind.OwnMessage or LineKind.Notice) || line.Time - previous.Time > GroupGap;
     }
 
     internal ChannelUser? FindUser(string nick) => Users.FirstOrDefault(u => Session.Features.Same(u.Nick, nick));

@@ -122,6 +122,11 @@ class Archive:
                                 (key, when, number, AROUND + 1)).fetchall()
         return before[::-1] + after
 
+    def before(self, target, when, number, limit):
+        """Die neuesten Nachrichten eines Gesprächs, die vor der genannten liegen."""
+        return self.db.execute("SELECT %s FROM messages WHERE key = ? AND (time, id) < (?, ?) ORDER BY time DESC, id DESC LIMIT ?" % self.COLUMNS,
+                               (target.lower(), when, number, limit)).fetchall()
+
     def status(self):
         count, oldest = self.db.execute("SELECT count(*), min(time) FROM messages").fetchone()
         return count, oldest
@@ -188,8 +193,8 @@ class modernirc(znc.Module):
         verb = words[0] if words else ""
         if words[:1] == ["HELLO"]:
             self.clients[self.key(client)] = client
-            # Stufe 2: mit Archiv.
-            self.reply(client, "HELLO %d" % (1 if self.archive is None else 2))
+            # Stufe 2: mit Archiv. Stufe 3: Älteres lässt sich nachladen.
+            self.reply(client, "HELLO %d" % (1 if self.archive is None else 3))
             oldest = (time.time() - OWN_LIFETIME) * 1000
             for key, value in self.entries("m:"):
                 when, target, text = value.split(" ", 2)
@@ -214,6 +219,10 @@ class modernirc(znc.Module):
             self.send_rows(client, words[1], limit, lambda: self.archive.search(words[4:4 + MAX_WORDS], target, limit + 1))
         elif len(words) == 3 and verb == "AROUND" and words[1].isdecimal() and words[2].isdecimal():
             self.send_rows(client, words[1], 2 * AROUND + 1, lambda: self.archive.around(int(words[2])))
+        elif len(words) == 6 and verb == "BEFORE" and all(words[i].isdecimal() for i in (1, 2, 4, 5)):
+            # BEFORE <Anfrage> <Höchstzahl> <Gespräch> <Zeit> <Nummer>, die Antwort beginnt mit der neuesten.
+            limit = max(1, min(int(words[2]), MAX_HITS))
+            self.send_rows(client, words[1], limit, lambda: self.archive.before(words[3], int(words[4]), int(words[5]), limit + 1))
         else:
             try:
                 self.settings_command(verb.lower(), words[1:])
