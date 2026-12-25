@@ -215,3 +215,7 @@ Ist `IRC_TEST_SERVER` gesetzt (z. B. `127.0.0.1:6667`), läuft zusätzlich ein T
 - **Chatverlauf mit `ItemsRepeater`, nicht `ListView`.** `ListView.ScrollIntoView` fror bei 50.000 Zeilen ein (Uno 7.0.22).
 - **TLS** läuft über `SslStream`. Zertifikat und Hostname werden gegen den Zertifikatsspeicher des Systems geprüft.
 - **Zeilenhöhen sind geschätzt.** Die Gesamthöhe ändert sich beim Scrollen, deshalb entscheidet die Scrollrichtung über das Mitscrollen.
+
+## Lizenz
+
+© 2026 diKsens. Modern IRC Client steht unter der GNU General Public License Version 3, siehe [LICENSE](LICENSE). Er wird ohne jede Gewährleistung bereitgestellt; Einzelheiten und Haftungsausschluss stehen in den Abschnitten 15 und 16 der Lizenz. Für mitgelieferte Bibliotheken gelten deren eigene Lizenzen, siehe [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
