@@ -30,31 +30,26 @@ TEXTS = {
         "versions": "Alle Versionen",
         "source": "Quellcode auf GitHub",
         "unsigned": "Der Windows-Installer ist nicht signiert, deshalb warnt Windows beim ersten Start.",
-        "hero_alt": "Der Client mit Chatliste, Channel #test und Nutzerliste in dunklem Design",
-        "classic_title": "Neue Funktionen, ohne die anderen zu stören",
-        "classic_lead": "Wer mit mIRC oder einem anderen klassischen Client im selben Channel sitzt, bekommt im Channel keine zusätzlichen Zeilen.",
-        "reply": "Antwort",
-        "reply_text": "Eine gewöhnliche Nachricht mit kurzem Zitat, überall lesbar:",
-        "reply_line": "↩ anna \"Guten Morgen zusammen!\": Hallo!",
-        "reaction": "Reaktion",
-        "reaction_text": "Geht nie in den Channel, sondern nur als Notiz an die Person, die die Nachricht geschrieben hat:",
-        "reaction_line": "-gast5- [#test] 👍 → \"Guten Morgen zusammen!\"",
-        "reaction_alt": "Nachrichten mit Daumen- und Herz-Reaktion darunter",
-        "shots": [
-            ("verschluesselt", "Verschlüsselte Privatchats", "Ende-zu-Ende zwischen zwei Nutzern dieses Clients. Beide stimmen zu, und eine Sicherheitsnummer zeigt, dass niemand dazwischen sitzt."),
-            ("schnellzugriff", "Alles über die Tastatur", "Strg+K springt zu Channels, Nutzern und Befehlen, Strg+F durchsucht den Verlauf. Jedes Tastenkürzel lässt sich neu belegen."),
+        "hero_alt": "Der Client mit Chatliste, Channel #cafe und Nutzerliste in dunklem Design",
+        "close": "Schließen",
+        "sections": [
+            ("Neue Funktionen, ohne die anderen zu stören", "Wer mit mIRC oder einem anderen klassischen Client im selben Channel sitzt, bekommt im Channel keine zusätzlichen Zeilen.", [
+                ("react-de", "Antworten und Reaktionen", "Antworten zeigen ein kurzes Zitat, Reaktionen stehen direkt unter der Nachricht."),
+                ("secure-de", "Verschlüsselte Privatchats", "Ende-zu-Ende zwischen zwei Nutzern dieses Clients. Beide stimmen zu, und eine Sicherheitsnummer zeigt, dass niemand dazwischen sitzt."),
+            ]),
+            ("Bilder und Code direkt im Chat", "Links auf Bilder und Code zeigt der Client gleich unter der Nachricht.", [
+                ("chat-de", "Vorschau unter der Nachricht", "Ein Link auf ein Bild zeigt das Bild, ein Link auf Code die ersten Zeilen in Farbe."),
+                ("code-de", "Der ganze Code im Fenster", "Ein Klick auf die Karte öffnet den Text. Von dort kopierst du ihn oder öffnest ihn im Browser."),
+            ]),
+            ("Den Überblick behalten", "Auch mit vielen Channels in mehreren Netzen findest du schnell, was du suchst.", [
+                ("folders-de", "Eigene Ordner", "Sortiere Channels aus verschiedenen Netzen in Ordner und hefte wichtige Chats oben an."),
+                ("quick-de", "Alles über die Tastatur", "Strg+K springt zu Channels, Nutzern und Befehlen, Strg+F durchsucht den Verlauf. Jedes Tastenkürzel lässt sich neu belegen."),
+            ]),
         ],
-        "media_title": "Bilder und Code direkt im Chat",
-        "media": [
-            ("chat-de", "Vorschau unter der Nachricht", "Ein Link auf ein Bild zeigt das Bild, ein Link auf Code die ersten Zeilen in Farbe."),
-            ("code-de", "Der ganze Code im Fenster", "Ein Klick auf die Karte öffnet den Text. Von dort kopierst du ihn oder öffnest ihn im Browser."),
+        "classic": [
+            ("So sieht eine Antwort bei anderen aus", "Eine gewöhnliche Nachricht mit kurzem Zitat, überall lesbar:", "↩ lena \"Ich bin dabei, ich bringe Kuch…\": Dann komme ich erst recht!"),
+            ("So sieht eine Reaktion bei anderen aus", "Sie geht nie in den Channel, sondern nur als Notiz an die Person, die die Nachricht geschrieben hat:", "-anna- [#wandern] 👍 → \"Ich bin dabei, ich bringe Kuch…\""),
         ],
-        "folders_title": "Ordnung über alle Netze",
-        "folders_text": [
-            "Lege eigene Ordner an und sortiere Channels aus verschiedenen Netzen dort ein. Wichtige Chats heftest du oben an.",
-            "Ordner lassen sich zuklappen, umbenennen und verschieben. Ein Knopf schaltet zurück zur Liste nach Netzen.",
-        ],
-        "folders_alt": "Chatliste mit angeheftetem Channel und den Ordnern Arbeit, Code und Freizeit",
         "znc_title": "Mit ZNC nichts verpassen",
         "znc_lead": "Der Bouncer ZNC bleibt für dich verbunden und liefert Verpasstes mit der ursprünglichen Zeit nach. Mit unserem Modul für ZNC kommt mehr dazu:",
         "znc": [
@@ -92,31 +87,26 @@ TEXTS = {
         "versions": "All versions",
         "source": "Source code on GitHub",
         "unsigned": "The Windows installer is not signed, so Windows warns you on first start.",
-        "hero_alt": "The client with chat list, channel #test and user list in a dark theme (German interface)",
-        "classic_title": "New features that leave everyone else alone",
-        "classic_lead": "People in the same channel using mIRC or another classic client see no extra lines in the channel.",
-        "reply": "Reply",
-        "reply_text": "An ordinary message with a short quote, readable everywhere:",
-        "reply_line": "↩ anna \"Good morning all!\": Hi!",
-        "reaction": "Reaction",
-        "reaction_text": "Never sent to the channel, only as a notice to the person who wrote the message:",
-        "reaction_line": "-guest5- [#test] 👍 → \"Good morning all!\"",
-        "reaction_alt": "Messages with thumbs-up and heart reactions below them",
-        "shots": [
-            ("verschluesselt", "Encrypted private chats", "End-to-end between two users of this client. Both have to agree, and a safety number shows that nobody sits in between."),
-            ("schnellzugriff", "Everything from the keyboard", "Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed."),
+        "hero_alt": "The client with chat list, channel #cafe and user list in a dark theme",
+        "close": "Close",
+        "sections": [
+            ("New features that leave everyone else alone", "People in the same channel using mIRC or another classic client see no extra lines in the channel.", [
+                ("react-en", "Replies and reactions", "Replies show a short quote, reactions sit right below the message."),
+                ("secure-en", "Encrypted private chats", "End-to-end between two users of this client. Both have to agree, and a safety number shows that nobody sits in between."),
+            ]),
+            ("Images and code right in the chat", "The client shows links to images and code right below the message.", [
+                ("chat-en", "Previews below the message", "A link to an image shows the image, a link to code shows the first lines in color."),
+                ("code-en", "The whole code in a window", "Click the card to open the text. Copy it from there or open it in your browser."),
+            ]),
+            ("Stay on top of things", "Even with many channels on several networks you quickly find what you are looking for.", [
+                ("folders-en", "Your own folders", "Sort channels from different networks into folders and pin important chats to the top."),
+                ("quick-en", "Everything from the keyboard", "Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed."),
+            ]),
         ],
-        "media_title": "Images and code right in the chat",
-        "media": [
-            ("chat-en", "Previews below the message", "A link to an image shows the image, a link to code shows the first lines in color."),
-            ("code-en", "The whole code in a window", "Click the card to open the text. Copy it from there or open it in your browser."),
+        "classic": [
+            ("What others see for a reply", "An ordinary message with a short quote, readable everywhere:", "↩ lena \"I'm in, I'll bring cake.\": Then I'm definitely coming!"),
+            ("What others see for a reaction", "It is never sent to the channel, only as a notice to the person who wrote the message:", "-anna- [#hiking] 👍 → \"I'm in, I'll bring cake.\""),
         ],
-        "folders_title": "Order across all networks",
-        "folders_text": [
-            "Create your own folders and put channels from different networks in them. Pin the important chats to the top.",
-            "Folders can be collapsed, renamed and moved. One button switches back to the list by network.",
-        ],
-        "folders_alt": "Chat list with a pinned channel and the folders Work, Code and Spare time",
         "znc_title": "Miss nothing with ZNC",
         "znc_lead": "The ZNC bouncer stays connected for you and replays what you missed with its original time. Our ZNC module adds more:",
         "znc": [
@@ -165,9 +155,30 @@ def footer():
     return f'<footer class="wrap">{escape(NAME)}</footer>'
 
 
-def img(name, alt, eager=False, height=640):
+def img(name, alt, close, eager=False):
+    """Screenshot, der sich beim Anklicken im Popup öffnet. Ohne JavaScript ist es ein Link auf das Bild."""
     lazy = "" if eager else ' loading="lazy"'
-    return f'<img src="img/{name}.webp" width="1024" height="{height}" alt="{escape(alt)}"{lazy}>'
+    return (f'<a class="zoom" href="img/{name}.webp"><img src="img/{name}.webp" width="1024" height="760" '
+            f'alt="{escape(alt)}"{lazy}></a>')
+
+
+def popup(close):
+    return f"""<dialog id="zoom">
+<button type="button" autofocus aria-label="{escape(close)}" title="{escape(close)}">✕</button>
+<img alt="">
+</dialog>
+<script>
+const box = document.getElementById("zoom"), big = box.querySelector("img");
+for (const link of document.querySelectorAll("a.zoom")) link.addEventListener("click", event => {{
+  if (!box.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  big.src = link.href;
+  big.alt = link.querySelector("img").alt;
+  box.showModal();
+}});
+// Alles außer dem Bild selbst schließt: das X und der abgedunkelte Rand. Esc schließt von allein.
+box.addEventListener("click", event => {{ if (event.target !== big) box.close(); }});
+</script>"""
 
 
 def downloads(t):
@@ -183,13 +194,16 @@ def downloads(t):
 def home(lang, t):
     href, label, other = t["other"]
     e = escape
-    shots = "".join(
-        f'<figure>{img(n, h)}<figcaption><h3>{e(h)}</h3><p>{e(p)}</p></figcaption></figure>\n'
-        for n, h, p in t["shots"])
-    media = "".join(
-        f'<figure><a href="img/{n}.webp">{img(n, h, height=860)}</a><figcaption><h3>{e(h)}</h3><p>{e(p)}</p></figcaption></figure>\n'
-        for n, h, p in t["media"])
-    folders = "".join(f"<p>{e(p)}</p>\n" for p in t["folders_text"])
+    sections = []
+    for title, lead, shots in t["sections"]:
+        figures = "".join(
+            f'<figure>{img(n, h, t["close"])}<figcaption><h3>{e(h)}</h3><p>{e(p)}</p></figcaption></figure>\n'
+            for n, h, p in shots)
+        sections.append(f'<section class="wrap">\n<h2>{e(title)}</h2>\n<p>{e(lead)}</p>\n<div class="shots">\n{figures}</div>\n')
+    # Die Beispiele für klassische Clients gehören zum ersten Abschnitt.
+    examples = "".join(f"<div><h3>{e(h)}</h3><p>{e(p)}</p><pre>{e(line)}</pre></div>\n" for h, p, line in t["classic"])
+    sections[0] += f'<div class="shots">\n{examples}</div>\n'
+    sections = "".join(section + "</section>\n" for section in sections)
     znc = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["znc"])
     features = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["features"])
     body = f"""<header class="wrap top">
@@ -202,37 +216,9 @@ def home(lang, t):
 <p class="lead">{e(t['lead'])}</p>
 {downloads(t)}
 <p class="status">{e(t['status'])}</p>
-{img('modern', t['hero_alt'], eager=True)}
+{img(f'modern-{lang}', t['hero_alt'], t['close'], eager=True)}
 </section>
-<section class="wrap">
-<h2>{e(t['classic_title'])}</h2>
-<p>{e(t['classic_lead'])}</p>
-<div class="split">
-<div>
-<h3>{e(t['reply'])}</h3>
-<p>{e(t['reply_text'])}</p>
-<pre>{e(t['reply_line'])}</pre>
-<h3>{e(t['reaction'])}</h3>
-<p>{e(t['reaction_text'])}</p>
-<pre>{e(t['reaction_line'])}</pre>
-</div>
-{img('reaktionen', t['reaction_alt'])}
-</div>
-</section>
-<section class="wrap">
-<h2>{e(t['media_title'])}</h2>
-<div class="shots">
-{media}</div>
-</section>
-<section class="wrap split">
-<div>
-<h2>{e(t['folders_title'])}</h2>
-{folders}</div>
-<a href="img/folders-{lang}.webp">{img(f'folders-{lang}', t['folders_alt'], height=720)}</a>
-</section>
-<section class="wrap shots">
-{shots}</section>
-<section class="wrap">
+{sections}<section class="wrap">
 <h2>{e(t['znc_title'])}</h2>
 <p>{e(t['znc_lead'])}</p>
 <dl>
@@ -246,7 +232,8 @@ def home(lang, t):
 {features}</dl>
 </section>
 </main>
-{footer()}"""
+{footer()}
+{popup(t['close'])}"""
     return page(lang, t["title"], t["description"], body)
 
 

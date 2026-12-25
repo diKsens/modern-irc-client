@@ -33,14 +33,14 @@ section { padding-block: 3rem; }
 .button { background: var(--link); color: var(--bg); font-weight: 600; text-decoration: none; padding: .7rem 1.2rem; border-radius: 6px; }
 .links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
 .note { font-size: .95rem; color: var(--muted); }
-.hero img, .split img, figure img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; }
+.zoom { display: block; cursor: zoom-in; }
+.zoom img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; }
 
-.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem; align-items: center; margin-top: 2rem; }
-section.split { margin-block: 0; }
-pre { font: .9rem/1.5 var(--mono); white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .75rem 1rem; margin: 0 0 1.75rem; }
+pre { font: .9rem/1.5 var(--mono); white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .75rem 1rem; margin: 0; }
 
-.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 2.5rem; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 2.5rem; margin-top: 1.5rem; }
 figure { margin: 0; }
+figcaption p { margin-bottom: 0; }
 figcaption { padding-top: 1rem; }
 
 dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); column-gap: 2.5rem; margin: 1.5rem 0 0; }
@@ -49,3 +49,9 @@ dt { font-weight: 600; }
 dd { margin: .25rem 0 0; color: var(--muted); }
 
 footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; margin-top: 2rem; color: var(--muted); }
+
+/* Popup für die Screenshots */
+dialog { width: min(92vw, 56rem, calc(80vh * 1024 / 760)); max-height: 95vh; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / .7); }
+dialog button { display: block; margin: .35rem .35rem .35rem auto; width: 2.25rem; height: 2.25rem; font: 1.1rem var(--sans); background: none; color: var(--text); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+dialog img { display: block; width: 100%; }
