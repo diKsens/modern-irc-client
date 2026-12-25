@@ -44,6 +44,11 @@ TEXTS = {
             ("verschluesselt", "Verschlüsselte Privatchats", "Ende-zu-Ende zwischen zwei Nutzern dieses Clients. Beide stimmen zu, und eine Sicherheitsnummer zeigt, dass niemand dazwischen sitzt."),
             ("schnellzugriff", "Alles über die Tastatur", "Strg+K springt zu Channels, Nutzern und Befehlen, Strg+F durchsucht den Verlauf. Jedes Tastenkürzel lässt sich neu belegen."),
         ],
+        "media_title": "Bilder und Code direkt im Chat",
+        "media": [
+            ("chat-de", "Vorschau unter der Nachricht", "Ein Link auf ein Bild zeigt das Bild, ein Link auf Code die ersten Zeilen in Farbe."),
+            ("code-de", "Der ganze Code im Fenster", "Ein Klick auf die Karte öffnet den Text. Von dort kopierst du ihn oder öffnest ihn im Browser."),
+        ],
         "features_title": "Was drin ist",
         "features": [
             ("Netze und Anmeldung", "Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, NickServ, Q und eigene Befehle nach dem Verbinden."),
@@ -83,6 +88,11 @@ TEXTS = {
             ("verschluesselt", "Encrypted private chats", "End-to-end between two users of this client. Both have to agree, and a safety number shows that nobody sits in between."),
             ("schnellzugriff", "Everything from the keyboard", "Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed."),
         ],
+        "media_title": "Images and code right in the chat",
+        "media": [
+            ("chat-en", "Previews below the message", "A link to an image shows the image, a link to code shows the first lines in color."),
+            ("code-en", "The whole code in a window", "Click the card to open the text. Copy it from there or open it in your browser."),
+        ],
         "features_title": "What's inside",
         "features": [
             ("Networks and login", "Several networks at once, TLS, automatic reconnect, SASL, NickServ, Q and your own commands on connect."),
@@ -119,9 +129,9 @@ def footer():
     return f'<footer class="wrap">{escape(NAME)}</footer>'
 
 
-def img(name, alt, eager=False):
+def img(name, alt, eager=False, height=640):
     lazy = "" if eager else ' loading="lazy"'
-    return f'<img src="img/{name}.webp" width="1024" height="640" alt="{escape(alt)}"{lazy}>'
+    return f'<img src="img/{name}.webp" width="1024" height="{height}" alt="{escape(alt)}"{lazy}>'
 
 
 def downloads(t):
@@ -140,6 +150,9 @@ def home(lang, t):
     shots = "".join(
         f'<figure>{img(n, h)}<figcaption><h3>{e(h)}</h3><p>{e(p)}</p></figcaption></figure>\n'
         for n, h, p in t["shots"])
+    media = "".join(
+        f'<figure><a href="img/{n}.webp">{img(n, h, height=860)}</a><figcaption><h3>{e(h)}</h3><p>{e(p)}</p></figcaption></figure>\n'
+        for n, h, p in t["media"])
     features = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["features"])
     body = f"""<header class="wrap top">
 <span class="brand"><img src="img/icon.png" width="28" height="28" alt="">{e(NAME)}</span>
@@ -167,6 +180,11 @@ def home(lang, t):
 </div>
 {img('reaktionen', t['reaction_alt'])}
 </div>
+</section>
+<section class="wrap">
+<h2>{e(t['media_title'])}</h2>
+<div class="shots">
+{media}</div>
 </section>
 <section class="wrap shots">
 {shots}</section>
