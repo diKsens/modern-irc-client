@@ -30,6 +30,7 @@ public sealed partial class IrcSession
         _clockOffset = TimeSpan.Zero;
         _reported.Clear();
         _reportedAt.Clear();
+        ResetArchive();
     }
 
     private void GreetReadModule()
@@ -48,8 +49,12 @@ public sealed partial class IrcSession
         if (m.Nick != ReadModule) return false;
 
         var words = m.Last.Split(' ');
-        if (words is ["HELLO", ..]) _hasReadModule = true;
+        // Ab Stufe 2 führt das Modul ein Archiv.
+        if (words is ["HELLO", var level]) (_hasReadModule, HasArchive) = (true, int.TryParse(level, out var version) && version >= 2);
+        else if (words is ["HIT" or "END", ..]) OnArchiveReply(m.Last);
         else if (words is ["READ", var time, var target] && long.TryParse(time, out var ms) && ms is > 0 and < 32503680000000) OnReadElsewhere(target, DateTimeOffset.FromUnixTimeMilliseconds(ms));
+        // Alles andere sind Antworten auf Befehle, die der Nutzer selbst eingegeben hat.
+        else return false;
         return true;
     }
 

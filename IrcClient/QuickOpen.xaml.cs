@@ -111,7 +111,7 @@ public sealed partial class QuickOpen : UserControl
 
         if (query.Length < 2)
         {
-            Fill([], 0, T("Durchsucht offene Chats und gespeicherte Logs. Mehrere Wörter müssen alle vorkommen."));
+            Fill([], 0, T("Durchsucht offene Chats, gespeicherte Logs und das Archiv deines Bouncers. Mehrere Wörter müssen alle vorkommen."));
             return;
         }
         var cancel = _search = new CancellationTokenSource();
@@ -122,7 +122,7 @@ public sealed partial class QuickOpen : UserControl
             var hits = await Search(query, MaxHits, cancel.Token);
             if (cancel.IsCancellationRequested) return;
             var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            Fill([.. hits.Select(h => new QuickItem("\uE8BD", Shorten(h.Text, words[0]), $"{h.Window} · {When(h.Time)}", () => Select(h), Wraps: true))], 0,
+            Fill([.. hits.Select(h => new QuickItem("\uE8BD", Shorten(h.Text, words[0]), h.Archive is null ? $"{h.Window} · {When(h.Time)}" : $"{h.Window} · {When(h.Time)} · {T("Archiv")}", () => Select(h), Wraps: true))], 0,
                 hits.Count switch { 0 => T("Nichts gefunden."), MaxHits => T("Die neuesten {0} Treffer", MaxHits), 1 => T("1 Treffer"), _ => T("{0} Treffer", hits.Count) });
         }
         catch (OperationCanceledException) { }
