@@ -80,6 +80,21 @@ public sealed partial class IrcSession
         return me.Modes.Any(m => Features.PrefixModes.IndexOf(m) is >= 0 and var rank && rank <= lowest);
     }
 
+    /// <summary>Ob der Nutzer das Topic ändern darf: ohne +t jeder im Channel, sonst ab Halb-Op.</summary>
+    public bool CanSetTopic(Conversation channel)
+    {
+        if (channel is not { Kind: ConversationKind.Channel, IsJoined: true } || channel.FindUser(Nick) is not { } me) return false;
+        return !ChannelModes.Parse(channel.Modes, Features).Flags.Contains('t') || IsOperator(channel) || me.Modes.Contains('h');
+    }
+
+    /// <summary>Setzt das Topic, leer löscht es. Die Anzeige folgt erst der Bestätigung des Servers.</summary>
+    /// <exception cref="IOException">Nicht verbunden.</exception>
+    public async Task SetTopicAsync(Conversation channel, string topic)
+    {
+        try { await SendAsync($"TOPIC {channel.Name} :{topic.ReplaceLineEndings(" ")}"); }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or OperationCanceledException) { throw new IOException(ex.Message, ex); }
+    }
+
     /// <exception cref="IOException">Der Server gibt die Liste nicht heraus.</exception>
     public async Task<IReadOnlyList<BanEntry>> LoadBansAsync(Conversation channel)
     {

@@ -52,6 +52,22 @@ public class ModerationTests
     }
 
     [Fact]
+    public async Task Topic_needs_a_rank_only_with_mode_t()
+    {
+        var channel = await Joined("erik");
+        Assert.False(_session.CanSetTopic(channel));
+        await Receive(":anna!a@h MODE #c -t", ":irc.test 324 erik #c +n");
+        Assert.True(_session.CanSetTopic(channel));
+        await Receive(":anna!a@h MODE #c +t", ":anna!a@h MODE #c +o erik", ":irc.test 324 erik #c +nt");
+        Assert.True(_session.CanSetTopic(channel));
+
+        _sent.Clear();
+        await _session.SetTopicAsync(channel, "Neu\r\nzweite Zeile");
+        await _session.SetTopicAsync(channel, "");
+        Assert.Equal(["TOPIC #c :Neu zweite Zeile", "TOPIC #c :"], _sent);
+    }
+
+    [Fact]
     public async Task Modes_are_changed_three_at_a_time()
     {
         var channel = await Joined();

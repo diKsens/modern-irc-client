@@ -1,8 +1,9 @@
 using System.Globalization;
+using Microsoft.UI.Xaml.Automation;
 
 namespace IrcClient;
 
-/// <summary>Modi, Bannliste und automatischer Schutz eines Channels.</summary>
+/// <summary>Topic, Modi, Bannliste und automatischer Schutz eines Channels.</summary>
 public sealed class ModerationDialog : ContentDialog
 {
     private static readonly (char Mode, string Text)[] Flags =
@@ -15,6 +16,8 @@ public sealed class ModerationDialog : ContentDialog
     private readonly ChannelModes _modes;
     private readonly bool _isOperator;
     private readonly Dictionary<char, CheckBox> _flags = [];
+    private readonly TextBox _topic = new() { PlaceholderText = T("kein Topic"), TextWrapping = TextWrapping.Wrap, MaxHeight = 110 };
+    private readonly string _oldTopic;
     private readonly TextBox _key = new() { Header = T("Schlüssel"), PlaceholderText = T("keiner") };
     private readonly TextBox _limit = new() { Header = T("Höchstzahl Nutzer"), PlaceholderText = T("keine") };
     private readonly StackPanel _bans = new() { Spacing = 2 };
@@ -38,6 +41,17 @@ public sealed class ModerationDialog : ContentDialog
         var panel = new StackPanel { Spacing = 8, Width = 440, Padding = new(0, 0, 12, 0) };
         if (!_isOperator) panel.Children.Add(Hint(T("Du bist hier kein Operator. Modi und Banns kannst du deshalb nur ansehen.")));
         panel.Children.Add(_error);
+
+        // Formatcodes stehen wie im Eingabefeld als Symbole da und bleiben so erhalten.
+        _oldTopic = IrcText.ToInput(channel.Topic);
+        var mayTopic = channel.Session.CanSetTopic(channel);
+        if (channel.Session.Features.TopicLength is > 0 and var length) _topic.MaxLength = Math.Max(length, _oldTopic.Length);
+        _topic.Text = _oldTopic;
+        _topic.IsReadOnly = !mayTopic;
+        AutomationProperties.SetName(_topic, "Topic");
+        panel.Children.Add(Heading("Topic"));
+        panel.Children.Add(_topic);
+        if (!mayTopic) panel.Children.Add(Hint(T("Hier dürfen nur Operatoren das Topic ändern.")));
 
         panel.Children.Add(Heading(T("Modi")));
         foreach (var (mode, text) in Flags.Where(f => channel.Session.Features.HasChannelMode(f.Mode)))
@@ -152,6 +166,12 @@ public sealed class ModerationDialog : ContentDialog
             BansFlooders = _floodBan.IsChecked == true, BanMinutes = Value(_banMinutes),
             StopsJoinWaves = _waves.IsChecked == true, Joins = Value(_joins), JoinSeconds = Value(_joinSeconds), LockMinutes = Value(_lockMinutes),
         };
+        // Nur eine eigene Änderung senden, damit ein inzwischen neues Topic stehen bleibt.
+        if (!_topic.IsReadOnly && _topic.Text != _oldTopic)
+        {
+            try { await _channel.Session.SetTopicAsync(_channel, IrcText.FromInput(_topic.Text)); }
+            catch (IOException ex) { _channel.AddError(T("Das Topic wurde nicht geändert: {0}", ex.Message)); }
+        }
         if (!_isOperator) return;
 
         // Modi, die der Dialog nicht kennt, bleiben unangetastet.

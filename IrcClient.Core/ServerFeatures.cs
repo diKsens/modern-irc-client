@@ -10,6 +10,9 @@ public sealed class ServerFeatures
     public string PrefixModes { get; private set; } = "ov";
     public string PrefixSymbols { get; private set; } = "@+";
 
+    /// <summary>Höchste Länge eines Topics, 0 wenn der Server keine nennt.</summary>
+    public int TopicLength { get; private set; }
+
     private string[] _channelModes = ["beI", "kO", "l", "imnpstaqr"];
     private string _caseMapping = "rfc1459";
 
@@ -22,6 +25,7 @@ public sealed class ServerFeatures
             switch (parts[0])
             {
                 case "NETWORK" when value.Length > 0: Network = value; break;
+                case "TOPICLEN" when int.TryParse(value, out var length) && length > 0: TopicLength = length; break;
                 case "CHANTYPES" when value.Length > 0: ChannelTypes = value; break;
                 case "CASEMAPPING" when value.Length > 0: _caseMapping = value; break;
                 case "CHANMODES" when value.Split(',') is { Length: >= 4 } modes: _channelModes = modes; break;
