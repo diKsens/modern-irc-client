@@ -2,10 +2,11 @@ using System.Globalization;
 
 namespace IrcClient.Core;
 
-/// <param name="Line">Die Zeile im offenen Chat, null bei Treffern aus den Logdateien.</param>
+/// <param name="Line">Die Zeile im offenen Chat, null bei Treffern aus den Logdateien und dem Archiv.</param>
 /// <param name="Path">Die Logdatei, null bei Treffern aus offenen Chats.</param>
-/// <param name="Row">Die Zeilennummer in der Logdatei.</param>
-public sealed record HistoryHit(string Network, string Window, DateTime Time, string Text, Conversation? Conversation = null, ChatLine? Line = null, string? Path = null, int Row = 0);
+/// <param name="Row">Die Zeilennummer in der Logdatei oder die Nummer im Archiv.</param>
+/// <param name="Archive">Die Verbindung zum Bouncer bei Treffern aus seinem Archiv.</param>
+public sealed record HistoryHit(string Network, string Window, DateTime Time, string Text, Conversation? Conversation = null, ChatLine? Line = null, string? Path = null, long Row = 0, IrcSession? Archive = null);
 
 /// <summary>Durchsucht offene Chats und die gespeicherten Logs, neueste Treffer zuerst.</summary>
 public static class HistorySearch
@@ -60,6 +61,32 @@ public static class HistorySearch
         return [.. hits.OrderByDescending(h => h.Time).Take(limit)];
     }
 
+    /// <summary>So weit dürfen die Zeiten derselben Nachricht in Log und Archiv auseinanderliegen.</summary>
+    private static readonly TimeSpan SameMoment = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Ergänzt Treffer aus den Archiven der Bouncer. Was schon dasteht, erscheint nicht doppelt.
+    /// Gehört in den UI-Thread, denn die Verbindungen leben dort.
+    /// </summary>
+    public static async Task<List<HistoryHit>> WithArchivesAsync(Task<List<HistoryHit>> local, IReadOnlyList<IrcSession> sessions,
+        string query, int limit, CancellationToken cancel)
+    {
+        var asked = sessions.Where(s => s.HasArchive).Select(s => (Session: s, Hits: s.SearchArchiveAsync(query, limit, cancel))).ToList();
+        var hits = await local;
+        if (asked.Count == 0) return hits;
+
+        var known = hits.ToLookup(h => (ChatLog.SafeName(h.Network), ChatLog.SafeName(h.Window), h.Text), h => h.Time);
+        var all = new List<HistoryHit>(hits);
+        foreach (var (session, answer) in asked)
+        {
+            var network = session.Status.Name;
+            all.AddRange((await answer)
+                .Where(a => !known[(ChatLog.SafeName(network), ChatLog.SafeName(a.Window), a.Text)].Any(t => (t - a.Time).Duration() <= SameMoment))
+                .Select(a => new HistoryHit(network, a.Window, a.Time, a.Text, Row: a.Id, Archive: session)));
+        }
+        return [.. all.OrderByDescending(h => h.Time).Take(limit)];
+    }
+
     /// <summary>Sucht eine gemerkte Zeile im Log ihres Tages.</summary>
     public static async Task<HistoryHit> LocateAsync(string logRoot, SavedLine saved)
     {
@@ -70,13 +97,19 @@ public static class HistorySearch
         return row < 0 ? hit : hit with { Path = path, Row = row };
     }
 
-    /// <summary>Die Zeilen rund um einen Treffer aus dem Log.</summary>
+    /// <summary>Die Zeilen rund um einen Treffer aus dem Log oder dem Archiv.</summary>
     public static async Task<List<HistoryHit>> ContextAsync(HistoryHit hit, int around = 20)
     {
+        if (hit.Archive is { } session)
+        {
+            var lines = await session.ArchiveContextAsync(hit.Row);
+            return lines.Count == 0 ? [hit] : [.. lines.Select(l => hit with { Time = l.Time, Text = l.Text, Row = l.Id })];
+        }
         if (hit.Path is not { } path) return [hit];
         var rows = await ReadAsync(path, default);
         var result = new List<HistoryHit>();
-        for (var i = Math.Max(0, hit.Row - around); i <= Math.Min(rows.Length - 1, hit.Row + around); i++)
+        var at = (int)hit.Row;
+        for (var i = Math.Max(0, at - around); i <= Math.Min(rows.Length - 1, at + around); i++)
             if (TryParse(rows[i], hit.Time.Date, out var time, out var text)) result.Add(hit with { Time = time, Text = text, Row = i });
         return result;
     }

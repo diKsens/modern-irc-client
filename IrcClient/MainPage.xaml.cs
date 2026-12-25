@@ -802,7 +802,9 @@ public sealed partial class MainPage : Page, IChatHost
     private Task<List<HistoryHit>> SearchHistory(string query, int limit, CancellationToken cancel)
     {
         var open = _conversations.Where(c => c.Kind != ConversationKind.Status).Select(c => (c, c.Session.Status.Name, c.Name, c.Lines.ToArray())).ToList();
-        return Task.Run(() => HistorySearch.RunAsync(AppSettings.LogFolder, open, query, limit, cancel), cancel);
+        var local = Task.Run(() => HistorySearch.RunAsync(AppSettings.LogFolder, open, query, limit, cancel), cancel);
+        var sessions = _conversations.Where(c => c.Kind == ConversationKind.Status).Select(c => c.Session).ToList();
+        return HistorySearch.WithArchivesAsync(local, sessions, query, limit, cancel);
     }
 
     private void JumpTo(Conversation conversation, ChatLine line)

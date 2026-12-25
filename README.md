@@ -101,11 +101,39 @@ Geprüft mit ZNC 1.9.0, nicht mit soju.
 
 Mit dem Modul [`znc/modernirc.py`](znc/modernirc.py) ist auf allen Geräten gelesen, was du auf einem gelesen hast, und eigene private Nachrichten erscheinen auch auf den anderen.
 
-1. `modernirc.py` auf dem Rechner mit ZNC nach `~/.znc/modules/` kopieren.
+1. `modernirc.py` auf dem Rechner mit ZNC nach `~/.znc/modules/` kopieren (im Container unten ist es schon dabei).
 2. Einmal `/msg *status LoadMod modpython` (braucht ZNC mit Python-Unterstützung, unter Debian das Paket `znc-python`).
 3. Je Netz `/msg *status LoadMod --type=network modernirc`.
 
-Das Modul speichert auf dem Bouncer je Netz den Lesestand und höchstens 100 eigene private Nachrichten der letzten 24 Stunden. Nachrichten an Dienste wie NickServ und verschlüsselte Nachrichten speichert es nicht. Andere Clients merken davon nichts.
+Das Modul speichert auf dem Bouncer je Netz den Lesestand, höchstens 100 eigene private Nachrichten der letzten 24 Stunden und das Archiv. Nachrichten an Dienste wie NickServ und verschlüsselte Nachrichten speichert es nicht. Andere Clients merken davon nichts.
+
+### Langzeitarchiv
+
+Dasselbe Modul schreibt Nachrichten aus Channels und privaten Chats in eine SQLite-Datei, je Nutzer und Netz (`users/<nutzer>/networks/<netz>/moddata/modernirc/archive.db` im ZNC-Datenordner). Die Suche im Client (Strg+F) zeigt diese Treffer mit dem Vermerk „Archiv“, ein Klick zeigt die Zeilen davor und danach. Beitritte und Themen werden nicht archiviert.
+
+Das Archiv ist an, sobald das Modul geladen ist, und behält alles. Einstellen lässt es sich aus dem Client:
+
+| Befehl | Wirkung |
+|---|---|
+| `/msg *modernirc status` | Anzahl, ältester Eintrag, Einstellungen |
+| `/msg *modernirc keep 90` | nur die letzten 90 Tage behalten, `keep 0` alles |
+| `/msg *modernirc exclude #channel` | diesen Channel oder Nick nicht mehr mitschreiben, `include` hebt das auf |
+| `/msg *modernirc off` / `on` | Archiv aus und wieder an |
+
+Wer den Server verwaltet, kann die Archive aller Nutzer lesen. Netze, in denen manche noch Latin-1 schreiben, brauchen in ZNC eine Ersatzkodierung, sonst gehen deren Umlaute verloren: `/msg *status LoadMod controlpanel`, dann `/msg *controlpanel SetNetwork Encoding $me $net ^ISO-8859-15`.
+
+### ZNC als Container
+
+Unter [`znc/`](znc/) liegen `Dockerfile` und `compose.yml` für ZNC mit dem Modul, ohne Compiler (rund 50 MB komprimiert):
+
+```sh
+cd znc
+docker compose build
+docker compose run --rm znc --makeconf   # Nutzer, Passwort, Port und Netz anlegen
+docker compose up -d
+```
+
+Danach wie oben `modpython` und je Netz `modernirc` laden. Der Container nutzt das Netzwerk des Rechners, damit ZNC dessen Adressen als Vhost verwenden kann (`/msg *status SetBindHost <Adresse>`).
 
 ## Verschlüsselte Privatchats
 

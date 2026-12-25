@@ -1,0 +1,16 @@
+# ZNC für Modern IRC Client.
+#
+# Einrichten (fragt Nutzer, Passwort, Port und Netz ab):
+#   docker compose run --rm znc --makeconf
+# Starten:
+#   docker compose up -d --build
+services:
+  znc:
+    build: .
+    restart: unless-stopped
+    # Damit ZNC die Adressen des Rechners für den Vhost (BindHost) nutzen kann.
+    network_mode: host
+    volumes:
+      - znc-data:/znc-data
+volumes:
+  znc-data:
