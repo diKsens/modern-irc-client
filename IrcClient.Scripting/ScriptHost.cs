@@ -43,7 +43,6 @@ public sealed class ScriptHost : IDisposable
             {
                 ".js" => new JavaScriptEngine(this),
                 ".py" => new PythonEngine(this),
-                ".tcl" => new TclEngine(this),
                 _ => throw new NotSupportedException(T("Unbekannte Skriptsprache.")),
             };
             Guard(() => _engine.Load(source));

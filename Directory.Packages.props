@@ -6,7 +6,6 @@
     See https://aka.platform.uno/using-uno-sdk#implicit-packages for more information regarding the Implicit Packages.
   -->
   <ItemGroup>
-    <PackageVersion Include="Eagle.DotNet.Standard.2.1" Version="1.0.8734.30319" />
     <PackageVersion Include="IronPython" Version="3.4.2" />
     <PackageVersion Include="IronPython.StdLib" Version="3.4.2" />
     <PackageVersion Include="Jint" Version="4.18.2" />
