@@ -29,6 +29,8 @@ public sealed partial class ChatView : UserControl
     private Conversation? _current;
     private bool _followEnd = true;
     private double _lastOffset;
+    /// <summary>So nah am Anfang wird Älteres geholt.</summary>
+    private const double LoadOlderAt = 200;
     private bool _blockLineBreak;
     private ChatLine? _hovered; // Zeile, zu der die Aktionen gehören.
     private ChatLine? _replyTo;
@@ -44,6 +46,8 @@ public sealed partial class ChatView : UserControl
         ReactionBar.Clicked += React;
         FormatMenu.Opening += (_, _) => FormatMenu.Items[^2].IsEnabled = CanShare;
         GotFocus += (_, _) => Focused?.Invoke(this);
+        // Auch wenn der ScrollViewer das Rad schon für sich verbucht hat.
+        ChatArea.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(OnChatWheel), true);
         // Auch ein Klick auf freie Fläche wählt die Ansicht aus.
         AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) => Focused?.Invoke(this)), handledEventsToo: true);
     }
@@ -370,7 +374,29 @@ public sealed partial class ChatView : UserControl
         if (offset != _lastOffset) HideActions(); // Die Zeile unter der Maus ist jetzt eine andere.
         if (ChatScroller.ScrollableHeight - offset <= 1) _followEnd = true;
         else if (offset < _lastOffset) _followEnd = false;
+        if (offset < _lastOffset && offset <= LoadOlderAt) LoadOlder();
         _lastOffset = offset;
+    }
+
+    /// <summary>Ein kurzer Verlauf lässt sich nicht scrollen, dann zählt das Mausrad.</summary>
+    private void OnChatWheel(object sender, PointerRoutedEventArgs e)
+    {
+        if (ChatScroller.VerticalOffset <= LoadOlderAt && e.GetCurrentPoint(ChatScroller).Properties.MouseWheelDelta > 0) LoadOlder();
+    }
+
+    /// <summary>Holt Älteres aus dem Archiv des Bouncers, die gezeigte Zeile bleibt dabei stehen.</summary>
+    private async void LoadOlder()
+    {
+        if (_current is not { } current || !current.Session.HasOlder(current)) return;
+        var top = current.Lines.FirstOrDefault();
+        var added = await current.Session.LoadOlderAsync(current);
+        if (added == 0 || top is null || _current != current) return;
+        var index = current.Lines.IndexOf(top);
+        if (index < 0) return;
+        _followEnd = false;
+        var row = ChatList.GetOrCreateElement(index);
+        ChatList.UpdateLayout();
+        row.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
     }
 
     private void OnChatSizeChanged(object sender, SizeChangedEventArgs e)

@@ -129,7 +129,7 @@
     </Grid>
 
     <!-- ItemsRepeater statt ListView: ListView.ScrollIntoView baut bei langen Verläufen alle Zeilen auf und friert ein. -->
-    <Grid x:Name="ChatArea" Grid.Row="1" PointerExited="OnChatAreaExited">
+    <Grid x:Name="ChatArea" Grid.Row="1" Background="Transparent" PointerExited="OnChatAreaExited">
     <ScrollViewer x:Name="ChatScroller" ViewChanged="OnChatViewChanged" SizeChanged="OnChatSizeChanged">
       <ItemsRepeater x:Name="ChatList" SizeChanged="OnChatSizeChanged">
         <ItemsRepeater.Layout>

@@ -50,7 +50,11 @@ public sealed partial class IrcSession
 
         var words = m.Last.Split(' ');
         // Ab Stufe 2 führt das Modul ein Archiv.
-        if (words is ["HELLO", var level]) (_hasReadModule, HasArchive) = (true, int.TryParse(level, out var version) && version >= 2);
+        if (words is ["HELLO", var level])
+        {
+            var version = int.TryParse(level, out var v) ? v : 1;
+            (_hasReadModule, HasArchive, _canLoadOlder) = (true, version >= 2, version >= 3);
+        }
         else if (words is ["HIT" or "END", ..]) OnArchiveReply(m.Last);
         else if (words is ["READ", var time, var target] && long.TryParse(time, out var ms) && ms is > 0 and < 32503680000000) OnReadElsewhere(target, DateTimeOffset.FromUnixTimeMilliseconds(ms));
         // Alles andere sind Antworten auf Befehle, die der Nutzer selbst eingegeben hat.

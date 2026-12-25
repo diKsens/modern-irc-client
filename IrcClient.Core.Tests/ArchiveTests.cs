@@ -5,7 +5,7 @@ public class ArchiveTests
     private const string Now = "@time=2026-12-24T09:00:00.000Z ";
     private const string Module = ":*modernirc!modernirc@znc.in PRIVMSG anna :";
 
-    private static async Task<(IrcSession Session, List<string> Sent)> Attached(int level = 2)
+    private static async Task<(IrcSession Session, List<string> Sent)> Attached(int level = 3)
     {
         var sent = new List<string>();
         var session = new IrcSession(new("irc.test", 6697, true, "anna")) { Outgoing = line => { sent.Add(line); return Task.CompletedTask; }, ArchiveTimeout = TimeSpan.FromSeconds(2) };
@@ -63,6 +63,34 @@ public class ArchiveTests
         var context = HistorySearch.ContextAsync(hits[1]);
         await Receive(session, Module + $"HIT 2 1 {bouncer} #a bert msg davor", Module + $"HIT 2 2 {bouncer} #a bert msg früher da", Module + "END 2 0");
         Assert.Equal([1L, 2L], (await context).Select(h => h.Row));
+    });
+
+    [Fact]
+    public void Older_messages_are_put_on_top() => UiThread.Run(async () =>
+    {
+        var (session, sent) = await Attached();
+        var channel = session.Conversations.Single(c => c.Name == "#a");
+        var added = 0;
+        session.LineAdded += (_, _) => added++;
+        await Receive(session, Now + ":bert!b@h PRIVMSG #a :live");
+        var live = new DateTimeOffset(2026, 12, 24, 9, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds();
+        var shown = channel.Lines.Count;
+        added = 0;
+        var load = session.LoadOlderAsync(channel);
+        Assert.StartsWith("PRIVMSG *modernirc :BEFORE 1 100 #a ", sent.Single());
+        var offset = new DateTimeOffset(2026, 12, 24, 9, 0, 0, TimeSpan.Zero) - DateTimeOffset.UtcNow;
+        var now = DateTimeOffset.UtcNow.Add(offset).ToUnixTimeMilliseconds();
+        // Die neueste zuerst. Die erste steht schon da.
+        await Receive(session, Module + $"HIT 1 9 {now} #a bert msg live", Module + $"HIT 1 5 {live - 86_400_000} #a anna msg gestern ich",
+            Module + $"HIT 1 4 {live - 86_401_000} #a bert msg gestern", Module + "END 1 0");
+        Assert.Equal(2, await load);
+        Assert.Equal(["gestern", "gestern ich"], channel.Lines.Take(2).Select(l => l.Text));
+        Assert.Equal(LineKind.OwnMessage, channel.Lines[1].Kind);
+        Assert.Equal(shown + 2, channel.Lines.Count);
+        Assert.True(channel.Lines[2].StartsDay);
+        Assert.Equal(0, added);
+        // Mehr gibt es nicht.
+        Assert.False(session.HasOlder(channel));
     });
 
     [Fact]

@@ -48,6 +48,14 @@ class ArchiveTest(unittest.TestCase):
         lines = [row[5] for row in self.archive.around(middle)]
         self.assertEqual(lines, ["zeile %d" % n for n in range(5, 46)])
 
+    def test_older_messages_come_page_by_page(self):
+        for number in range(5):
+            self.add("zeile %d" % number, days_ago=5 - number)
+        newest = self.archive.before("#A", 2**62, 2**62, 2)
+        self.assertEqual([row[5] for row in newest], ["zeile 4", "zeile 3"])
+        number, when = newest[-1][:2]
+        self.assertEqual([row[5] for row in self.archive.before("#a", when, number, 9)], ["zeile 2", "zeile 1", "zeile 0"])
+
     def test_old_messages_are_removed_from_the_index_too(self):
         self.add("uralt", days_ago=40)
         self.add("neu")

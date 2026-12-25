@@ -109,7 +109,7 @@ Das Modul speichert auf dem Bouncer je Netz den Lesestand, höchstens 100 eigene
 
 ### Langzeitarchiv
 
-Dasselbe Modul schreibt Nachrichten aus Channels und privaten Chats in eine SQLite-Datei, je Nutzer und Netz (`users/<nutzer>/networks/<netz>/moddata/modernirc/archive.db` im ZNC-Datenordner). Die Suche im Client (Strg+F) zeigt diese Treffer mit dem Vermerk „Archiv“, ein Klick zeigt die Zeilen davor und danach. Beitritte und Themen werden nicht archiviert.
+Dasselbe Modul schreibt Nachrichten aus Channels und privaten Chats in eine SQLite-Datei, je Nutzer und Netz (`users/<nutzer>/networks/<netz>/moddata/modernirc/archive.db` im ZNC-Datenordner). Die Suche im Client (Strg+F) zeigt diese Treffer mit dem Vermerk „Archiv“, ein Klick zeigt die Zeilen davor und danach. Wer in einem Channel oder privaten Chat ganz nach oben scrollt (Mausrad), bekommt Älteres nachgeladen. Beitritte und Themen werden nicht archiviert.
 
 Das Archiv ist an, sobald das Modul geladen ist, und behält alles. Einstellen lässt es sich aus dem Client:
 
