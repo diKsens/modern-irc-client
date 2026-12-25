@@ -6,22 +6,19 @@ namespace IrcClient.Core;
 /// <summary>
 /// Reaktionen gehen nie in den Channel, sondern als NOTICE an die angesprochene Person. Der Text ist in jedem Client lesbar, dieser
 /// hier zeigt ihn unter der Nachricht an. Wer nachweislich diesen Client nutzt, bekommt stattdessen CTCP, auch als Zuschauer.
-/// Erkannt wird er an CTCP VERSION oder daran, dass er selbst eine Antwort oder Reaktion geschickt hat.
+/// Erkannt wird er daran, dass er selbst eine Antwort oder Reaktion geschickt hat, oder an der Antwort auf ein CTCP VERSION, das der
+/// Nutzer selbst auslöst. Eine Reaktion fragt niemanden ab.
 /// </summary>
 public sealed partial class IrcSession
 {
     private const string ReactionCommand = "REACTION";
     /// <summary>Viele Server bremsen, wer in kurzer Zeit viele Empfänger anschreibt.</summary>
     private const int MaxReactionTargets = 5;
-    /// <summary>Klassische Clients zeigen jede VERSION-Anfrage an, deshalb nur wenige auf einmal und jeden Nick höchstens einmal.</summary>
-    private const int MaxLookups = 3;
-    private static readonly TimeSpan RecentlyActive = TimeSpan.FromMinutes(10);
 
     /// <summary>Wartezeit auf Antworten zu CTCP VERSION.</summary>
     internal TimeSpan LookupWait { get; init; } = TimeSpan.FromSeconds(10);
 
-    /// <summary>false heißt: gefragt, aber anderer Client oder keine Antwort. Unbekannte fehlen.</summary>
-    private readonly Dictionary<string, bool> _usesThisClient = [];
+    private readonly HashSet<string> _usesThisClient = [];
     private readonly Dictionary<string, TaskCompletionSource> _lookups = [];
     /// <summary>Was schon als Text verschickt wurde. An- und Abwählen soll in klassischen Clients keine Zeilen erzeugen.</summary>
     private readonly HashSet<(ChatLine, string)> _sentAsText = [];
@@ -60,38 +57,19 @@ public sealed partial class IrcSession
 
             var known = others.Where(UsesThisClient).OrderByDescending(n => Features.Same(n, line.Nick)).Take(MaxReactionTargets).ToList();
             foreach (var target in known) await SendReactionAsync(target);
-            // Der Text kommt bei jedem Client an. Nur zum Zurücknehmen muss man wissen, womit die Person ihn liest.
+            // Der Text kommt bei jedem Client an, deshalb muss vorher niemand gefragt werden.
             var asText = isPresent && !UsesThisClient(line.Nick);
             if (asText && add && _sentAsText.Add((line, emoji)))
                 await SendAsync($"NOTICE {line.Nick} :{(isQuery ? "" : $"[{conversation.Name}] ")}{emoji} → \"{quote}\"");
 
-            var unknown = Candidates().Where(n => !_usesThisClient.ContainsKey(Features.Fold(n))).Take(Math.Min(MaxLookups, MaxReactionTargets - known.Count)).ToList();
-            await LookupAsync(unknown);
-            var found = unknown.Where(UsesThisClient).ToList();
-            // Während der Abfrage kann die Reaktion schon wieder geändert worden sein.
-            if (HasReacted(line, emoji, Nick) == add)
-                foreach (var target in found) await SendReactionAsync(target);
-
-            if (add && known.Count + found.Count == 0 && !asText)
+            if (add && known.Count == 0 && !asText)
             {
                 line.SetReaction(emoji, Nick, false);
-                conversation.AddInfo(IsMe(line.Nick) ? T("Hier nutzt gerade niemand sonst diesen Client, die Reaktion würde keiner sehen.") : T("{0} ist nicht mehr da und würde die Reaktion nicht sehen.", line.Nick));
+                conversation.AddInfo(IsMe(line.Nick) ? T("Hier ist noch niemand als Nutzer dieses Clients bekannt, die Reaktion würde keiner sehen.") : T("{0} ist nicht mehr da und würde die Reaktion nicht sehen.", line.Nick));
             }
 
             Task SendReactionAsync(string target) =>
                 SendAsync($"NOTICE {target} :\x01{ReactionCommand} {(isQuery ? "*" : conversation.Name)} {(add ? '+' : '-')}{emoji} {line.Nick} \"{quote}\"\x01");
-
-            // Zuerst wer die Nachricht geschrieben hat, falls er etwas zurücknehmen muss, dann wer zuletzt im Gespräch war.
-            IEnumerable<string> Candidates()
-            {
-                if (asText && !add) yield return line.Nick;
-                if (isQuery && IsMe(line.Nick)) yield return conversation.Name;
-                if (isQuery) yield break;
-                var active = conversation.Lines.Reverse().TakeWhile(l => DateTime.Now - l.Time < RecentlyActive).Where(l => l.Kind is LineKind.Message or LineKind.Action)
-                    .Select(l => Features.Fold(l.Nick)).Distinct().Where(n => !Features.Same(n, line.Nick)).ToList();
-                foreach (var nick in active)
-                    if (others.FirstOrDefault(n => Features.Same(n, nick)) is { } present) yield return present;
-            }
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or OperationCanceledException or ArgumentException)
         {
@@ -101,47 +79,35 @@ public sealed partial class IrcSession
 
     private bool HasReacted(ChatLine line, string emoji, string nick) => line.Reactions.Any(r => r.Emoji == emoji && r.Nicks.Any(n => Features.Same(n, nick)));
 
-    private bool UsesThisClient(string nick) => _usesThisClient.GetValueOrDefault(Features.Fold(nick));
+    private bool UsesThisClient(string nick) => _usesThisClient.Contains(Features.Fold(nick));
 
-    /// <summary>Fragt einzelne Nicks nach ihrem Client. Danach gelten sie als bekannt, auch wenn sie nicht antworten.</summary>
-    private async Task LookupAsync(IReadOnlyList<string> nicks)
+    /// <summary>Fragt eine Person nach ihrem Client. Nur auf ausdrücklichen Wunsch, denn klassische Clients zeigen die Anfrage an.</summary>
+    private async Task LookupAsync(string nick)
     {
-        if (nicks.Count == 0) return;
-        var pending = new List<Task>();
-        foreach (var nick in nicks)
-        {
-            var key = Features.Fold(nick);
-            _usesThisClient[key] = false;
-            _lookups[key] = new();
-            pending.Add(_lookups[key].Task);
-        }
-        foreach (var nick in nicks) await SendCtcpAsync(nick, "VERSION");
-        await Task.WhenAny(Task.WhenAll(pending), Task.Delay(LookupWait, _stop.Token));
-        foreach (var nick in nicks) _lookups.Remove(Features.Fold(nick));
+        var key = Features.Fold(nick);
+        var pending = _lookups[key] = new();
+        await SendCtcpAsync(nick, "VERSION");
+        await Task.WhenAny(pending.Task, Task.Delay(LookupWait, _stop.Token));
+        _lookups.Remove(key);
     }
 
     /// <returns>Ob die Antwort zu einer eigenen Abfrage gehört und nicht angezeigt werden soll.</returns>
     private bool OnVersionReply(string nick, string version)
     {
         var key = Features.Fold(nick);
-        _usesThisClient[key] = version.StartsWith(Version, StringComparison.Ordinal);
+        if (version.StartsWith(Version, StringComparison.Ordinal)) _usesThisClient.Add(key);
+        else _usesThisClient.Remove(key);
         if (!_lookups.Remove(key, out var pending)) return false;
         pending.TrySetResult();
         return true;
     }
 
-    /// <summary>
-    /// Hinter demselben Nick kann jetzt ein anderer Client stecken. Wer schon einmal vergeblich gefragt wurde, bleibt ungefragt,
-    /// damit klassische Clients nicht nach jedem Verbindungsabbruch wieder eine Zeile bekommen.
-    /// </summary>
-    private void ForgetClient(string nick)
-    {
-        if (UsesThisClient(nick)) _usesThisClient.Remove(Features.Fold(nick));
-    }
+    /// <summary>Hinter demselben Nick kann jetzt ein anderer Client stecken.</summary>
+    private void ForgetClient(string nick) => _usesThisClient.Remove(Features.Fold(nick));
 
     private void ForgetClients()
     {
-        foreach (var nick in _usesThisClient.Where(p => p.Value).Select(p => p.Key).ToList()) _usesThisClient.Remove(nick);
+        _usesThisClient.Clear();
         foreach (var pending in _lookups.Values) pending.TrySetResult();
         _lookups.Clear();
     }
@@ -155,7 +121,7 @@ public sealed partial class IrcSession
         if (conversation is null || (conversation.Kind == ConversationKind.Channel && conversation.FindUser(nick) is null)) return false;
         if (conversation.IsGuarded) return false; // Erscheint als Notice mit Warnung.
         if (conversation.FindQuoted(Nick, m.Groups["quote"].Value) is not { } line) return false;
-        _usesThisClient[Features.Fold(nick)] = true;
+        _usesThisClient.Add(Features.Fold(nick));
         line.SetReaction(m.Groups["emoji"].Value, nick, true);
         return true;
     }
@@ -163,7 +129,7 @@ public sealed partial class IrcSession
     private void OnReaction(string nick, string argument, bool isEncrypted)
     {
         if (!ShowReplies || ReactionPattern().Match(argument) is not { Success: true } m || !IsSingleEmoji(m.Groups["emoji"].Value)) return;
-        _usesThisClient[Features.Fold(nick)] = true;
+        _usesThisClient.Add(Features.Fold(nick));
         var window = m.Groups["window"].Value;
         var conversation = Find(window == "*" ? nick : window);
         // Nur wer selbst im Channel ist, darf dort reagieren.

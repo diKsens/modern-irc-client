@@ -78,44 +78,27 @@ public class EmbeddedTests
         var (line, count) = (channel.Lines.First(l => l.Nick == "anna"), channel.Lines.Count);
         _sent.Clear();
 
-        // Gefragt wird nur, wer gerade mitredet, nicht anna und nicht die stille Person.
-        var reacting = _session.ReactAsync(channel, line, "👍");
-        Assert.Equal(["NOTICE anna :[#c] 👍 → \"Guten Morgen 'alle'\"", "PRIVMSG zoe :\x01VERSION\x01", "PRIVMSG bob :\x01VERSION\x01"], _sent);
+        // Niemand wird gefragt, auch nicht wer gerade mitredet. Bekannt ist nur, wer selbst schon reagiert hat.
+        await _session.ReactAsync(channel, line, "👍");
+        Assert.Equal(["NOTICE anna :[#c] 👍 → \"Guten Morgen 'alle'\""], _sent);
         Assert.Equal(["erik"], Assert.Single(line.Reactions).Nicks);
+        await Receive($":zoe!z@h NOTICE erik :\x01REACTION #c +🎉 {Quoted}\x01");
         _sent.Clear();
-        await Receive(":zoe!z@h NOTICE erik :\x01VERSION Modern IRC Client\x01", ":bob!b@h NOTICE erik :\x01VERSION mIRC v7.8\x01");
-        await reacting;
-        Assert.Equal([$"NOTICE zoe :\x01REACTION #c +👍 {Quoted}\x01"], _sent);
+        await _session.ReactAsync(channel, line, "👍");
+        Assert.Equal([$"NOTICE zoe :\x01REACTION #c -👍 {Quoted}\x01"], _sent);
         Assert.Equal(count, channel.Lines.Count);
-
-        // Zurücknehmen: Jetzt kommt es darauf an, was anna nutzt. Niemand wird ein zweites Mal gefragt.
-        _sent.Clear();
-        reacting = _session.ReactAsync(channel, line, "👍");
-        await Receive(":anna!a@h NOTICE erik :\x01VERSION Modern IRC Client\x01");
-        await reacting;
-        Assert.Equal([$"NOTICE zoe :\x01REACTION #c -👍 {Quoted}\x01", "PRIVMSG anna :\x01VERSION\x01", $"NOTICE anna :\x01REACTION #c -👍 {Quoted}\x01"], _sent);
-        Assert.Empty(line.Reactions);
     }
 
     [Fact]
-    public async Task Classic_clients_are_asked_only_once()
+    public async Task Classic_clients_only_get_one_text_line()
     {
         var channel = await Joined();
         await Receive(":bob!b@h JOIN #c", ":bob!b@h PRIVMSG #c :Hallo");
         var line = channel.Lines[^1];
         _sent.Clear();
-        await _session.ReactAsync(channel, line, "👍");
+        // An- und Abwählen schickt keine weiteren Zeilen und keine Abfrage.
+        for (var i = 0; i < 4; i++) await _session.ReactAsync(channel, line, "👍");
         Assert.Equal(["NOTICE bob :[#c] 👍 → \"Hallo\""], _sent);
-
-        // An- und Abwählen schickt keine weiteren Textzeilen, und bob antwortet nicht auf die Frage nach dem Client.
-        await _session.ReactAsync(channel, line, "👍");
-        Assert.Equal("PRIVMSG bob :\x01VERSION\x01", _sent[^1]);
-        await _session.ReactAsync(channel, line, "👍");
-        await _session.ReactAsync(channel, line, "👍");
-        await Receive(":bob!b@h QUIT :weg", ":bob!b@h JOIN #c");
-        await _session.ReactAsync(channel, line, "👍");
-        await _session.ReactAsync(channel, line, "👍");
-        Assert.Equal(2, _sent.Count);
     }
 
     [Fact]

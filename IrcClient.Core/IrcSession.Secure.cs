@@ -58,7 +58,7 @@ public sealed partial class IrcSession
             if (!UsesThisClient(query.Name))
             {
                 query.Encryption = EncryptionState.Checking;
-                await LookupAsync([query.Name]);
+                await LookupAsync(query.Name);
                 if (query.Encryption != EncryptionState.Checking) return; // Abgebrochen, oder die Gegenseite war schneller.
                 if (!UsesThisClient(query.Name))
                 {
@@ -199,7 +199,7 @@ public sealed partial class IrcSession
         var data = new byte[IrcConnection.MaxLineBytes];
         if (!Convert.TryFromBase64String(fields.Length > 1 ? fields[1] : "", data, out var length)) return;
         data = data[..length];
-        _usesThisClient[Features.Fold(nick)] = true;
+        _usesThisClient.Add(Features.Fold(nick));
 
         var query = Find(nick);
         switch (fields[0])

@@ -47,7 +47,7 @@ Eigene Funktionen schicken klassischen Clients nie zusätzliche Zeilen. Eine Ant
 - Zugeordnet wird die neueste passende Nachricht dieser Person.
 - Reaktionen gehen nie in den Channel, sondern als `NOTICE` an die Person, die die Nachricht geschrieben hat. In einem klassischen Client steht dort eine Zeile wie `[#channel] 👍 → "Guten Morgen zusammen!"`, das Zurücknehmen erzeugt keine weitere.
 - Dieser Client zeigt die Zeile direkt unter der Nachricht an. Erkannte Nutzer bekommen Reaktionen als CTCP und sehen sie unter der Nachricht: `REACTION #channel +👍 anna "Guten Morgen zusammen!"`, zum Zurücknehmen mit `-`. Das gilt für bis zu fünf Personen im Channel, mehr bremsen viele Server als Flut.
-- Wer diesen Client nutzt, verrät eine Antwort, eine Reaktion oder `CTCP VERSION`. Viele klassische Clients zeigen eine `VERSION`-Anfrage an. Deshalb fragt der Client nie den ganzen Channel, sondern bei einer Reaktion höchstens drei Personen, die in den letzten zehn Minuten geschrieben haben. Wer nicht oder mit einem anderen Client antwortet, wird bis zum Neustart nicht wieder gefragt.
+- Wer diesen Client nutzt, verrät eine Antwort oder eine Reaktion. Eine Reaktion fragt niemanden per `CTCP VERSION` ab, denn viele klassische Clients zeigen so eine Anfrage an. Wer noch nichts davon geschickt hat, sieht fremde Reaktionen deshalb nicht. Selbst abfragen kannst du jederzeit über „Version abfragen“ im Menü einer Person.
 - In den Einstellungen lässt sich beides abschalten.
 
 ## Mehrere Chats gleichzeitig

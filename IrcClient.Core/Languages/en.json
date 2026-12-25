@@ -631,7 +631,7 @@
   "einen oder mehrere Nicks": "one or more nicks",
   "Das geht nur in einem Channel.": "This only works in a channel.",
   "So geht es: {0}": "Usage: {0}",
-  "Hier nutzt gerade niemand sonst diesen Client, die Reaktion würde keiner sehen.": "Nobody else here is using this client right now, so no one would see the reaction.",
+  "Hier ist noch niemand als Nutzer dieses Clients bekannt, die Reaktion würde keiner sehen.": "Nobody here is known to use this client yet, so no one would see the reaction.",
   "{0} ist nicht mehr da und würde die Reaktion nicht sehen.": "{0} is gone and would not see the reaction.",
   "Die Reaktion wurde nicht gesendet: {0}": "The reaction was not sent: {0}",
   "Der Server hat die Verbindung beendet.": "The server closed the connection.",

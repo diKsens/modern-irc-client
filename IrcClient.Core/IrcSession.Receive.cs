@@ -205,7 +205,7 @@ public sealed partial class IrcSession
             var conversation = isChannel ? Find(target) : Find(partner) ?? Create(ConversationKind.Query, partner);
             var mention = kind != LineKind.Notice && isChannel && !isOwn && IsMentioned(content);
             if (conversation is null) return;
-            if (ShowReplies && Embedded.ParseReply(content) is not null) _usesThisClient[Features.Fold(nick)] = true;
+            if (ShowReplies && Embedded.ParseReply(content) is not null) _usesThisClient.Add(Features.Fold(nick));
             var line = new ChatLine(isOwn && kind == LineKind.Message ? LineKind.OwnMessage : kind, nick, content, mention) { Time = time, IsReplayed = isReplayed };
             if (isReplayed && IsShown(conversation, line)) return;
             if (conversation.IsGuarded) conversation.AddError(T("Die folgende Nachricht kam unverschlüsselt an."));
@@ -313,7 +313,7 @@ public sealed partial class IrcSession
             Info(Status, T("Du heißt jetzt {0}", m[0]));
         }
 
-        if (_usesThisClient.Remove(Features.Fold(m.Nick!), out var known)) _usesThisClient[Features.Fold(m[0])] = known;
+        if (_usesThisClient.Remove(Features.Fold(m.Nick!))) _usesThisClient.Add(Features.Fold(m[0]));
 
         foreach (var conversation in Conversations)
         {
