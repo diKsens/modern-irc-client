@@ -13,7 +13,7 @@ Moderner IRC-Client nach RFC 2812 für Windows und Linux, gebaut mit [Uno Platfo
 - Modernes Chat-Layout mit Avataren und gruppierten Nachrichten, wahlweise kompakt wie mIRC
 - Vorschau für Bilder, Videos und Links direkt im Chat
 - Bilder, lange Texte und Code auf einen selbst gewählten Server hochladen und als Link teilen (ShareX-Dateien), siehe [docs/TEILEN.md](docs/TEILEN.md)
-- Skripte in Python, JavaScript, Tcl und im mIRC-Format, siehe [docs/SKRIPTE.md](docs/SKRIPTE.md)
+- Skripte in Python, JavaScript und im mIRC-Format, siehe [docs/SKRIPTE.md](docs/SKRIPTE.md)
 - Oberfläche auf Deutsch und Englisch, weitere Sprachen als eigene Datei, siehe [docs/SPRACHEN.md](docs/SPRACHEN.md)
 - Antworten mit Zitat und Reaktionen, ohne zusätzliche Zeilen für andere Clients, siehe unten
 - Chatliste nach Netzen oder in eigenen Ordnern über alle Netze, mit angehefteten Chats, siehe unten
@@ -215,3 +215,7 @@ Ist `IRC_TEST_SERVER` gesetzt (z. B. `127.0.0.1:6667`), läuft zusätzlich ein T
 - **Chatverlauf mit `ItemsRepeater`, nicht `ListView`.** `ListView.ScrollIntoView` fror bei 50.000 Zeilen ein (Uno 7.0.22).
 - **TLS** läuft über `SslStream`. Zertifikat und Hostname werden gegen den Zertifikatsspeicher des Systems geprüft.
 - **Zeilenhöhen sind geschätzt.** Die Gesamthöhe ändert sich beim Scrollen, deshalb entscheidet die Scrollrichtung über das Mitscrollen.
+
+## Lizenz
+
+© 2026 diKsens. Modern IRC Client steht unter der GNU General Public License Version 3, siehe [LICENSE](LICENSE). Er wird ohne jede Gewährleistung bereitgestellt; Einzelheiten und Haftungsausschluss stehen in den Abschnitten 15 und 16 der Lizenz. Für mitgelieferte Bibliotheken gelten deren eigene Lizenzen, siehe [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
