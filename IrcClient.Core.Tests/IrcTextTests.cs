@@ -5,6 +5,17 @@ namespace IrcClient.Core.Tests;
 public class IrcTextTests
 {
     [Fact]
+    public void Input_shows_symbols_and_sends_codes()
+    {
+        const string raw = "\u0002a\u001Db\u001Fc\u001Ed\u000304,08e\u000Ff\u0016g\u0011h\u0004FF0000i";
+        var shown = IrcText.ToInput(raw);
+
+        Assert.Equal("ⒷaⒾbⓊcⓈdⒸ04,08eⓄfⓇgⓂhⒽFF0000i", shown);
+        Assert.Equal(raw, IrcText.FromInput(shown));
+        Assert.Equal("Zeile\r\nzwei\t!", IrcText.ToInput("Zeile\r\nzwei\t!"));
+    }
+
+    [Fact]
     public void Parses_prefix_command_and_trailing()
     {
         var m = IrcMessage.Parse(":nick!user@host PRIVMSG #c :hallo : welt\r\n")!;
