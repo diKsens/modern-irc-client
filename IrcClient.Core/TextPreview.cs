@@ -54,7 +54,7 @@ public static class TextPreview
         if (Array.IndexOf(data, (byte)0) >= 0) return null;
         Encoding encoding;
         try { encoding = Encoding.GetEncoding(charset?.Trim('"') ?? "utf-8"); }
-        catch (ArgumentException) { encoding = Encoding.UTF8; }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { encoding = Encoding.UTF8; }
         var text = Clean(encoding.GetString(data).TrimStart('\uFEFF'));
         return text.Length > 0 ? text : null;
     }

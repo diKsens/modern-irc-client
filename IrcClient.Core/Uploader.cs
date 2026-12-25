@@ -76,7 +76,7 @@ public sealed partial class Uploader : IDisposable
                 : T("{0} antwortet nicht. Prüfe die Verbindung und versuch es noch einmal.", server.Host));
         }
         catch (HttpRequestException ex) { throw new IOException(T("{0} ist nicht erreichbar oder antwortet fehlerhaft: {1}", server.Host, ex.Message), ex); }
-        catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidOperationException) { throw new IOException(ex.Message, ex); }
+        catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidOperationException or NotSupportedException) { throw new IOException(ex.Message, ex); }
     }
 
     /// <param name="data">Die Datei, null, wenn der Text in den Angaben steht.</param>

@@ -5,7 +5,11 @@ using System.Text.Json.Nodes;
 namespace IrcClient.Core;
 
 /// <summary>Was in einer Sicherung steckt.</summary>
-public sealed record BackupContents(int Networks, IReadOnlyList<string> Themes, IReadOnlyList<string> Scripts, bool HasBookmarks, bool HasWhitelist);
+public sealed record BackupContents(int Networks, IReadOnlyList<string> Themes, IReadOnlyList<string> Scripts, bool HasBookmarks, bool HasWhitelist)
+{
+    /// <summary>Was die Einstellungen darin von selbst oder auf Tastendruck ausführen.</summary>
+    public IReadOnlyList<string> Commands { get; init; } = [];
+}
 
 /// <summary>
 /// Einstellungen, Themes, Skripte, Lesezeichen und die Whitelist als eine ZIP-Datei. Logs, Posteingang und der Schlüssel für verschlüsselte Chats
@@ -113,8 +117,46 @@ public static class Backup
 
     private static BackupContents Describe(Dictionary<string, byte[]> files)
     {
-        var networks = (JsonNode.Parse(files[Settings]) as JsonObject)?["Networks"] as JsonArray;
-        return new(networks?.Count ?? 0, Names(files, Themes), Names(files, Scripts), files.ContainsKey(Bookmarks), files.ContainsKey(Whitelist));
+        var settings = (JsonObject)JsonNode.Parse(files[Settings])!;
+        var networks = settings["Networks"] as JsonArray;
+        return new(networks?.Count ?? 0, Names(files, Themes), Names(files, Scripts), files.ContainsKey(Bookmarks), files.ContainsKey(Whitelist))
+        {
+            Commands = Commands(settings),
+        };
+    }
+
+    private static List<string> Commands(JsonObject settings)
+    {
+        var result = new List<string>();
+        foreach (var shortcut in Objects(settings["CommandShortcuts"]))
+            if (String(shortcut, "Command") is { Length: > 0 } command)
+                result.Add($"{String(shortcut, "Keys")}: {CommandShortcut.Normalize(command)}");
+
+        // Ganz alte Einstellungen bestehen aus einem einzigen Netz ohne Liste.
+        var networks = Objects(settings["Networks"]).ToList();
+        if (networks.Count == 0) networks.Add(settings);
+        foreach (var network in networks)
+        {
+            var name = String(network, "Name") is { Length: > 0 } known ? known : String(network, "Host");
+            foreach (var rule in Objects(network["Rules"]))
+            {
+                if (rule["Enabled"] is JsonValue enabled && enabled.TryGetValue<bool>(out var on) && !on) continue;
+                var (target, text) = (String(rule, "Target"), String(rule, "Text"));
+                if (target.Length > 0)
+                {
+                    // Ein fest eingetragenes Passwort soll nicht auf dem Bildschirm stehen.
+                    if (!text.Contains("$passwort") && text.Split(' ', 2) is [var first, _]) text = first + " …";
+                    text = T("Nachricht an {0}: {1}", target, text);
+                }
+                if (text.Length > 0) result.Add($"{name}: {text}");
+            }
+        }
+        // Steuer- und Richtungszeichen könnten einen Befehl anders aussehen lassen, als er ist.
+        return [.. result.Select(line => string.Concat(line.Select(c => char.IsControl(c) || char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format ? ' ' : c)))];
+
+        static IEnumerable<JsonObject> Objects(JsonNode? node) => (node as JsonArray)?.OfType<JsonObject>() ?? [];
+
+        static string String(JsonObject source, string name) => source[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
     }
 
     private static List<string> Names(Dictionary<string, byte[]> files, string part) =>

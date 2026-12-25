@@ -127,8 +127,8 @@ public sealed partial class LinkPreviewLoader : IDisposable
             return new(await LoadAsync(link, whitelist, limit.Token));
         }
         catch (NotListedException) { return new(null, NotListed: true); }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or SocketException or OperationCanceledException or InvalidDataException
-            or UriFormatException or ArgumentException or InvalidOperationException or RegexMatchTimeoutException)
+        // Alles daran stammt von Fremden: Eine Vorschau darf fehlen, aber nie den Client beenden.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             return default;
         }
@@ -347,7 +347,8 @@ public sealed partial class LinkPreviewLoader : IDisposable
     private static string Decode(byte[] bytes, string? charset)
     {
         try { return Encoding.GetEncoding(charset?.Trim('"') ?? "utf-8").GetString(bytes); }
-        catch (ArgumentException) { return Encoding.UTF8.GetString(bytes); }
+        // Manche Namen lehnt .NET mit einer anderen Ausnahme ab.
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { return Encoding.UTF8.GetString(bytes); }
     }
 
     public static bool IsYouTube(Uri link) => YouTubeId(link) is not null;
