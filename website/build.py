@@ -10,7 +10,7 @@ NAME = "irc.wtf"
 OUT = Path(__file__).parent / "public"
 REPO = "https://github.com/diKsens/modern-irc-client"
 # Erst auf True stellen, wenn ein Release mit beiden Dateien veröffentlicht ist, sonst sind die Links tot.
-RELEASED = False
+RELEASED = True
 # Feste Adressen, die immer auf das neueste Release zeigen.
 WINDOWS = f"{REPO}/releases/latest/download/ModernIrcClientApp-win-Setup.exe"
 LINUX = f"{REPO}/releases/latest/download/ModernIrcClientApp.AppImage"
