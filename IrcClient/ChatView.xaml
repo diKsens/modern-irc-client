@@ -1,0 +1,221 @@
+<UserControl x:Class="IrcClient.ChatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:IrcClient"
+             xmlns:core="using:IrcClient.Core">
+  <UserControl.Resources>
+    <x:Double x:Key="ListViewItemMinHeight">32</x:Double>
+    <DataTemplate x:Key="ModernRow" x:DataType="core:ChatLine">
+      <StackPanel>
+        <Grid Visibility="{x:Bind local:Ui.Show(StartsDay)}" ColumnSpacing="12" Margin="8,14,16,6">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{x:Bind local:Ui.Day(Time)}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <Border Grid.Column="2" Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" VerticalAlignment="Center" />
+        </Grid>
+        <Grid Visibility="{x:Bind local:Ui.Show(IsFirstUnread), Mode=OneWay}" ColumnSpacing="8" Margin="8,8,16,2">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Border Height="1" Background="{x:Bind local:Ui.AlertBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{local:T Text='Neu'}" FontSize="12" FontWeight="SemiBold" Foreground="{x:Bind local:Ui.AlertBrush}" />
+        </Grid>
+        <Grid ColumnSpacing="12" Padding="{x:Bind local:Ui.RowPadding((core:ChatLine))}" CornerRadius="6" Background="{x:Bind local:Ui.LineBackground((core:ChatLine))}"
+              PointerEntered="OnRowEntered" PointerExited="OnRowExited">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="36" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{x:Bind local:Ui.Time(Time)}" FontSize="11" Margin="0,3,0,0" HorizontalAlignment="Right"
+                     Opacity="{x:Bind local:Ui.SideTimeOpacity((core:ChatLine))}" Visibility="{x:Bind local:Ui.SideTime((core:ChatLine))}" />
+          <Border Width="36" Height="36" CornerRadius="18" VerticalAlignment="Top" Margin="0,2,0,0"
+                  Background="{x:Bind local:Ui.NickBrush(Nick)}" Visibility="{x:Bind local:Ui.Header((core:ChatLine))}">
+            <TextBlock Text="{x:Bind local:Ui.Initial(Nick)}" Foreground="{x:Bind local:Ui.InkBrush(Nick)}" FontSize="16" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1">
+            <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind local:Ui.Header((core:ChatLine))}">
+              <TextBlock local:ChatText.Size="0" Text="{x:Bind Nick}" FontWeight="SemiBold" Foreground="{x:Bind local:Ui.NickBrush(Nick)}" />
+              <TextBlock Text="{x:Bind local:Ui.HeaderTime((core:ChatLine))}" FontSize="11" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+              <FontIcon Glyph="&#xE72E;" FontSize="11" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Visibility="{x:Bind local:Ui.Show(IsEncrypted)}" ToolTipService.ToolTip="{local:T Text='Verschlüsselt'}" />
+            </StackPanel>
+            <TextBlock Text="{x:Bind local:Ui.ReplyText((core:ChatLine))}" Visibility="{x:Bind local:Ui.IsReply((core:ChatLine))}" local:ChatText.Size="-2" TextTrimming="CharacterEllipsis"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Tapped="OnReplyTapped" ToolTipService.ToolTip="{local:T Text='Zum Original springen'}" />
+            <TextBlock local:ChatText.Line="{x:Bind}" local:ChatText.Text="{x:Bind Text, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="{x:Bind local:Ui.IsSelectable((core:ChatLine))}" Tapped="OnLineTapped" />
+            <local:PreviewView Line="{x:Bind}" />
+            <local:ReactionBar Line="{x:Bind}" Reactions="{x:Bind Reactions, Mode=OneWay}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </DataTemplate>
+    <!-- Dichte Spalten wie in mIRC -->
+    <DataTemplate x:Key="CompactRow" x:DataType="core:ChatLine">
+      <Grid ColumnSpacing="10" Padding="4,1,16,1" CornerRadius="4" Background="{x:Bind local:Ui.LineBackground((core:ChatLine))}" PointerEntered="OnCompactRowEntered">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="40" />
+          <ColumnDefinition Width="110" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{x:Bind local:Ui.Time(Time)}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        <TextBlock local:ChatText.Size="0" Grid.Column="1" Text="{x:Bind local:Ui.LineNick((core:ChatLine))}" FontWeight="SemiBold" HorizontalAlignment="Right"
+                   Foreground="{x:Bind local:Ui.LineNickBrush((core:ChatLine))}" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="{x:Bind local:Ui.ReplyText((core:ChatLine))}" Visibility="{x:Bind local:Ui.IsReply((core:ChatLine))}" local:ChatText.Size="-2" TextTrimming="CharacterEllipsis"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Tapped="OnReplyTapped" ToolTipService.ToolTip="{local:T Text='Zum Original springen'}" />
+            <TextBlock local:ChatText.Line="{x:Bind}" local:ChatText.Text="{x:Bind Text, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="{x:Bind local:Ui.IsSelectable((core:ChatLine))}" Tapped="OnLineTapped" />
+          <local:PreviewView Line="{x:Bind}" />
+            <local:ReactionBar Line="{x:Bind}" Reactions="{x:Bind Reactions, Mode=OneWay}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid x:Name="Layout" Padding="12,8" RowSpacing="8" BorderBrush="{x:Bind local:Ui.LineBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid MinHeight="44" ColumnSpacing="8" RowSpacing="6">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <ContentPresenter x:Name="StartPresenter" VerticalAlignment="Top" />
+      <StackPanel x:Name="TitlePanel" Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="TopicText" FontSize="13" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+      </StackPanel>
+      <Button x:Name="EncryptButton" Grid.Column="2" VerticalAlignment="Top" Click="OnEncryptClick" Visibility="Collapsed" Style="{StaticResource IconButton}"
+              ToolTipService.ToolTip="{local:T Text='Verschlüsselt schreiben'}" AutomationProperties.Name="{local:T Text='Verschlüsselt schreiben'}">
+        <FontIcon Glyph="&#xE785;" FontSize="16" />
+      </Button>
+      <ContentPresenter x:Name="EndPresenter" Grid.Column="3" VerticalAlignment="Top" />
+      <!-- Stand der Verschlüsselung im privaten Chat -->
+      <Grid x:Name="SecurePane" Grid.Row="1" Grid.ColumnSpan="4" Visibility="Collapsed" ColumnSpacing="10" Padding="12,6" CornerRadius="8" Background="{ThemeResource LayerFillColorDefaultBrush}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <FontIcon x:Name="SecureIcon" FontSize="16" />
+        <TextBlock x:Name="SecureText" Grid.Column="1" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button x:Name="SecureYes" Grid.Column="2" Click="OnSecureYes" VerticalAlignment="Center" />
+        <Button x:Name="SecureNo" Grid.Column="3" Click="OnSecureNo" VerticalAlignment="Center" />
+      </Grid>
+    </Grid>
+
+    <!-- ItemsRepeater statt ListView: ListView.ScrollIntoView baut bei langen Verläufen alle Zeilen auf und friert ein. -->
+    <Grid x:Name="ChatArea" Grid.Row="1" PointerExited="OnChatAreaExited">
+    <ScrollViewer x:Name="ChatScroller" ViewChanged="OnChatViewChanged" SizeChanged="OnChatSizeChanged">
+      <ItemsRepeater x:Name="ChatList" SizeChanged="OnChatSizeChanged">
+        <ItemsRepeater.Layout>
+          <StackLayout Spacing="1" />
+        </ItemsRepeater.Layout>
+      </ItemsRepeater>
+    </ScrollViewer>
+      <!-- Aktionen zur Nachricht unter der Maus -->
+      <Border x:Name="ActionsPane" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="8" BorderThickness="1"
+              BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <StackPanel Orientation="Horizontal">
+          <Button Click="OnBookmarkClick" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Als Lesezeichen merken oder entfernen'}" AutomationProperties.Name="{local:T Text='Lesezeichen'}">
+            <FontIcon x:Name="BookmarkIcon" Glyph="&#xE734;" FontSize="14" />
+          </Button>
+          <Button x:Name="ReplyButton" Click="OnReplyClick" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Antworten'}" AutomationProperties.Name="{local:T Text='Antworten'}">
+            <FontIcon Glyph="&#xE97A;" FontSize="14" />
+          </Button>
+          <Button x:Name="ReactButton" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Reagieren, ohne Zeile im Channel'}" AutomationProperties.Name="{local:T Text='Reagieren'}">
+            <FontIcon Glyph="&#xE76E;" FontSize="14" />
+            <Button.Flyout>
+              <Flyout x:Name="ReactionFlyout" Placement="BottomEdgeAlignedRight" Opened="OnReactionOpened">
+                <local:EmojiPicker x:Name="ReactionView" />
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Vorschläge beim Tippen, liegen über dem unteren Rand des Chats -->
+    <Border x:Name="SuggestionsPane" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Left" MinWidth="320" MaxWidth="560" CornerRadius="8" BorderThickness="1" Visibility="Collapsed"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+      <ListView x:Name="SuggestionsView" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnSuggestionClick" IsTabStop="False" Padding="4">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="core:Suggestion">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind Icon}" FontFamily="{x:Bind local:Ui.EmojiFont}" Margin="0,0,8,0" Visibility="{x:Bind local:Ui.ShowText(Icon)}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Margin="16,0,0,0" Text="{x:Bind Detail}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+    </Border>
+
+    <ContentPresenter x:Name="ExtraPresenter" Grid.Row="2" />
+
+    <Grid Grid.Row="3" ColumnSpacing="6" RowSpacing="4">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid x:Name="ReplyPane" Grid.ColumnSpan="4" Visibility="Collapsed" Padding="12,0,0,0" CornerRadius="8" Background="{ThemeResource LayerFillColorDefaultBrush}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="ReplyLabel" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Click="OnCancelReply" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Doch nicht antworten (Esc)'}" AutomationProperties.Name="{local:T Text='Doch nicht antworten'}">
+          <FontIcon Glyph="&#xE711;" FontSize="12" />
+        </Button>
+      </Grid>
+      <TextBox x:Name="InputBox" Grid.Row="1" PlaceholderText="{local:T Text='Nachricht oder /help'}" PreviewKeyDown="OnInputKeyDown" TextChanged="OnInputChanged" BeforeTextChanging="OnBeforeInputChanging" IsEnabled="False"
+               AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150"
+               CornerRadius="8" Padding="12,8,12,8" />
+      <Button x:Name="ShareButton" Grid.Row="1" Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" Click="OnShareImage" Visibility="Collapsed"
+              ToolTipService.ToolTip="{local:T Text='Bild teilen (Strg+V fügt eins aus der Zwischenablage ein)'}" AutomationProperties.Name="{local:T Text='Bild teilen'}">
+        <FontIcon Glyph="&#xE8B9;" FontSize="16" />
+      </Button>
+      <Button x:Name="EmojiButton" Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Emoji einfügen'}" AutomationProperties.Name="{local:T Text='Emoji einfügen'}">
+        <FontIcon Glyph="&#xE76E;" FontSize="16" />
+        <Button.Flyout>
+          <Flyout x:Name="EmojiFlyout" Placement="TopEdgeAlignedRight" Opened="OnEmojiOpened">
+            <local:EmojiPicker x:Name="EmojiView" />
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+      <Button Grid.Row="1" Grid.Column="3" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Text formatieren'}" AutomationProperties.Name="{local:T Text='Text formatieren'}">
+        <FontIcon Glyph="&#xE8D2;" FontSize="16" />
+        <Button.Flyout>
+          <MenuFlyout x:Name="FormatMenu" />
+        </Button.Flyout>
+      </Button>
+    </Grid>
+  </Grid>
+</UserControl>

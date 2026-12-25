@@ -1,0 +1,76 @@
+<ContentDialog x:Class="IrcClient.ConnectDialog"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:local="using:IrcClient"
+               Title="{local:T Text='Netze'}"
+               PrimaryButtonText="{local:T Text='Verbinden'}" SecondaryButtonText="{local:T Text='Speichern'}" CloseButtonText="{local:T Text='Abbrechen'}" DefaultButton="Primary"
+               PrimaryButtonClick="OnConnect" SecondaryButtonClick="OnSave">
+  <ContentDialog.Resources>
+    <x:Double x:Key="ContentDialogMaxWidth">760</x:Double>
+  </ContentDialog.Resources>
+  <Grid ColumnSpacing="20" Width="620">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="190" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <Grid RowSpacing="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <ListView x:Name="NetworksView" SelectionChanged="OnNetworkSelected">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="local:NetworkEntry">
+            <TextBlock Text="{x:Bind Title, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="{local:T Text='Neu'}" Click="OnAdd" />
+        <Button x:Name="RemoveButton" Content="{local:T Text='Entfernen'}" Click="OnRemove" />
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Column="1" RowSpacing="8">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <ScrollViewer>
+    <StackPanel x:Name="Form" Spacing="10" Padding="0,0,12,0">
+      <TextBox x:Name="NameBox" Header="{local:T Text='Name'}" TextChanged="OnNameChanged" />
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="80" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="HostBox" Header="{local:T Text='Server'}" />
+        <TextBox x:Name="PortBox" Grid.Column="1" Header="{local:T Text='Port'}" />
+        <CheckBox x:Name="TlsBox" Grid.Column="2" Content="TLS" MinWidth="0" VerticalAlignment="Bottom" />
+      </Grid>
+      <TextBox x:Name="NickBox" Header="{local:T Text='Nick'}" />
+      <TextBox x:Name="ChannelsBox" Header="{local:T Text='Channels'}" PlaceholderText="{local:T Text='#channel1, #channel2'}" />
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="AccountBox" Header="{local:T Text='Konto'}" PlaceholderText="{local:T Text='wie Nick'}" />
+        <PasswordBox x:Name="AccountPasswordBox" Grid.Column="1" Header="{local:T Text='Kontopasswort'}" PlaceholderText="{local:T Text='optional'}" />
+      </Grid>
+      <CheckBox x:Name="SaslBox" Content="{local:T Text='Schon beim Verbinden anmelden (SASL), wenn möglich'}" />
+      <StackPanel>
+        <CheckBox x:Name="SavePasswordsBox" Content="{local:T Text='Passwörter dieses Netzes sicher speichern'}" ToolTipService.ToolTip="{local:T Text='Im Passwortspeicher des Systems, nie in den Einstellungen. Damit klappt die Anmeldung auch beim automatischen Verbinden.'}" />
+        <TextBlock x:Name="SavedHint" Text="{local:T Text='Gespeichert. Ein leeres Passwortfeld lässt alles, wie es ist.'}" FontSize="12" Opacity="0.75" Margin="28,0,0,0" TextWrapping="Wrap" />
+      </StackPanel>
+      <local:ConnectRulesEditor x:Name="RulesEditor" />
+      <PasswordBox x:Name="ServerPasswordBox" Header="{local:T Text='Serverpasswort'}" PlaceholderText="{local:T Text='optional, bei ZNC: benutzer/netz:passwort'}" />
+      <CheckBox x:Name="AutoConnectBox" Content="{local:T Text='Beim Start automatisch verbinden'}" />
+    </StackPanel>
+    </ScrollViewer>
+    <TextBlock x:Name="ErrorText" Grid.Row="1" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
+    </Grid>
+  </Grid>
+</ContentDialog>

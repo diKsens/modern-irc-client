@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Noise.NET" />
+    <!-- Noise.NET verlangt nur eine alte Version aus dem Jahr 2018. -->
+    <PackageReference Include="libsodium" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data/emoji.tsv" LogicalName="emoji.tsv" />
+    <EmbeddedResource Include="Data/emoji.en.tsv" LogicalName="emoji.en.tsv" WithCulture="false" />
+    <InternalsVisibleTo Include="IrcClient.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Languages\*.json" LogicalName="Languages.%(Filename).json" WithCulture="false" />
+  </ItemGroup>
+</Project>

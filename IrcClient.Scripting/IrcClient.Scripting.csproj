@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Eagle.DotNet.Standard.2.1" />
+    <PackageReference Include="IronPython" />
+    <PackageReference Include="IronPython.StdLib" />
+    <PackageReference Include="Jint" />
+    <EmbeddedResource Include="Templates\systeminfo.py" LogicalName="systeminfo.py" />
+    <InternalsVisibleTo Include="IrcClient.Core.Tests" />
+    <ProjectReference Include="..\IrcClient.Core\IrcClient.Core.csproj" />
+  </ItemGroup>
+</Project>

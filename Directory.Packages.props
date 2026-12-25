@@ -1,0 +1,21 @@
+<Project ToolsVersion="15.0">
+  <!--
+    To update the version of Uno, you should instead update the Sdk version in the global.json file.
+
+    See https://aka.platform.uno/using-uno-sdk for more information.
+    See https://aka.platform.uno/using-uno-sdk#implicit-packages for more information regarding the Implicit Packages.
+  -->
+  <ItemGroup>
+    <PackageVersion Include="Eagle.DotNet.Standard.2.1" Version="1.0.8734.30319" />
+    <PackageVersion Include="IronPython" Version="3.4.2" />
+    <PackageVersion Include="IronPython.StdLib" Version="3.4.2" />
+    <PackageVersion Include="Jint" Version="4.18.2" />
+    <PackageVersion Include="libsodium" Version="1.0.23" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="Noise.NET" Version="1.0.0" />
+    <PackageVersion Include="Velopack" Version="1.2.161" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,137 @@
+name: Build
+# Versionen entstehen nur auf Abruf (Actions > Build > Run workflow auf main) und bei Release-Tags.
+# Sie landen samt Update-Dateien als Release in diesem Repo.
+# Pull Requests bekommen eine schnelle Prüfung: Tests und Kompilieren unter Linux.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+env:
+  UNO_PLATFORM_TELEMETRY_OPTOUT: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Nur hier wird veröffentlicht.
+  PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+jobs:
+  # Legt das Release als Entwurf an, die Builds füllen es.
+  entwurf:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Release als Entwurf anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$PUBLISH" = true ] || exit 0
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v0.1.$GITHUB_RUN_NUMBER"; fi
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "$tag" --generate-notes
+
+  build:
+    needs: entwurf
+    # Bei Pull Requests gibt es keinen Entwurf, gebaut wird trotzdem.
+    if: ${{ !cancelled() && needs.entwurf.result != 'failure' }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"ubuntu-latest","rid":"linux-x64","channel":"linux","exe":"IrcClient","icon":"icon.png"}]' || '[{"os":"windows-latest","rid":"win-x64","channel":"win","exe":"IrcClient.exe","icon":"icon.ico"},{"os":"ubuntu-latest","rid":"linux-x64","channel":"linux","exe":"IrcClient","icon":"icon.png"}]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      CHANNEL: ${{ matrix.channel }}
+    steps:
+      # Feste Commits statt beweglicher Marken, damit niemand den Build nachträglich verändern kann. Dependabot schlägt neue vor.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      # Tags wie v1.0.0 sind Veröffentlichungen, alles andere bekommt eine fortlaufende Testversion.
+      - name: Version bestimmen
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "VERSION=${GITHUB_REF_NAME#v}"; else echo "VERSION=0.1.$GITHUB_RUN_NUMBER"; fi >> "$GITHUB_ENV"
+      - name: Lokaler IRC-Server für die Tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y ngircd
+          sudo service ngircd stop || true
+          printf '[Global]\nName = irc.test.local\nInfo = Test\nListen = 127.0.0.1\nPorts = 16667\n[Options]\nDNS = no\nIdent = no\nPAM = no\n' > ngircd.conf
+          ngircd -f "$PWD/ngircd.conf"
+          echo "IRC_TEST_SERVER=127.0.0.1:16667" >> "$GITHUB_ENV"
+      - run: dotnet test IrcClient.Core.Tests -c Release
+      # Getrennt vom Bauen, weil die Sperrdateien beide Plattformen zusammen festhalten.
+      - run: dotnet restore IrcClient/IrcClient.csproj -p:Configuration=Release -p:SelfContained=true
+      - run: dotnet publish IrcClient/IrcClient.csproj --no-restore -c Release -f net10.0-desktop -r ${{ matrix.rid }} --self-contained -p:Version=${{ env.VERSION }} -p:UpdateRepository=${{ github.server_url }}/${{ github.repository }} -o publish
+      - name: Start und Scroll-Messung
+        if: runner.os == 'Windows'
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          ./publish/IrcClient.exe --bench | tee bench.log
+          grep -q "BENCH am ende: rest=0px" bench.log
+          grep -q "BENCH benachrichtigung: True" bench.log
+          test -f publish/libvlc/win-x64/libvlc.dll
+      - name: Installer bauen
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dotnet tool install vpk --version 1.2.161 --tool-path tools
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y squashfs-tools zstd; fi
+          # Die letzte Version holen, damit Updates nur die Unterschiede laden müssen.
+          if [ "$PUBLISH" = true ]; then
+            ./tools/vpk download github --repoUrl "https://github.com/$GITHUB_REPOSITORY" --token "$GH_TOKEN" --channel "$CHANNEL" -o Releases || echo "Ohne Unterschiede weiter"
+          fi
+          pack() {
+            ./tools/vpk pack --packId ModernIrcClientApp --packTitle "Modern IRC Client" --packAuthors diKsens --packVersion "$1" \
+              --packDir publish --mainExe ${{ matrix.exe }} --icon packaging/${{ matrix.icon }} -o "$2"
+          }
+          pack "$VERSION" Releases
+          if [ "$RUNNER_OS" = Windows ]; then cp -r Releases feed; pack 99.0.0 feed; fi
+      - name: Installation und Update testen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 6
+        run: ./packaging/test-update.ps1 -Releases Releases -Feed feed -NewVersion 99.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: Bildschirmfoto
+          path: windows.png
+          retention-days: 3
+      # Installer für Menschen, Pakete und Verzeichnis für den Client. Das Release bleibt ein Entwurf, bis beide Plattformen fertig sind.
+      - name: Veröffentlichen
+        if: env.PUBLISH == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$VERSION"; fi
+          shopt -s nullglob
+          gh release upload "$tag" Releases/*Setup.exe Releases/*.AppImage Releases/*-"$VERSION"-*.nupkg "Releases/releases.$CHANNEL.json" \
+            --clobber --repo "$GITHUB_REPOSITORY"
+
+  # Erst wenn beide Plattformen fertig sind, wird aus dem Entwurf ein Release.
+  release:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Release freigeben
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$PUBLISH" = true ] || exit 0
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v0.1.$GITHUB_RUN_NUMBER"; fi
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false

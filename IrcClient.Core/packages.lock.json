@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "libsodium": {
+        "type": "Direct",
+        "requested": "[1.0.23, )",
+        "resolved": "1.0.23",
+        "contentHash": "VOnWcM52FgxvMa8YxiRZTJfPA7/eqh4pz5QCpBy9Au4PU12hIzd84gGBrkiSA3KfvMnwZZiZfFPtJG+K4EQOeA=="
+      },
+      "Noise.NET": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "fYnHQ8yZcj9W0fPGbzMkZUnE14aGGTFS8WE0Ow2hXiGhJ61Tv71cTi1yuugHxPCLyb87JpWMkq4lix8Rf06vtA==",
+        "dependencies": {
+          "NETStandard.Library": "1.6.1",
+          "libsodium": "1.0.16"
+        }
+      },
+      "YamlDotNet": {
+        "type": "Direct",
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
+      },
+      "Microsoft.NETCore.Platforms": {
+        "type": "Transitive",
+        "resolved": "1.1.0",
+        "contentHash": "kz0PEW2lhqygehI/d6XsPCQzD7ff7gUJaVGPVETX611eadGsA3A877GdSlU0LRVMCTH/+P3o2iDTak+S08V2+A=="
+      },
+      "NETStandard.Library": {
+        "type": "Transitive",
+        "resolved": "1.6.1",
+        "contentHash": "WcSp3+vP+yHNgS8EV5J7pZ9IRpeDuARBPN28by8zqff1wJQXm26PVU8L3/fYLBJVU7BtDyqNVWq2KlCVvSSR4A==",
+        "dependencies": {
+          "Microsoft.NETCore.Platforms": "1.1.0"
+        }
+      }
+    },
+    "net10.0/linux-x64": {
+      "libsodium": {
+        "type": "Direct",
+        "requested": "[1.0.23, )",
+        "resolved": "1.0.23",
+        "contentHash": "VOnWcM52FgxvMa8YxiRZTJfPA7/eqh4pz5QCpBy9Au4PU12hIzd84gGBrkiSA3KfvMnwZZiZfFPtJG+K4EQOeA=="
+      }
+    },
+    "net10.0/win-x64": {
+      "libsodium": {
+        "type": "Direct",
+        "requested": "[1.0.23, )",
+        "resolved": "1.0.23",
+        "contentHash": "VOnWcM52FgxvMa8YxiRZTJfPA7/eqh4pz5QCpBy9Au4PU12hIzd84gGBrkiSA3KfvMnwZZiZfFPtJG+K4EQOeA=="
+      }
+    }
+  }
+}

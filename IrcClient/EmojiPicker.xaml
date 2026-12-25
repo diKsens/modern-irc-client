@@ -1,0 +1,32 @@
+<UserControl x:Class="IrcClient.EmojiPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:IrcClient"
+             xmlns:core="using:IrcClient.Core">
+  <Grid Width="348" Height="360" RowSpacing="8">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <TextBox x:Name="SearchBox" PlaceholderText="{local:T Text='Emoji suchen, z. B. Herz'}" TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKeyDown" />
+    <StackPanel x:Name="GroupsPanel" Grid.Row="1" Orientation="Horizontal" />
+    <TextBlock x:Name="GroupTitle" Grid.Row="2" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+    <ScrollViewer x:Name="Scroller" Grid.Row="3">
+      <ItemsRepeater x:Name="EmojiList">
+        <ItemsRepeater.Layout>
+          <UniformGridLayout MinItemWidth="42" MinItemHeight="42" />
+        </ItemsRepeater.Layout>
+        <ItemsRepeater.ItemTemplate>
+          <DataTemplate x:DataType="core:Emoji">
+            <Button Width="42" Height="42" Padding="0" BorderThickness="0" Background="Transparent" Click="OnEmojiClick"
+                    ToolTipService.ToolTip="{x:Bind Name}" AutomationProperties.Name="{x:Bind Name}">
+              <TextBlock Text="{x:Bind Text}" FontSize="22" FontFamily="{x:Bind local:Ui.EmojiFont}" />
+            </Button>
+          </DataTemplate>
+        </ItemsRepeater.ItemTemplate>
+      </ItemsRepeater>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

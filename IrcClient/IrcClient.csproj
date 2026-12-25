@@ -1,0 +1,63 @@
+<Project Sdk="Uno.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-desktop</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <!-- Uno braucht beim Entwickeln andere Pakete als im fertigen Build, dafür reicht keine einzelne Sperrdatei. Die Versionen legt Uno.Sdk in global.json fest. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <RestoreLockedMode>false</RestoreLockedMode>
+    <UnoSingleProject>true</UnoSingleProject>
+
+    <!-- Display name -->
+    <ApplicationTitle>Modern IRC Client</ApplicationTitle>
+    <!-- App Identifier -->
+    <ApplicationId>io.github.diksens.modernircclient</ApplicationId>
+    <!-- Versions -->
+    <!-- Der Release-Build setzt die Version aus dem Git-Tag. -->
+    <Version Condition="'$(Version)' == ''">0.0.0</Version>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <ApplicationIcon>..\packaging\icon.ico</ApplicationIcon>
+    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Package Publisher -->
+    <ApplicationPublisher>IrcClient</ApplicationPublisher>
+    <!-- Package Description -->
+    <Description>Moderner IRC-Client nach RFC 2812.</Description>
+
+    <!--
+      UnoFeatures are used to quickly add and manage features enabled for your app.
+      https://aka.platform.uno/singleproject-features
+    -->
+    <UnoFeatures>
+      Skia;
+      MediaPlayerElement;
+    </UnoFeatures>
+
+    <!-- Videobibliothek nur für Windows x64 beilegen. Unter Linux kommt VLC aus der Distribution. -->
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsARM64Enabled>false</VlcWindowsARM64Enabled>
+    <VlcWindowsX64Enabled Condition="$(RuntimeIdentifier.StartsWith('linux'))">false</VlcWindowsX64Enabled>
+  </PropertyGroup>
+
+  <!-- Aus den Releases dieses Repos holt der Client seine Updates. Der GitHub-Build setzt das eigene Repo ein. -->
+  <PropertyGroup>
+    <UpdateRepository Condition="'$(UpdateRepository)' == ''">https://github.com/diKsens/modern-irc-client</UpdateRepository>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ohne Grenze sammelt .NET je nach Prozessor hunderte MB Abfall an, bevor es aufräumt. 16 MB reichen und verkürzen die Pausen. -->
+    <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="16777216" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IrcClient.Core\IrcClient.Core.csproj" />
+    <ProjectReference Include="..\IrcClient.Scripting\IrcClient.Scripting.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Velopack" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

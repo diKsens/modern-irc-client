@@ -1,0 +1,62 @@
+namespace IrcClient.Core;
+
+/// <summary>Eigenschaften des Servers aus Numeric 005 (ISUPPORT), vorbelegt mit den Werten aus RFC 2812.</summary>
+public sealed class ServerFeatures
+{
+    public string? Network { get; private set; }
+    public string ChannelTypes { get; private set; } = "#&+!";
+
+    /// <summary>Nutzermodi in absteigendem Rang, z. B. "ov", passend zu <see cref="PrefixSymbols"/> "@+".</summary>
+    public string PrefixModes { get; private set; } = "ov";
+    public string PrefixSymbols { get; private set; } = "@+";
+
+    private string[] _channelModes = ["beI", "kO", "l", "imnpstaqr"];
+    private string _caseMapping = "rfc1459";
+
+    public void Apply(IEnumerable<string> tokens)
+    {
+        foreach (var token in tokens)
+        {
+            var parts = token.Split('=', 2);
+            var value = parts.Length > 1 ? parts[1] : "";
+            switch (parts[0])
+            {
+                case "NETWORK" when value.Length > 0: Network = value; break;
+                case "CHANTYPES" when value.Length > 0: ChannelTypes = value; break;
+                case "CASEMAPPING" when value.Length > 0: _caseMapping = value; break;
+                case "CHANMODES" when value.Split(',') is { Length: >= 4 } modes: _channelModes = modes; break;
+                case "PREFIX" when value.StartsWith('(') && value.IndexOf(')') is var end && end * 2 == value.Length:
+                    PrefixModes = value[1..end];
+                    PrefixSymbols = value[(end + 1)..];
+                    break;
+            }
+        }
+    }
+
+    public bool IsChannel(string name) => name.Length > 0 && ChannelTypes.Contains(name[0]);
+
+    /// <summary>Ob es den Channel-Modus auf diesem Server gibt.</summary>
+    public bool HasChannelMode(char mode) => _channelModes.Any(m => m.Contains(mode));
+
+    public bool ModeTakesParameter(char mode, bool adding) =>
+        PrefixModes.Contains(mode) || _channelModes[0].Contains(mode) || _channelModes[1].Contains(mode) ||
+        (adding && _channelModes[2].Contains(mode));
+
+    public bool Same(string a, string b) => string.Equals(Fold(a), Fold(b), StringComparison.Ordinal);
+
+    public string Fold(string name) => string.Create(name.Length, (name, _caseMapping), static (target, state) =>
+    {
+        for (var i = 0; i < target.Length; i++)
+        {
+            target[i] = state.name[i] switch
+            {
+                var c and >= 'A' and <= 'Z' => (char)(c + 32),
+                '[' when state._caseMapping != "ascii" => '{',
+                ']' when state._caseMapping != "ascii" => '}',
+                '\\' when state._caseMapping != "ascii" => '|',
+                '~' when state._caseMapping == "rfc1459" => '^',
+                var c => c,
+            };
+        }
+    });
+}

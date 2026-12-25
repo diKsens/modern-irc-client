@@ -1,0 +1,124 @@
+<ContentDialog x:Class="IrcClient.SettingsDialog"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:local="using:IrcClient"
+               Title="{local:T Text='Einstellungen'}" PrimaryButtonText="{local:T Text='Speichern'}" CloseButtonText="{local:T Text='Abbrechen'}" DefaultButton="Primary"
+               PrimaryButtonClick="OnSave" Loaded="OnLoaded" Unloaded="OnUnloaded">
+  <ContentDialog.Resources>
+    <!-- Die Breite gibt der Inhalt vor, siehe Resize. -->
+    <x:Double x:Key="ContentDialogMaxWidth">10000</x:Double>
+  </ContentDialog.Resources>
+  <Grid x:Name="Body" RowSpacing="12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <!-- In schmalen Fenstern schrumpft die Leiste, damit alle Tabs erreichbar bleiben. -->
+    <Viewbox StretchDirection="DownOnly">
+      <SelectorBar x:Name="Tabs" HorizontalAlignment="Center" SelectionChanged="OnTabSelected">
+        <SelectorBarItem Text="{local:T Text='Darstellung'}" />
+        <SelectorBarItem Text="{local:T Text='Benachrichtigungen'}" />
+        <SelectorBarItem Text="{local:T Text='Logs und Privates'}" />
+        <SelectorBarItem Text="{local:T Text='Vorschau'}" />
+        <SelectorBarItem Text="{local:T Text='Dateien'}" />
+        <SelectorBarItem Text="{local:T Text='Programm'}" />
+      </SelectorBar>
+    </Viewbox>
+    <ScrollViewer x:Name="Scroller" Grid.Row="1">
+      <Grid Padding="0,0,12,0">
+        <StackPanel x:Name="DesignTab" Spacing="10" MaxWidth="720">
+          <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="ThemeBox" Header="{local:T Text='Theme'}" HorizontalAlignment="Stretch" SelectionChanged="OnThemeSelected" />
+            <Button Grid.Column="1" Content="{local:T Text='Bearbeiten …'}" Click="OnEditTheme" VerticalAlignment="Bottom" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+          </Grid>
+          <ComboBox x:Name="LanguageBox" Header="{local:T Text='Sprache'}" HorizontalAlignment="Stretch" SelectionChanged="OnLanguageSelected" />
+          <TextBlock x:Name="LanguageHint" Text="{local:T Text='Die Sprache wechselt beim nächsten Start.'}" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock x:Name="ThemeHint" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <ComboBox x:Name="ChatViewBox" Header="{local:T Text='Chat-Ansicht'}" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="{local:T Text='Modern mit Avataren'}" />
+            <ComboBoxItem Content="{local:T Text='Kompakt wie mIRC'}" />
+          </ComboBox>
+          <ComboBox x:Name="JoinPartBox" Header="{local:T Text='Wer Channels betritt und verlässt'}" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="{local:T Text='In einer Zeile zusammenfassen'}" />
+            <ComboBoxItem Content="{local:T Text='Einzeln anzeigen'}" />
+            <ComboBoxItem Content="{local:T Text='Nicht anzeigen'}" />
+          </ComboBox>
+          <CheckBox x:Name="RepliesBox" Content="{local:T Text='Antworten und Reaktionen anbieten und darstellen'}" />
+          <CheckBox x:Name="SuggestionsBox" Content="{local:T Text='Beim Tippen Nicks, Channels, Befehle und Emojis vorschlagen'}" />
+          <Button Content="{local:T Text='Tastenkürzel …'}" Click="OnShortcuts" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+        </StackPanel>
+        <StackPanel x:Name="NotificationsTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
+          <CheckBox x:Name="NotificationsBox" Content="{local:T Text='Bei Erwähnungen und privaten Nachrichten benachrichtigen'}" />
+          <CheckBox x:Name="SoundBox" Content="{local:T Text='Dabei einen Ton abspielen'}" />
+          <TextBox x:Name="KeywordsBox" Header="{local:T Text='Stichwörter, die wie dein Nick zählen'}" PlaceholderText="{local:T Text='z. B. Uno, Release, Berlin'}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <CheckBox x:Name="QuietBox" Content="{local:T Text='Ruhezeit von'}" MinWidth="0" />
+            <TextBox x:Name="QuietFromBox" Width="70" AutomationProperties.Name="{local:T Text='Beginn der Ruhezeit'}" />
+            <TextBlock Text="{local:T Text='bis'}" VerticalAlignment="Center" />
+            <TextBox x:Name="QuietToBox" Width="70" AutomationProperties.Name="{local:T Text='Ende der Ruhezeit'}" />
+          </StackPanel>
+          <TextBlock x:Name="AttentionHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                     Text="{local:T Text='Einzelne Chats schaltest du per Rechtsklick in der Chatliste stumm.'}" />
+        </StackPanel>
+        <StackPanel x:Name="LogsTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
+          <TextBlock Text="{local:T Text='Logs'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0" />
+          <CheckBox x:Name="LoggingBox" Content="{local:T Text='Channels und private Chats als Textdatei speichern'}" />
+          <CheckBox x:Name="LogEncryptedBox" Content="{local:T Text='Auch verschlüsselte Chats speichern, dort lesbar'}" />
+          <CheckBox x:Name="SecureOffersBox" Content="{local:T Text='Andere dürfen verschlüsselte Chats anbieten'}" />
+          <Button Content="{local:T Text='Log-Ordner öffnen'}" Click="OnOpenLogs" />
+        </StackPanel>
+        <StackPanel x:Name="PreviewTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
+          <ToggleSwitch x:Name="PreviewSwitch" Header="{local:T Text='Vorschau im Chat'}" OnContent="{local:T Text='Eingeschaltet'}" OffContent="{local:T Text='Ausgeschaltet'}" Toggled="OnPreviewToggled" />
+          <StackPanel x:Name="PreviewOptions" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <CheckBox x:Name="PreviewImagesBox" Content="{local:T Text='Bilder'}" MinWidth="90" />
+              <CheckBox x:Name="PreviewVideosBox" Content="{local:T Text='Videos'}" MinWidth="90" />
+              <CheckBox x:Name="PreviewLinksBox" Content="{local:T Text='Webseiten'}" MinWidth="90" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+              <CheckBox x:Name="PreviewTextsBox" Content="{local:T Text='Texte und Code'}" />
+            </StackPanel>
+            <ComboBox x:Name="PreviewBox" Header="{local:T Text='Laden'}" HorizontalAlignment="Stretch">
+              <ComboBoxItem Content="{local:T Text='Bei Seiten auf der Whitelist automatisch'}" />
+              <ComboBoxItem Content="{local:T Text='Immer automatisch'}" />
+              <ComboBoxItem Content="{local:T Text='Nur auf Klick'}" />
+            </ComboBox>
+            <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Text="{local:T Text='Beim Laden sieht der Server hinter dem Link deine IP-Adresse.'}" />
+            <Button Content="{local:T Text='Whitelist bearbeiten …'}" Click="OnWhitelist" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel x:Name="FilesTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
+          <TextBlock Text="{local:T Text='Teilen als Link'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0" />
+          <CheckBox x:Name="ShareUploadsBox" Content="{local:T Text='Bilder und lange Texte hochladen'}" />
+          <Button Content="{local:T Text='Upload-Server einrichten …'}" Click="OnUploadServers" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+          <Button Content="{local:T Text='Meine Uploads …'}" Click="OnMyUploads" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+          <TextBlock Text="{local:T Text='Dateien und Direktchat (DCC)'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+          <TextBox x:Name="DownloadBox" Header="{local:T Text='Empfangene Dateien speichern in'}" />
+          <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="130" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="PortBox" Header="{local:T Text='Freigegebener Port'}" PlaceholderText="{local:T Text='keiner'}" />
+            <TextBox x:Name="AddressBox" Grid.Column="1" Header="{local:T Text='Öffentliche IPv4-Adresse'}" PlaceholderText="{local:T Text='automatisch'}" />
+          </Grid>
+          <TextBlock x:Name="DccHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                     Text="{local:T Text='Ohne Port wartet die Gegenseite auf die Verbindung. Klappt das nicht, gib im Router einen Port für diesen Rechner frei. Bei DCC erfährt die Gegenseite deine IP-Adresse.'}" />
+        </StackPanel>
+        <StackPanel x:Name="ProgramTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
+          <TextBlock x:Name="VersionText" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0" />
+          <CheckBox x:Name="UpdateBox" Content="{local:T Text='Updates automatisch laden'}" />
+          <Button x:Name="UpdateButton" Content="{local:T Text='Jetzt nach Updates suchen'}" Click="OnCheckUpdates" />
+          <TextBlock x:Name="UpdateHint" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Text="{local:T Text='Sicherung'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+          <Button Content="{local:T Text='Sichern oder einlesen …'}" Click="OnBackup" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</ContentDialog>
