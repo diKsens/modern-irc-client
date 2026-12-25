@@ -49,6 +49,23 @@ TEXTS = {
             ("chat-de", "Vorschau unter der Nachricht", "Ein Link auf ein Bild zeigt das Bild, ein Link auf Code die ersten Zeilen in Farbe."),
             ("code-de", "Der ganze Code im Fenster", "Ein Klick auf die Karte öffnet den Text. Von dort kopierst du ihn oder öffnest ihn im Browser."),
         ],
+        "folders_title": "Ordnung über alle Netze",
+        "folders_text": [
+            "Lege eigene Ordner an und sortiere Channels aus verschiedenen Netzen dort ein. Wichtige Chats heftest du oben an.",
+            "Ordner lassen sich zuklappen, umbenennen und verschieben. Ein Knopf schaltet zurück zur Liste nach Netzen.",
+        ],
+        "folders_alt": "Chatliste mit angeheftetem Channel und den Ordnern Arbeit, Code und Freizeit",
+        "znc_title": "Mit ZNC nichts verpassen",
+        "znc_lead": "Der Bouncer ZNC bleibt für dich verbunden und liefert Verpasstes mit der ursprünglichen Zeit nach. Mit unserem Modul für ZNC kommt mehr dazu:",
+        "znc": [
+            ("Langzeitarchiv", "Channels und private Chats landen in einer SQLite-Datei auf deinem eigenen Server. Du bestimmst, wie lange, und kannst einzelne Chats ausnehmen."),
+            ("Suche im Archiv", "Strg+F findet auch Archiviertes. Ein Klick auf einen Treffer zeigt die Zeilen davor und danach."),
+            ("Älteres nachladen", "Scrolle mit dem Mausrad ganz nach oben, und der Client holt ältere Nachrichten aus dem Archiv."),
+            ("Mehrere Geräte", "Was du auf einem Gerät gelesen hast, ist auf allen gelesen. Auch deine eigenen privaten Nachrichten erscheinen überall."),
+            ("Schlanker Container", "Dockerfile und Compose-Datei liegen bei. Das Image baust du selbst, komprimiert ist es rund 50 MB groß."),
+        ],
+        "znc_note": "Verschlüsselte Nachrichten und Nachrichten an Dienste wie NickServ werden nicht gespeichert. Wer den Server verwaltet, kann die Archive aller Nutzer lesen.",
+        "znc_link": "Anleitung zur Einrichtung",
         "features_title": "Was drin ist",
         "features": [
             ("Netze und Anmeldung", "Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, NickServ, Q und eigene Befehle nach dem Verbinden."),
@@ -93,6 +110,23 @@ TEXTS = {
             ("chat-en", "Previews below the message", "A link to an image shows the image, a link to code shows the first lines in color."),
             ("code-en", "The whole code in a window", "Click the card to open the text. Copy it from there or open it in your browser."),
         ],
+        "folders_title": "Order across all networks",
+        "folders_text": [
+            "Create your own folders and put channels from different networks in them. Pin the important chats to the top.",
+            "Folders can be collapsed, renamed and moved. One button switches back to the list by network.",
+        ],
+        "folders_alt": "Chat list with a pinned channel and the folders Work, Code and Spare time",
+        "znc_title": "Miss nothing with ZNC",
+        "znc_lead": "The ZNC bouncer stays connected for you and replays what you missed with its original time. Our ZNC module adds more:",
+        "znc": [
+            ("Long-term archive", "Channels and private chats go into a SQLite file on your own server. You decide for how long, and you can leave chats out."),
+            ("Search the archive", "Ctrl+F also finds archived messages. Click a result to see the lines before and after it."),
+            ("Load older messages", "Scroll to the very top with the mouse wheel and the client fetches older messages from the archive."),
+            ("Several devices", "What you have read on one device is read on all of them. Your own private messages show up everywhere too."),
+            ("Small container", "A Dockerfile and a Compose file are included. You build the image yourself, about 50 MB compressed."),
+        ],
+        "znc_note": "Encrypted messages and messages to services such as NickServ are not stored. Whoever runs the server can read every user's archive.",
+        "znc_link": "Setup guide (German)",
         "features_title": "What's inside",
         "features": [
             ("Networks and login", "Several networks at once, TLS, automatic reconnect, SASL, NickServ, Q and your own commands on connect."),
@@ -153,6 +187,8 @@ def home(lang, t):
     media = "".join(
         f'<figure><a href="img/{n}.webp">{img(n, h, height=860)}</a><figcaption><h3>{e(h)}</h3><p>{e(p)}</p></figcaption></figure>\n'
         for n, h, p in t["media"])
+    folders = "".join(f"<p>{e(p)}</p>\n" for p in t["folders_text"])
+    znc = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["znc"])
     features = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["features"])
     body = f"""<header class="wrap top">
 <span class="brand"><img src="img/icon.png" width="28" height="28" alt="">{e(NAME)}</span>
@@ -186,8 +222,22 @@ def home(lang, t):
 <div class="shots">
 {media}</div>
 </section>
+<section class="wrap split">
+<div>
+<h2>{e(t['folders_title'])}</h2>
+{folders}</div>
+<a href="img/folders-{lang}.webp">{img(f'folders-{lang}', t['folders_alt'], height=720)}</a>
+</section>
 <section class="wrap shots">
 {shots}</section>
+<section class="wrap">
+<h2>{e(t['znc_title'])}</h2>
+<p>{e(t['znc_lead'])}</p>
+<dl>
+{znc}</dl>
+<p>{e(t['znc_note'])}</p>
+<p><a href="{REPO}#bouncer-znc-soju">{e(t['znc_link'])}</a></p>
+</section>
 <section class="wrap">
 <h2>{e(t['features_title'])}</h2>
 <dl>
