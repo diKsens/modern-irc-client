@@ -9,6 +9,8 @@ NAME = "irc.wtf"
 
 OUT = Path(__file__).parent / "public"
 REPO = "https://github.com/diKsens/modern-irc-client"
+# Erst auf True stellen, wenn ein Release mit beiden Dateien veröffentlicht ist, sonst sind die Links tot.
+RELEASED = False
 # Feste Adressen, die immer auf das neueste Release zeigen.
 WINDOWS = f"{REPO}/releases/latest/download/ModernIrcClientApp-win-Setup.exe"
 LINUX = f"{REPO}/releases/latest/download/ModernIrcClientApp.AppImage"
@@ -122,6 +124,16 @@ def img(name, alt, eager=False):
     return f'<img src="img/{name}.webp" width="1024" height="640" alt="{escape(alt)}"{lazy}>'
 
 
+def downloads(t):
+    e = escape
+    source = f'<a href="{REPO}">{e(t["source"])}</a>'
+    if not RELEASED:
+        return f'<p class="links">{source}</p>'
+    return f"""<p class="downloads"><a class="button" href="{WINDOWS}">{e(t['windows'])}</a> <a class="button" href="{LINUX}">{e(t['linux'])}</a></p>
+<p class="links"><a href="{REPO}/releases">{e(t['versions'])}</a> {source}</p>
+<p class="note">{e(t['unsigned'])}</p>"""
+
+
 def home(lang, t):
     href, label, other = t["other"]
     e = escape
@@ -137,9 +149,7 @@ def home(lang, t):
 <section class="wrap hero">
 <h1>{e(t['claim'])}</h1>
 <p class="lead">{e(t['lead'])}</p>
-<p class="downloads"><a class="button" href="{WINDOWS}">{e(t['windows'])}</a> <a class="button" href="{LINUX}">{e(t['linux'])}</a></p>
-<p class="links"><a href="{REPO}/releases">{e(t['versions'])}</a> <a href="{REPO}">{e(t['source'])}</a></p>
-<p class="note">{e(t['unsigned'])}</p>
+{downloads(t)}
 <p class="status">{e(t['status'])}</p>
 {img('modern', t['hero_alt'], eager=True)}
 </section>
