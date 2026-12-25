@@ -66,6 +66,7 @@ TEXTS = {
         ],
         "znc_note": "Verschlüsselte Nachrichten und Nachrichten an Dienste wie NickServ werden nicht gespeichert. Wer den Server verwaltet, kann die Archive aller Nutzer lesen.",
         "znc_link": "Anleitung zur Einrichtung",
+        "znc_doc": "docs/BOUNCER.md",
         "features_title": "Was drin ist",
         "features": [
             ("Netze und Anmeldung", "Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, NickServ, Q und eigene Befehle nach dem Verbinden."),
@@ -126,7 +127,8 @@ TEXTS = {
             ("Small container", "A Dockerfile and a Compose file are included. You build the image yourself, about 50 MB compressed."),
         ],
         "znc_note": "Encrypted messages and messages to services such as NickServ are not stored. Whoever runs the server can read every user's archive.",
-        "znc_link": "Setup guide (German)",
+        "znc_link": "Setup guide",
+        "znc_doc": "docs/en/BOUNCER.md",
         "features_title": "What's inside",
         "features": [
             ("Networks and login", "Several networks at once, TLS, automatic reconnect, SASL, NickServ, Q and your own commands on connect."),
@@ -236,7 +238,7 @@ def home(lang, t):
 <dl>
 {znc}</dl>
 <p>{e(t['znc_note'])}</p>
-<p><a href="{REPO}#bouncer-znc-soju">{e(t['znc_link'])}</a></p>
+<p><a href="{REPO}/blob/main/{t['znc_doc']}">{e(t['znc_link'])}</a></p>
 </section>
 <section class="wrap">
 <h2>{e(t['features_title'])}</h2>

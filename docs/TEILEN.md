@@ -1,5 +1,7 @@
 # Bilder und Texte teilen
 
+[English](en/SHARING.md) · [Zurück zur Übersicht](../README.de.md)
+
 Der Client lädt ein Bild oder einen langen Text auf einen Server, den du selbst auswählst, und schickt nur den Link in den Chat. Die anderen brauchen dafür nichts Besonderes. Ein Server ist nicht voreingestellt.
 
 ## Server einrichten
