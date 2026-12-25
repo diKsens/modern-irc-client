@@ -21,41 +21,35 @@
 <p class="links"><a href="https://github.com/diKsens/modern-irc-client/releases">All versions</a> <a href="https://github.com/diKsens/modern-irc-client">Source code on GitHub</a></p>
 <p class="note">The Windows installer is not signed, so Windows warns you on first start.</p>
 <p class="status">A private hobby project in development, non-commercial.</p>
-<img src="img/modern.webp" width="1024" height="640" alt="The client with chat list, channel #test and user list in a dark theme (German interface)">
+<a class="zoom" href="img/modern-en.webp"><img src="img/modern-en.webp" width="1024" height="760" alt="The client with chat list, channel #cafe and user list in a dark theme"></a>
 </section>
 <section class="wrap">
 <h2>New features that leave everyone else alone</h2>
 <p>People in the same channel using mIRC or another classic client see no extra lines in the channel.</p>
-<div class="split">
-<div>
-<h3>Reply</h3>
-<p>An ordinary message with a short quote, readable everywhere:</p>
-<pre>↩ anna &quot;Good morning all!&quot;: Hi!</pre>
-<h3>Reaction</h3>
-<p>Never sent to the channel, only as a notice to the person who wrote the message:</p>
-<pre>-guest5- [#test] 👍 → &quot;Good morning all!&quot;</pre>
+<div class="shots">
+<figure><a class="zoom" href="img/react-en.webp"><img src="img/react-en.webp" width="1024" height="760" alt="Replies and reactions" loading="lazy"></a><figcaption><h3>Replies and reactions</h3><p>Replies show a short quote, reactions sit right below the message.</p></figcaption></figure>
+<figure><a class="zoom" href="img/secure-en.webp"><img src="img/secure-en.webp" width="1024" height="760" alt="Encrypted private chats" loading="lazy"></a><figcaption><h3>Encrypted private chats</h3><p>End-to-end between two users of this client. Both have to agree, and a safety number shows that nobody sits in between.</p></figcaption></figure>
 </div>
-<img src="img/reaktionen.webp" width="1024" height="640" alt="Messages with thumbs-up and heart reactions below them" loading="lazy">
+<div class="shots">
+<div><h3>What others see for a reply</h3><p>An ordinary message with a short quote, readable everywhere:</p><pre>↩ lena &quot;I&#x27;m in, I&#x27;ll bring cake.&quot;: Then I&#x27;m definitely coming!</pre></div>
+<div><h3>What others see for a reaction</h3><p>It is never sent to the channel, only as a notice to the person who wrote the message:</p><pre>-anna- [#hiking] 👍 → &quot;I&#x27;m in, I&#x27;ll bring cake.&quot;</pre></div>
 </div>
 </section>
 <section class="wrap">
 <h2>Images and code right in the chat</h2>
+<p>The client shows links to images and code right below the message.</p>
 <div class="shots">
-<figure><a href="img/chat-en.webp"><img src="img/chat-en.webp" width="1024" height="860" alt="Previews below the message" loading="lazy"></a><figcaption><h3>Previews below the message</h3><p>A link to an image shows the image, a link to code shows the first lines in color.</p></figcaption></figure>
-<figure><a href="img/code-en.webp"><img src="img/code-en.webp" width="1024" height="860" alt="The whole code in a window" loading="lazy"></a><figcaption><h3>The whole code in a window</h3><p>Click the card to open the text. Copy it from there or open it in your browser.</p></figcaption></figure>
+<figure><a class="zoom" href="img/chat-en.webp"><img src="img/chat-en.webp" width="1024" height="760" alt="Previews below the message" loading="lazy"></a><figcaption><h3>Previews below the message</h3><p>A link to an image shows the image, a link to code shows the first lines in color.</p></figcaption></figure>
+<figure><a class="zoom" href="img/code-en.webp"><img src="img/code-en.webp" width="1024" height="760" alt="The whole code in a window" loading="lazy"></a><figcaption><h3>The whole code in a window</h3><p>Click the card to open the text. Copy it from there or open it in your browser.</p></figcaption></figure>
 </div>
 </section>
-<section class="wrap split">
-<div>
-<h2>Order across all networks</h2>
-<p>Create your own folders and put channels from different networks in them. Pin the important chats to the top.</p>
-<p>Folders can be collapsed, renamed and moved. One button switches back to the list by network.</p>
+<section class="wrap">
+<h2>Stay on top of things</h2>
+<p>Even with many channels on several networks you quickly find what you are looking for.</p>
+<div class="shots">
+<figure><a class="zoom" href="img/folders-en.webp"><img src="img/folders-en.webp" width="1024" height="760" alt="Your own folders" loading="lazy"></a><figcaption><h3>Your own folders</h3><p>Sort channels from different networks into folders and pin important chats to the top.</p></figcaption></figure>
+<figure><a class="zoom" href="img/quick-en.webp"><img src="img/quick-en.webp" width="1024" height="760" alt="Everything from the keyboard" loading="lazy"></a><figcaption><h3>Everything from the keyboard</h3><p>Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed.</p></figcaption></figure>
 </div>
-<a href="img/folders-en.webp"><img src="img/folders-en.webp" width="1024" height="720" alt="Chat list with a pinned channel and the folders Work, Code and Spare time" loading="lazy"></a>
-</section>
-<section class="wrap shots">
-<figure><img src="img/verschluesselt.webp" width="1024" height="640" alt="Encrypted private chats" loading="lazy"><figcaption><h3>Encrypted private chats</h3><p>End-to-end between two users of this client. Both have to agree, and a safety number shows that nobody sits in between.</p></figcaption></figure>
-<figure><img src="img/schnellzugriff.webp" width="1024" height="640" alt="Everything from the keyboard" loading="lazy"><figcaption><h3>Everything from the keyboard</h3><p>Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed.</p></figcaption></figure>
 </section>
 <section class="wrap">
 <h2>Miss nothing with ZNC</h2>
@@ -85,5 +79,21 @@
 </section>
 </main>
 <footer class="wrap">irc.wtf</footer>
+<dialog id="zoom">
+<button type="button" autofocus aria-label="Close" title="Close">✕</button>
+<img alt="">
+</dialog>
+<script>
+const box = document.getElementById("zoom"), big = box.querySelector("img");
+for (const link of document.querySelectorAll("a.zoom")) link.addEventListener("click", event => {
+  if (!box.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  big.src = link.href;
+  big.alt = link.querySelector("img").alt;
+  box.showModal();
+});
+// Alles außer dem Bild selbst schließt: das X und der abgedunkelte Rand. Esc schließt von allein.
+box.addEventListener("click", event => { if (event.target !== big) box.close(); });
+</script>
 </body>
 </html>
