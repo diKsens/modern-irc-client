@@ -92,12 +92,20 @@ public class ScriptHostTests
             });
     }
 
-    [Fact]
-    public void Examples_in_the_documentation_work()
+    [Theory]
+    [InlineData("SKRIPTE.md", "entscheide.py", "statistik.js", "merkzettel.py", "menue.js", "kurzbefehle.mrc",
+        "kaffee?", "/entscheide Tee, Tee", "Die Wahl fällt auf: Tee", "/statistik", "/merke", "/merkzettel", "Milch kaufen äöü",
+        "irc-merkzettel.txt", "#c: 3 Personen", "☕ bob redet in #c von Kaffee", "/pause", "AWAY :Mittagspause")]
+    [InlineData("en/SCRIPTING.md", "decide.py", "talkers.js", "notes.py", "menu.js", "shortcuts.mrc",
+        "coffee?", "/decide Tea, Tea", "The choice is: Tea", "/talkers", "/remember", "/notes", "Buy milk äöü",
+        "irc-notes.txt", "#c: 3 people", "☕ bob is talking about coffee in #c", "/lunch", "AWAY :Lunch break")]
+    public void Examples_in_the_documentation_work(string doc, string decide, string stats, string notes, string menu, string shortcuts,
+        string question, string choose, string chosen, string count, string add, string list, string note,
+        string noteFile, string members, string coffee, string alias, string away)
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder!.FullName, "IrcClient.sln"))) folder = folder.Parent;
-        var parts = File.ReadAllText(Path.Combine(folder.FullName, "docs", "SKRIPTE.md")).ReplaceLineEndings("\n").Split("\n### ")[1..];
+        var parts = File.ReadAllText(Path.Combine(folder.FullName, "docs", doc)).ReplaceLineEndings("\n").Split("\n### ")[1..];
         Assert.Equal(5, parts.Length);
         var home = Directory.CreateTempSubdirectory().FullName; // Der Test schreibt nicht in den Benutzerordner.
 
@@ -111,45 +119,45 @@ public class ScriptHostTests
                 // Der Befehl kommt erst nach dem Laden an die Reihe, sobald das Skript ihn angemeldet hat.
                 await Task.Delay(3000);
                 // Ereignisse allein dürfen nichts senden.
-                await session.HandleAsync(IrcMessage.Parse(":bob!b@h PRIVMSG #c :kaffee?")!);
+                await session.HandleAsync(IrcMessage.Parse(":bob!b@h PRIVMSG #c :" + question)!);
                 await session.HandleAsync(IrcMessage.Parse(":anna!a@h JOIN #c")!);
                 await Task.Delay(500);
                 Assert.Empty(sent);
 
-                if (file == "entscheide.py")
+                if (file == decide)
                 {
-                    await session.ExecuteAsync(channel, "/entscheide Tee, Tee");
+                    await session.ExecuteAsync(channel, choose);
                     await UiThread.Until(() => sent.Count == 1);
-                    Assert.Equal("PRIVMSG #c :Die Wahl fällt auf: Tee", sent[0]);
+                    Assert.Equal("PRIVMSG #c :" + chosen, sent[0]);
                 }
-                if (file == "statistik.js")
+                if (file == stats)
                 {
-                    await session.ExecuteAsync(channel, "/statistik");
+                    await session.ExecuteAsync(channel, count);
                     await UiThread.Until(() => channel.Lines.Any(l => l.Text == "bob: 1"));
                 }
-                if (file == "merkzettel.py")
+                if (file == notes)
                 {
-                    await session.ExecuteAsync(channel, "/merke Milch kaufen äöü");
-                    await session.ExecuteAsync(channel, "/merkzettel");
-                    await UiThread.Until(() => channel.Lines.Any(l => l.Text.EndsWith("Milch kaufen äöü")));
+                    await session.ExecuteAsync(channel, $"{add} {note}");
+                    await session.ExecuteAsync(channel, list);
+                    await UiThread.Until(() => channel.Lines.Any(l => l.Text.EndsWith(note)));
                 }
-                if (file == "menue.js")
+                if (file == menu)
                 {
                     foreach (var item in manager.MenuItems(MenuKind.Nicklist).ToList()) item.Run(channel, "bob");
                     manager.MenuItems(MenuKind.Channel).Single().Run(channel, "#c");
-                    await UiThread.Until(() => channel.Lines.Any(l => l.Text == "#c: 3 Personen"));
+                    await UiThread.Until(() => channel.Lines.Any(l => l.Text == members));
                     Assert.Equal(["WHOIS bob bob"], sent);
                 }
-                if (file == "kurzbefehle.mrc")
+                if (file == shortcuts)
                 {
-                    Assert.Contains(channel.Lines, l => l.Text == "☕ bob redet in #c von Kaffee");
-                    await session.ExecuteAsync(channel, "/pause");
-                    Assert.Equal(["AWAY :Mittagspause"], sent);
+                    Assert.Contains(channel.Lines, l => l.Text == coffee);
+                    await session.ExecuteAsync(channel, alias);
+                    Assert.Equal([away], sent);
                 }
                 Assert.Null(manager.ErrorOf(file));
             }, seconds: 5); // Dasselbe Zeitlimit wie im Client.
         }
-        Assert.EndsWith("Milch kaufen äöü", File.ReadAllLines(Path.Combine(home, "irc-merkzettel.txt")).Single());
+        Assert.EndsWith(note, File.ReadAllLines(Path.Combine(home, noteFile)).Single());
         Directory.Delete(home, true);
     }
 }

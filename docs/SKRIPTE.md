@@ -1,5 +1,7 @@
 # Skripte
 
+[English](en/SCRIPTING.md) · [Zurück zur Übersicht](../README.de.md)
+
 Skripte liegen im Ordner `scripts` der Einstellungen und werden im Client unter **Skripte** bearbeitet und eingeschaltet.
 Die Endung bestimmt die Sprache.
 

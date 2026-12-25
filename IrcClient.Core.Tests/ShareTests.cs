@@ -194,12 +194,14 @@ public sealed class ShareTests : IDisposable
         Assert.False(UploadServer.Parse("""{"RequestURL":"http://nas.local/api"}""").IsEncrypted);
     }
 
-    [Fact]
-    public void Examples_in_the_documentation_work()
+    [Theory]
+    [InlineData("TEILEN.md")]
+    [InlineData("en/SHARING.md")]
+    public void Examples_in_the_documentation_work(string doc)
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder!.FullName, "IrcClient.sln"))) folder = folder.Parent;
-        var examples = File.ReadAllText(Path.Combine(folder.FullName, "docs", "TEILEN.md")).Split("```json")[1..];
+        var examples = File.ReadAllText(Path.Combine(folder.FullName, "docs", doc)).Split("```json")[1..];
         Assert.Equal(["Catbox", "ImgBB", "Zipline"], examples.Select(e => UploadServer.Parse(e[..e.IndexOf("```")]).Name));
         var dpaste = UploadServer.Parse(UploadServers.Dpaste);
         Assert.Equal((false, true, "dpaste.com"), (dpaste.TakesImages, dpaste.TakesText, dpaste.Host));

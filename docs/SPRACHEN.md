@@ -1,5 +1,7 @@
 # Sprachen
 
+[English](en/TRANSLATING.md) · [Zurück zur Übersicht](../README.de.md)
+
 Im Code steht der deutsche Wortlaut. Er ist zugleich der Schlüssel, unter dem die anderen Sprachen ihren Text finden.
 
 ## Neuen Text anlegen
