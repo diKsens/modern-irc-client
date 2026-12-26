@@ -35,7 +35,7 @@ Der installierte Client aktualisiert sich selbst. Das lässt sich in den Einstel
 - Alle Befehle aus RFC 2812 außer `SERVICE` (`/help`)
 - Oberfläche auf Deutsch und Englisch
 
-IRCv3 nutzt der Client nicht, mit Ausnahme von SASL und `server-time` für Bouncer.
+IRCv3 unterstützt der Client noch nicht vollständig, wir arbeiten aber daran. Der Anfang ist gemacht: SASL und `server-time`.
 
 ## Anleitungen
 
