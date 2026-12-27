@@ -18,6 +18,11 @@ public sealed class ServerFeatures
     /// <summary>Ob WHO mit Feldauswahl (WHOX) geht.</summary>
     public bool HasWhoX { get; private set; }
 
+    /// <summary>Höchstzahl je CHATHISTORY, 0 wenn der Server keine nennt.</summary>
+    public int HistoryLimit { get; private set; }
+    /// <summary>Ob CHATHISTORY auch eine msgid als Stelle annimmt.</summary>
+    public bool HistoryByMessageId { get; private set; } = true;
+
     private string[] _deniedTags = [];
 
     /// <summary>Ob der Server ein Client-Tag weiterreicht (ISUPPORT CLIENTTAGDENY).</summary>
@@ -36,6 +41,8 @@ public sealed class ServerFeatures
             {
                 case "MONITOR": MonitorLimit = int.TryParse(value, out var limit) && limit > 0 ? limit : 0; break;
                 case "CLIENTTAGDENY": _deniedTags = value.Split(',', StringSplitOptions.RemoveEmptyEntries); break;
+                case "CHATHISTORY" when int.TryParse(value, out var most) && most >= 0: HistoryLimit = most; break;
+                case "MSGREFTYPES" when value.Length > 0: HistoryByMessageId = value.Split(',').Contains("msgid"); break;
                 case "WHOX": HasWhoX = true; break;
                 case "NETWORK" when value.Length > 0: Network = value; break;
                 case "TOPICLEN" when int.TryParse(value, out var length) && length > 0: TopicLength = length; break;

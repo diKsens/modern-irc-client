@@ -172,6 +172,54 @@ public class Ircv3Tests
         Assert.Contains("Mein Passwort ist x", gone.Text);
     });
 
+    private const string HistoryCaps = "message-tags server-time batch draft/chathistory draft/read-marker";
+
+    [Fact]
+    public void Missed_messages_are_fetched_sorted_and_read_state_applied() => UiThread.Run(async () =>
+    {
+        var (session, sent) = Make();
+        await session.RegisterAsync();
+        await Receive(session, $":s CAP * LS :{HistoryCaps}", $":s CAP * ACK :{HistoryCaps}", ":s 001 anna :Hi", ":s 005 anna CHATHISTORY=50 MSGREFTYPES=timestamp,msgid :ok");
+        Assert.Contains(sent, l => l.StartsWith("CHATHISTORY TARGETS timestamp="));
+        sent.Clear();
+        await Receive(session, ":anna!a@h JOIN #a");
+        Assert.Contains("CHATHISTORY LATEST #a * 50", sent);
+        var channel = session.Conversations.Single(c => c.Name == "#a");
+        var scripted = 0;
+        session.ScriptEventRaised += (_, _, _, _) => scripted++;
+        await Receive(session, ":s MARKREAD #a timestamp=2026-01-01T10:00:00.000Z", ":s BATCH +h1 chathistory #a",
+            "@batch=h1;msgid=m2;time=2026-01-01T11:00:00.000Z :bert!b@h PRIVMSG #a :zwei",
+            "@batch=h1;msgid=m1;time=2026-01-01T09:00:00.000Z :bert!b@h PRIVMSG #a :eins",
+            "@batch=h1;msgid=m1;time=2026-01-01T09:00:00.000Z :bert!b@h PRIVMSG #a :eins",
+            ":s BATCH -h1");
+        Assert.Equal(["eins", "zwei", "Du bist #a beigetreten"], channel.Lines.Select(l => l.Text));
+        Assert.Equal((1, 0), (channel.Unread, scripted));
+
+        sent.Clear();
+        var loading = session.LoadOlderAsync(channel);
+        Assert.Contains("CHATHISTORY BEFORE #a msgid=m1 50", sent);
+        await Receive(session, "@draft/chathistory-end :s BATCH +h2 chathistory #a", "@batch=h2;msgid=m0;time=2025-12-31T09:00:00.000Z :bert!b@h PRIVMSG #a :null", ":s BATCH -h2");
+        Assert.Equal(1, await loading);
+        Assert.Equal("null", channel.Lines[0].Text);
+        Assert.False(session.HasOlder(channel));
+    });
+
+    [Fact]
+    public void Private_chats_with_missed_messages_are_found_and_reading_is_reported() => UiThread.Run(async () =>
+    {
+        var (session, sent) = Make();
+        await session.RegisterAsync();
+        await Receive(session, $":s CAP * LS :{HistoryCaps}", $":s CAP * ACK :{HistoryCaps}", ":s 001 anna :Hi", ":s 005 anna CHATHISTORY=200 :ok");
+        sent.Clear();
+        await Receive(session, ":s BATCH +t draft/chathistory-targets", "@batch=t :s CHATHISTORY TARGETS cleo 2026-01-01T09:00:00.000Z", ":s BATCH -t");
+        Assert.Equal(["MARKREAD cleo", "CHATHISTORY LATEST cleo * 100"], sent);
+        await Receive(session, ":s BATCH +h chathistory cleo", "@batch=h;msgid=c1;time=2026-01-01T09:00:00.000Z :cleo!c@h PRIVMSG anna :bist du da?", ":s BATCH -h");
+        var query = session.Conversations.Single(c => c.Name == "cleo");
+        sent.Clear();
+        session.ReportRead(query);
+        Assert.Equal(["MARKREAD cleo timestamp=2026-01-01T09:00:00.000Z"], sent);
+    });
+
     [Fact]
     public void Typing_is_shown_until_the_message_arrives_and_sent_only_on_request() => UiThread.Run(async () =>
     {

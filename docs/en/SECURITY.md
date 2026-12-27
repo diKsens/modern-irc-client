@@ -14,7 +14,7 @@
 
 ## Client certificate
 
-Under "Networks" you can identify with your own certificate per network (CertFP, TLS only). The client creates it when you turn it on and shows the fingerprint to register with the server, NickServ or your bouncer. The key is stored without a password in the client's `zertifikate` folder and is not part of backups. A new computer gets a new certificate.
+Under "Networks" you can identify with your own certificate per network (CertFP, TLS only). The client creates it when you turn it on and shows the fingerprint to register with the server, NickServ or your bouncer. The key is stored without a password in the client's `zertifikate` folder and is not part of backups. A new computer gets a new certificate. "Import certificate" takes over a PEM file with certificate and key that was created elsewhere.
 
 If your bouncer supports pairing, "Networks" > "Pair with a bouncer" and its one-time code are enough. The client creates the certificate and adds the networks, no password needed.
 

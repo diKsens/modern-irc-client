@@ -79,7 +79,7 @@ public sealed partial class IrcSession
     /// <summary>Der Nutzer sieht diesen Chat gerade. Die anderen Geräte erfahren davon, wenn etwas Neues dabei ist.</summary>
     public async void ReportRead(Conversation conversation)
     {
-        if (!_hasReadModule || !_registered || conversation.Kind is not (ConversationKind.Channel or ConversationKind.Query) || !_waiting.Add(conversation)) return;
+        if (!(_hasReadModule || Has(ReadMarker)) || !_registered || conversation.Kind is not (ConversationKind.Channel or ConversationKind.Query) || !_waiting.Add(conversation)) return;
         try
         {
             var wait = _reportedAt.GetValueOrDefault(conversation) + ReportPause - DateTime.UtcNow;
@@ -87,13 +87,13 @@ public sealed partial class IrcSession
             {
                 await Task.Delay(wait, _stop.Token);
                 // Ist inzwischen Ungelesenes da, schaut der Nutzer nicht mehr hin.
-                if (conversation.Unread > 0 || !_hasReadModule) return;
+                if (conversation.Unread > 0 || !_registered) return;
             }
             var last = conversation.Lines.LastOrDefault(l => l.Kind is LineKind.Message or LineKind.Action or LineKind.Notice);
             if (last is null || _reported.GetValueOrDefault(conversation) == last) return;
             _reported[conversation] = last;
             _reportedAt[conversation] = DateTime.UtcNow;
-            Post($"PRIVMSG {ReadModule} :READ {conversation.Name}");
+            if (!ReportMarker(conversation, last)) Post($"PRIVMSG {ReadModule} :READ {conversation.Name}");
         }
         catch (OperationCanceledException) { }
         finally { _waiting.Remove(conversation); }

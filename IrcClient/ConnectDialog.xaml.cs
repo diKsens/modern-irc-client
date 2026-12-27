@@ -102,6 +102,22 @@ public sealed partial class ConnectDialog : ContentDialog
         ShowFingerprint();
     }
 
+    private async void OnImportCertificate(object sender, RoutedEventArgs e)
+    {
+        if (_selected?.Network is not { } network) return;
+        try
+        {
+            if (await Ui.PickFileAsync(".pem", "*") is not { } path) return;
+            // Währenddessen kann ein anderes Netz gewählt worden sein.
+            if (_selected?.Network != network) return;
+            network.Certificate = ClientCertificate.Import(path, AppSettings.CertificateFolder);
+            network.UseCertificate = true;
+            CertificateBox.IsChecked = true;
+            ShowFingerprint();
+        }
+        catch (Exception ex) { ShowError(ex.Message); } // Auch ein fehlender Dateidialog unter Linux.
+    }
+
     /// <summary>Erzeugt beim ersten Einschalten ein Zertifikat und zeigt seinen Fingerabdruck.</summary>
     private void ShowFingerprint()
     {

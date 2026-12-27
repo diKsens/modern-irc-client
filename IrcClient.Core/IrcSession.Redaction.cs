@@ -36,6 +36,9 @@ public sealed partial class IrcSession
         var notice = Features.Same(nick, line.Nick)
             ? T("{0} hat eine Nachricht zurückgezogen{1}", nick, reason)
             : T("{0} hat eine Nachricht von {1} entfernt{2}", nick, line.Nick, reason);
-        window.Retract(line, notice);
+        // Im Verlauf des Servers steht die Nachricht vielleicht noch im selben BATCH.
+        var pending = _collecting?.Lines.FindIndex(l => l.Line == line) ?? -1;
+        if (pending >= 0) _collecting!.Lines[pending] = (window, Conversation.Retraction(line, notice));
+        else window.Retract(line, notice);
     }
 }

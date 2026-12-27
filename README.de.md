@@ -35,7 +35,7 @@ Der installierte Client aktualisiert sich selbst. Das lässt sich in den Einstel
 - Alle Befehle aus RFC 2812 außer `SERVICE` (`/help`)
 - Oberfläche auf Deutsch und Englisch
 
-Die fertigen IRCv3-Erweiterungen nutzt der Client, soweit der Server sie anbietet (Einzelheiten in der [Bedienung](docs/BEDIENUNG.md#ircv3)). Entwürfe wie `chathistory` und `read-marker` fehlen noch. Server ohne IRCv3 funktionieren wie bisher.
+Die fertigen IRCv3-Erweiterungen nutzt der Client, soweit der Server sie anbietet (Einzelheiten in der [Bedienung](docs/BEDIENUNG.md#ircv3)). Server ohne IRCv3 funktionieren wie bisher.
 
 ## Anleitungen
 

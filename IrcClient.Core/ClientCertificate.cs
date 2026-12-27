@@ -23,6 +23,24 @@ public static class ClientCertificate
         file.Write(certificate.ExportCertificatePem() + "\n" + key.ExportPkcs8PrivateKeyPem() + "\n");
     }
 
+    /// <summary>Übernimmt eine anderswo erzeugte PEM-Datei mit Zertifikat und Schlüssel, z. B. vom Bouncer.</summary>
+    /// <returns>Der Dateiname im Ordner.</returns>
+    /// <exception cref="IOException">Die Datei ist kein Zertifikat mit Schlüssel.</exception>
+    public static string Import(string source, string folder)
+    {
+        if (new FileInfo(source) is { Exists: true, Length: > 64 * 1024 })
+            throw new IOException(T("Das Client-Zertifikat lässt sich nicht laden: {0}", T("Die Datei ist zu groß.")));
+        Load(source).Dispose(); // Erst prüfen, dann übernehmen.
+
+        Directory.CreateDirectory(folder);
+        var name = Guid.NewGuid().ToString("N") + ".pem";
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        using var file = new StreamWriter(Path.Combine(folder, name), options);
+        file.Write(File.ReadAllText(source));
+        return name;
+    }
+
     /// <exception cref="IOException">Die Datei fehlt oder ist kein Zertifikat mit Schlüssel.</exception>
     public static X509Certificate2 Load(string path)
     {

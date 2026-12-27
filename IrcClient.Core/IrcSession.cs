@@ -227,7 +227,9 @@ public sealed partial class IrcSession : Observable
         _online.Clear();
         ResetMonitor();
         ResetTagged();
+        if (wasConnected) _lastConnected = DateTimeOffset.UtcNow + _clockOffset;
         _enabled.Clear();
+        ResetHistory();
         ForgetClients();
         ResetModeration();
         _askedIn.Clear();
