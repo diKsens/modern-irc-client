@@ -105,6 +105,16 @@ DCC connects two computers directly, without the IRC server. You have to accept 
 - Automatic protection is off until you turn it on for a channel. It kicks people who write too fast, optionally with a temporary ban on the host, or closes the channel for a while after a wave of joins (`+i`). People returning after a netsplit don't count as a wave.
 - It only runs while the client is open and you are an operator. If you quit before it ends, the ban and `+i` stay until someone removes them. If many people share a host, for example with web chats, a ban hits all of them.
 
+## NickServ, ChanServ and Q
+
+Right-click the network or a channel to open the services as a window: Q on QuakeNet, NickServ and ChanServ elsewhere. "Manage channel" has a button that leads there, for example to get op.
+
+- NickServ: log in, regain your nick, register an account, change password and email, add a certificate, delete the account.
+- ChanServ: get op, access rights, bans, topic and settings, register a channel, transfer or drop it.
+- Q: log in and account, access rights (CHANLEV), bans, channel flags, modes and welcome message.
+
+The service's replies appear in the same window. Anything hard to undo asks first. Passwords are not shown or logged. The window sends nothing on its own. The NickServ and ChanServ commands are those of Libera.Chat (Atheme); other networks differ in places.
+
 ## Themes
 
 The settings offer ready-made themes, among them mIRC Classic, Nord, Dracula and High contrast. "Edit …" next to the selection opens the theme editor: colours, font and font size of the chat change immediately, and built-in themes are saved as your own copy. Every `.json` file in the theme folder appears in the selection and can also be edited by hand. Only `background` and `text` are required; there are also `name`, `panel`, `accent`, `link`, `mention`, `nicks`, `font` and `fontSize`. When the editor overwrites a file, the old content is kept next to it as `.alt`. The client automatically makes text, link and nick colours that are too faint readable.
