@@ -25,7 +25,12 @@ public sealed partial class IrcSession
             case "MODE": OnMode(m); break;
             case "TOPIC" when Find(m[0]) is { } channel:
                 channel.Topic = m[1];
-                Event(channel, m[1].Length > 0 ? T("{0} setzt das Topic: {1}", m.Nick, m[1]) : T("{0} löscht das Topic", m.Nick));
+                // Ein Bouncer liefert auch Wechsel nach, die während der Abwesenheit geschahen.
+                var change = new ChatLine(LineKind.Event, "", m[1].Length > 0 ? T("{0} setzt das Topic: {1}", m.Nick, m[1]) : T("{0} löscht das Topic", m.Nick))
+                {
+                    Time = IsReplayed(m) ? m.Time!.Value.LocalDateTime : DateTime.Now, IsReplayed = IsReplayed(m), IsTopic = true,
+                };
+                if (!change.IsReplayed || !IsShown(channel, change)) channel.Add(change);
                 break;
             case "INVITE": Info(Active, T("{0} lädt dich nach {1} ein. Beitreten mit /join {2}", m.Nick, m.Last, m.Last)); break;
             case "WALLOPS": Info(Status, T("Rundruf von {0}: {1}", m.Nick, m.Last)); break;
