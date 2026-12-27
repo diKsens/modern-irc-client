@@ -71,6 +71,8 @@ public sealed partial class ConnectDialog : ContentDialog
         RulesEditor.Load(network.Rules ?? [], _entries.Where(e => e != _selected).SelectMany(e => e.Network.Rules ?? []));
         AccountPasswordBox.Password = _selected.AccountPassword;
         ServerPasswordBox.Password = _selected.ServerPassword;
+        CertificateBox.IsChecked = network.UseCertificate;
+        ShowFingerprint();
         SavePasswordsBox.IsChecked = _selected.SavesPasswords;
         SavedHint.Visibility = Ui.Show(network.PasswordId.Length > 0);
     }
@@ -88,8 +90,35 @@ public sealed partial class ConnectDialog : ContentDialog
         network.UseSasl = SaslBox.IsChecked == true;
         network.Rules = RulesEditor.Rules;
         network.AutoConnect = AutoConnectBox.IsChecked == true;
+        network.UseCertificate = CertificateBox.IsChecked == true;
         (_selected.AccountPassword, _selected.ServerPassword) = (AccountPasswordBox.Password, ServerPasswordBox.Password);
         _selected.SavesPasswords = SavePasswordsBox.IsChecked == true;
+    }
+
+    private void OnCertificateChanged(object sender, RoutedEventArgs e)
+    {
+        if (_selected?.Network is not { } network) return;
+        network.UseCertificate = CertificateBox.IsChecked == true;
+        ShowFingerprint();
+    }
+
+    /// <summary>Erzeugt beim ersten Einschalten ein Zertifikat und zeigt seinen Fingerabdruck.</summary>
+    private void ShowFingerprint()
+    {
+        FingerprintPanel.Visibility = Visibility.Collapsed;
+        if (_selected?.Network is not { UseCertificate: true } network) return;
+        try
+        {
+            if (!File.Exists(network.CertificatePath)) // Auch nach dem Zurückspielen einer Sicherung auf einem anderen Rechner
+            {
+                var name = Guid.NewGuid().ToString("N") + ".pem";
+                ClientCertificate.Create(Path.Combine(AppSettings.CertificateFolder, name));
+                network.Certificate = name;
+            }
+            FingerprintBox.Text = ClientCertificate.Fingerprint(network.CertificatePath);
+            FingerprintPanel.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowError(ex.Message); }
     }
 
     private void OnNameChanged(object sender, TextChangedEventArgs e)

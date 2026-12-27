@@ -9,6 +9,8 @@ public sealed record IrcSessionOptions(string Host, int Port, bool UseTls, strin
 {
     public IReadOnlyList<string> Channels { get; init; } = [];
     public string? ServerPassword { get; init; }
+    /// <summary>PEM-Datei mit Zertifikat und Schlüssel, leer ohne. Nur mit TLS.</summary>
+    public string ClientCertificate { get; init; } = "";
     /// <summary>Passwort des Benutzerkontos, für SASL und für $passwort in den Regeln.</summary>
     public string? AccountPassword { get; init; }
     /// <summary>Name des Benutzerkontos, leer für den Nick.</summary>
@@ -136,7 +138,8 @@ public sealed partial class IrcSession : Observable
         using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop))
         {
             timeout.CancelAfter(TimeSpan.FromSeconds(20));
-            try { await connection.ConnectAsync(_options.Host, _options.Port, _options.UseTls, timeout.Token); }
+            using var certificate = _options.UseTls && _options.ClientCertificate.Length > 0 ? Core.ClientCertificate.Load(_options.ClientCertificate) : null;
+            try { await connection.ConnectAsync(_options.Host, _options.Port, _options.UseTls, timeout.Token, certificate); }
             catch (OperationCanceledException) when (!stop.IsCancellationRequested)
             {
                 throw new TimeoutException(T("Der Server antwortet nicht."));

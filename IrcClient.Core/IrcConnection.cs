@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -26,13 +27,16 @@ public sealed class IrcConnection : IAsyncDisposable
 
     public string TransportInfo { get; private set; } = "";
 
+    /// <summary>Nur für Tests mit selbst erzeugtem Server-Zertifikat.</summary>
+    internal RemoteCertificateValidationCallback? ServerValidation { get; set; }
+
     public System.Net.IPAddress? LocalAddress => (_tcp.Client?.LocalEndPoint as System.Net.IPEndPoint)?.Address is { } address
         ? address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address
         : null;
 
     private Stream Stream => _stream ?? throw new InvalidOperationException(T("Nicht verbunden."));
 
-    public async Task ConnectAsync(string host, int port, bool useTls, CancellationToken ct)
+    public async Task ConnectAsync(string host, int port, bool useTls, CancellationToken ct, X509Certificate2? certificate = null)
     {
         await _tcp.ConnectAsync(host, port, ct);
         _tcp.NoDelay = true;
@@ -44,7 +48,10 @@ public sealed class IrcConnection : IAsyncDisposable
             // Zertifikat und Hostname prüft .NET gegen den Zertifikatsspeicher des Systems.
             var tls = new SslStream(_stream);
             _stream = tls;
-            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = host }, ct);
+            var options = new SslClientAuthenticationOptions { TargetHost = host, RemoteCertificateValidationCallback = ServerValidation };
+            // Als Kontext, damit das Zertifikat auch ohne passende Ausstellerliste des Servers mitgeht.
+            if (certificate is not null) options.ClientCertificateContext = SslStreamCertificateContext.Create(certificate, null, offline: true);
+            await tls.AuthenticateAsClientAsync(options, ct);
             TransportInfo = $"{tls.SslProtocol}, {tls.NegotiatedCipherSuite}";
         }
     }

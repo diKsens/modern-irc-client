@@ -12,6 +12,10 @@
 - Without the matching setting, encrypted messages are not written to the log or into notification texts, and previews only load on click. The client asks before bookmarking one, because bookmarks are stored readable. Scripts see the readable text.
 - Protocol: Noise_XX_25519_ChaChaPoly_SHA256 with [Noise.NET](https://github.com/Metalnem/noise) and libsodium; every connection gets new keys. Noise.NET has not changed since 2018, and this client has not had an independent audit. Your own key is stored in `schluessel.json` in the settings folder.
 
+## Client certificate
+
+Under "Networks" you can identify with your own certificate per network (CertFP, TLS only). The client creates it when you turn it on and shows the fingerprint to register with the server, NickServ or your bouncer. The key is stored without a password in the client's `zertifikate` folder and is not part of backups. A new computer gets a new certificate.
+
 ## Passwords
 
 - The client only saves passwords if you enable it for a network, and then in the system's password store: Credential Manager on Windows, the keyring on Linux (libsecret with GNOME Keyring or KWallet). They are never in the settings or in backups. Without such a store, saving is not available.

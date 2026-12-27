@@ -15,6 +15,13 @@ public sealed class NetworkSettings
     /// <summary>Name des Benutzerkontos, leer für den Nick.</summary>
     public string Account { get; set; } = "";
     public bool UseSasl { get; set; } = true;
+    /// <summary>Weist sich beim Verbinden mit <see cref="Certificate"/> aus.</summary>
+    public bool UseCertificate { get; set; }
+    /// <summary>Dateiname unter <see cref="AppSettings.CertificateFolder"/>. Bleibt beim Abschalten erhalten, damit der Fingerabdruck gleich bleibt.</summary>
+    public string Certificate { get; set; } = "";
+
+    [JsonIgnore]
+    public string CertificatePath => Certificate.Length > 0 ? Path.Combine(AppSettings.CertificateFolder, Path.GetFileName(Certificate)) : "";
     /// <summary>Was nach dem Verbinden geschieht. Fehlt nur in Einstellungen aus der Zeit vor den Regeln, siehe <see cref="AddRules"/>.</summary>
     public List<ConnectRule>? Rules { get; set; }
     /// <summary>Früherer Schalter für NickServ, wird nur noch für alte Einstellungen gelesen.</summary>
@@ -62,6 +69,7 @@ public sealed class NetworkSettings
         Channels = Channels.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).Select(c => "#&+!".Contains(c[0]) ? c : "#" + c).ToList(),
         Friends = [.. Friends],
         ServerPassword = serverPassword,
+        ClientCertificate = UseCertificate ? CertificatePath : "",
         AccountPassword = accountPassword,
         Account = Account,
         UseSasl = UseSasl,
@@ -76,6 +84,8 @@ public sealed class AppSettings
     private static readonly string FilePath = Path.Combine(Folder, "settings.json");
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
+    /// <summary>Client-Zertifikate mit ihren Schlüsseln, kommen nicht in Sicherungen.</summary>
+    public static string CertificateFolder { get; } = Path.Combine(Folder, "zertifikate");
     public static string ScriptFolder { get; } = Path.Combine(Folder, "scripts");
     public static string ThemeFolder { get; } = Path.Combine(Folder, "themes");
     public static string LogFolder { get; } = Path.Combine(Folder, "logs");
