@@ -13,6 +13,13 @@ public partial class App : Application
     public App()
     {
         this.InitializeComponent();
+        // Für den Fehlerbericht. Am Verhalten bei einem Fehler ändert sich nichts.
+        UnhandledException += (_, e) => ProblemLog.Crash(AppSettings.Folder, e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception error) ProblemLog.Crash(AppSettings.Folder, error);
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) => ProblemLog.Error(T("Fehler im Hintergrund"), e.Exception);
     }
 
     public Window? MainWindow { get; private set; }

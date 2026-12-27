@@ -147,6 +147,16 @@ public sealed partial class SettingsDialog : ContentDialog
         Hide();
     }
 
+    /// <summary>Danach soll der Fehlerbericht kommen.</summary>
+    public bool WantsProblemReport { get; private set; }
+
+    private void OnProblemReport(object sender, RoutedEventArgs e)
+    {
+        if (!TrySave()) return;
+        WantsProblemReport = true;
+        Hide();
+    }
+
     private void OnBackup(object sender, RoutedEventArgs e)
     {
         if (!TrySave()) return;
