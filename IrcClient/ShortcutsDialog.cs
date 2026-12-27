@@ -4,7 +4,7 @@ using Windows.System;
 namespace IrcClient;
 
 /// <summary>Belegt Tastenkürzel: auf ein Kürzel klicken, dann die neue Taste drücken. Alles gilt erst nach dem Speichern.</summary>
-public sealed class ShortcutsDialog : ContentDialog
+public sealed class ShortcutsDialog : ContentDialog, ITallDialog
 {
     private readonly AppSettings _settings;
     private KeyBindings _bindings;
@@ -50,11 +50,11 @@ public sealed class ShortcutsDialog : ContentDialog
         };
         var panel = new Grid { RowSpacing = 8 };
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        panel.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        panel.RowDefinitions.Add(new());
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });
         var intro = new TextBlock { Text = T("Klick auf ein Kürzel und drück die neue Taste. Entf entfernt es, Esc bricht ab."), TextWrapping = TextWrapping.Wrap };
-        var scroll = new ScrollViewer { Content = list, Height = 360 };
+        var scroll = new ScrollViewer { Content = list };
         foreach (var (element, row) in new (FrameworkElement, int)[] { (intro, 0), (scroll, 1), (_hint, 2), (reset, 3) })
         {
             Grid.SetRow(element, row);
