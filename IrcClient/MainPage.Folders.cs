@@ -26,8 +26,25 @@ public sealed partial class MainPage
             _watched.Remove(removed);
             _chatRefs.Remove(removed);
         }
-        foreach (var added in _conversations.Where(_watched.Add)) added.PropertyChanged += OnSidebarChatChanged;
-        RebuildSidebar();
+        foreach (var added in _conversations.Where(_watched.Add))
+        {
+            added.PropertyChanged += OnSidebarChatChanged;
+            if (RefOf(added) is { } key) _chatRefs[added] = key;
+        }
+        RebuildSidebarSoon();
+    }
+
+    private bool _sidebarPending;
+
+    /// <summary>Kommen viele Chats auf einmal, etwa vom Bouncer, wird die Liste nur einmal neu gebaut.</summary>
+    private void RebuildSidebarSoon()
+    {
+        if (_sidebarPending) return;
+        _sidebarPending = DispatcherQueue.TryEnqueue(() =>
+        {
+            _sidebarPending = false;
+            RebuildSidebar();
+        });
     }
 
     private void OnSidebarChatChanged(object? sender, PropertyChangedEventArgs e)

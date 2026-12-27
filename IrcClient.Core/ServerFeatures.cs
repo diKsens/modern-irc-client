@@ -59,21 +59,29 @@ public sealed class ServerFeatures
         PrefixModes.Contains(mode) || _channelModes[0].Contains(mode) || _channelModes[1].Contains(mode) ||
         (adding && _channelModes[2].Contains(mode));
 
-    public bool Same(string a, string b) => string.Equals(Fold(a), Fold(b), StringComparison.Ordinal);
+    public bool Same(string a, string b) => a.Length == b.Length && Compare(a, b) == 0;
+
+    /// <summary>Wie <c>CompareOrdinal(Fold(a), Fold(b))</c>, aber ohne Kopien. In großen Channels läuft das millionenfach.</summary>
+    public int Compare(string a, string b)
+    {
+        var length = Math.Min(a.Length, b.Length);
+        for (var i = 0; i < length; i++)
+            if (a[i] != b[i] && Lower(a[i], _caseMapping) - Lower(b[i], _caseMapping) is var difference and not 0) return difference;
+        return a.Length - b.Length;
+    }
 
     public string Fold(string name) => string.Create(name.Length, (name, _caseMapping), static (target, state) =>
     {
-        for (var i = 0; i < target.Length; i++)
-        {
-            target[i] = state.name[i] switch
-            {
-                var c and >= 'A' and <= 'Z' => (char)(c + 32),
-                '[' when state._caseMapping != "ascii" => '{',
-                ']' when state._caseMapping != "ascii" => '}',
-                '\\' when state._caseMapping != "ascii" => '|',
-                '~' when state._caseMapping == "rfc1459" => '^',
-                var c => c,
-            };
-        }
+        for (var i = 0; i < target.Length; i++) target[i] = Lower(state.name[i], state._caseMapping);
     });
+
+    private static char Lower(char c, string caseMapping) => c switch
+    {
+        >= 'A' and <= 'Z' => (char)(c + 32),
+        '[' when caseMapping != "ascii" => '{',
+        ']' when caseMapping != "ascii" => '}',
+        '\\' when caseMapping != "ascii" => '|',
+        '~' when caseMapping == "rfc1459" => '^',
+        _ => c,
+    };
 }
