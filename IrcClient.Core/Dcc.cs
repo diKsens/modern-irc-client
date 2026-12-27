@@ -140,6 +140,8 @@ public sealed class DccTransfer : Observable
     public string Status { get => _status; internal set => Set(ref _status, value); }
 
     internal DccOffer? Offer { get; init; }
+    /// <summary>Die Nummer des Angebots beim Bouncer, wenn die Übertragung über sein Relais läuft.</summary>
+    internal long? RelayOffer { get; init; }
     internal string Token { get; init; } = "";
     /// <summary>Wird gesetzt, sobald die Gegenseite bei passivem DCC ihre Adresse nennt.</summary>
     internal TaskCompletionSource<DccOffer> Answer { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -229,10 +231,10 @@ internal static class DccFile
 }
 
 /// <summary>Ein offener DCC-Chat. Läuft direkt zwischen beiden Rechnern und ist nicht verschlüsselt.</summary>
-internal sealed class DccChat(TcpClient client) : IDisposable
+internal sealed class DccChat(Stream stream) : IDisposable
 {
     private const int MaxLine = 4096;
-    private readonly Stream _stream = client.GetStream();
+    private readonly Stream _stream = stream;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     public async Task SendAsync(string line)
@@ -266,5 +268,5 @@ internal sealed class DccChat(TcpClient client) : IDisposable
         }
     }
 
-    public void Dispose() => client.Dispose();
+    public void Dispose() => _stream.Dispose();
 }

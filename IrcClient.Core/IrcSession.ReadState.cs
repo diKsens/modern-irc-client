@@ -12,7 +12,7 @@ public sealed partial class IrcSession
     /// <summary>Ein Bouncer, der dieselben Befehle wie das Modul selbst versteht.</summary>
     private const string CompatibleBouncer = "modern-irc-bouncer";
 
-    private bool _isZnc, _hasReadModule;
+    private bool _isZnc, _isOwnBouncer, _hasReadModule;
     /// <summary>Die Uhr des Bouncers minus die eigene.</summary>
     private TimeSpan _clockOffset;
     /// <summary>Die letzte Zeile, die je Fenster als gelesen gemeldet wurde.</summary>
@@ -28,7 +28,8 @@ public sealed partial class IrcSession
 
     private void ResetReadState()
     {
-        _isZnc = _hasReadModule = false;
+        _isZnc = _isOwnBouncer = _hasReadModule = false;
+        ResetRelay();
         _clockOffset = TimeSpan.Zero;
         _reported.Clear();
         _reportedAt.Clear();
@@ -37,7 +38,7 @@ public sealed partial class IrcSession
 
     private void GreetReadModule()
     {
-        if (_isZnc) Post($"PRIVMSG {ReadModule} :HELLO 1");
+        if (_isZnc) Post($"PRIVMSG {ReadModule} :HELLO {(_isOwnBouncer ? 2 : 1)}");
     }
 
     /// <returns>Ob die Nachricht zum Modul gehört und nicht angezeigt wird.</returns>
@@ -58,6 +59,7 @@ public sealed partial class IrcSession
             (_hasReadModule, HasArchive, _canLoadOlder) = (true, version >= 2, version >= 3);
         }
         else if (words is ["HIT" or "END", ..]) OnArchiveReply(m.Last);
+        else if (words is ["RELAY", ..]) OnRelay(m.Last);
         else if (words is ["READ", var time, var target] && long.TryParse(time, out var ms) && ms is > 0 and < 32503680000000) OnReadElsewhere(target, DateTimeOffset.FromUnixTimeMilliseconds(ms));
         // Alles andere sind Antworten auf Befehle, die der Nutzer selbst eingegeben hat.
         else return false;
