@@ -280,7 +280,7 @@ public sealed partial class IrcSession : Observable
     internal int CompareUsers(ChannelUser a, ChannelUser b)
     {
         var rank = Rank(a).CompareTo(Rank(b));
-        return rank != 0 ? rank : string.CompareOrdinal(Features.Fold(a.Nick), Features.Fold(b.Nick));
+        return rank != 0 ? rank : Features.Compare(a.Nick, b.Nick);
 
         int Rank(ChannelUser user) => user.Modes.Length == 0 ? int.MaxValue : Features.PrefixModes.IndexOf(user.Modes[0]);
     }
