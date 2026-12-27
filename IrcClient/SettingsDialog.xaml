@@ -48,6 +48,8 @@
             <ComboBoxItem Content="{local:T Text='Nicht anzeigen'}" />
           </ComboBox>
           <CheckBox x:Name="RepliesBox" Content="{local:T Text='Antworten und Reaktionen anbieten und darstellen'}" />
+          <CheckBox x:Name="ShowTypingBox" Content="{local:T Text='Anzeigen, wer gerade schreibt (IRCv3)'}" />
+          <CheckBox x:Name="SendTypingBox" Content="{local:T Text='Anderen zeigen, dass ich gerade schreibe (IRCv3)'}" />
           <CheckBox x:Name="SuggestionsBox" Content="{local:T Text='Beim Tippen Nicks, Channels, Befehle und Emojis vorschlagen'}" />
           <Button Content="{local:T Text='Tastenkürzel …'}" Click="OnShortcuts" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
         </StackPanel>

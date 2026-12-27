@@ -120,6 +120,7 @@ public sealed partial class ChatView : UserControl
             if (IsWindowActive) Host.Seen(conversation);
         }
         UpdateHeader();
+        UpdateTyping();
         DispatcherQueue.TryEnqueue(ScrollToEnd);
     }
 
@@ -143,7 +144,24 @@ public sealed partial class ChatView : UserControl
         Flash(row);
     });
 
-    private void OnCurrentChanged(object? sender, PropertyChangedEventArgs e) => UpdateHeader();
+    private void OnCurrentChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Conversation.Typing)) UpdateTyping();
+        else UpdateHeader();
+    }
+
+    private void UpdateTyping()
+    {
+        var nicks = _current?.Typing ?? [];
+        TypingText.Visibility = Ui.Show(nicks.Count > 0);
+        TypingText.Text = nicks.Count switch
+        {
+            0 => "",
+            1 => T("{0} schreibt …", nicks[0]),
+            <= 3 => T("{0} schreiben …", string.Join(", ", nicks)),
+            _ => T("Mehrere schreiben …"),
+        };
+    }
 
     private void UpdateSecurity()
     {
@@ -548,6 +566,7 @@ public sealed partial class ChatView : UserControl
             return;
         }
         UpdateFormatPreview();
+        if (InputBox.FocusState != FocusState.Unfocused && _current is { } typed) typed.Session.NotifyTyping(typed, InputBox.Text);
         var quiet = InputBox.Text == _quietText;
         _quietText = null;
         _suggestions = quiet || !Host.Settings.Suggestions || _current is not { } current ? null : SuggestionList.For(InputBox.Text, InputBox.SelectionStart,

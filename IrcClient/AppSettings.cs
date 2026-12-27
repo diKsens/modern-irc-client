@@ -89,6 +89,8 @@ public sealed class AppSettings
     public static string ScriptFolder { get; } = Path.Combine(Folder, "scripts");
     public static string ThemeFolder { get; } = Path.Combine(Folder, "themes");
     public static string LogFolder { get; } = Path.Combine(Folder, "logs");
+    /// <summary>Server, die nur noch verschlüsselt erreicht werden wollen.</summary>
+    public static StsPolicies StrictTransport { get; } = new(Path.Combine(Folder, "sts.json"));
     public static string BookmarksPath { get; } = Path.Combine(Folder, "lesezeichen.json");
     public static string WhitelistPath { get; } = Path.Combine(Folder, PreviewWhitelist.FileName);
     public static string KeyPath { get; } = Path.Combine(Folder, "schluessel.json");
@@ -117,6 +119,10 @@ public sealed class AppSettings
     public string QuietTo { get; set; } = "7:00";
     /// <summary>Antworten und Reaktionen im Text erkennen und passend darstellen.</summary>
     public bool ShowReplies { get; set; } = true;
+    /// <summary>Zeigt, wer gerade schreibt (IRCv3 typing).</summary>
+    public bool ShowTyping { get; set; } = true;
+    /// <summary>Teilt anderen mit, dass man schreibt. Von Haus aus aus.</summary>
+    public bool SendTyping { get; set; }
     /// <summary>Vorschläge für Nicks, Channels, Befehle und Emojis über dem Eingabefeld.</summary>
     public bool Suggestions { get; set; } = true;
     /// <summary>Ob andere einen verschlüsselten Chat anbieten dürfen.</summary>

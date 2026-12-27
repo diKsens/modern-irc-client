@@ -40,6 +40,8 @@ public sealed partial class SettingsDialog : ContentDialog
         SecureOffersBox.IsChecked = settings.SecureOffers;
         SuggestionsBox.IsChecked = settings.Suggestions;
         RepliesBox.IsChecked = settings.ShowReplies;
+        ShowTypingBox.IsChecked = settings.ShowTyping;
+        SendTypingBox.IsChecked = settings.SendTyping;
         ShareUploadsBox.IsChecked = settings.ShareUploads;
         VersionText.Text = $"Modern IRC Client {updater.CurrentVersion}";
         UpdateBox.IsChecked = settings.AutoUpdate;
@@ -199,6 +201,8 @@ public sealed partial class SettingsDialog : ContentDialog
         _settings.Suggestions = SuggestionsBox.IsChecked == true;
         _settings.ShareUploads = ShareUploadsBox.IsChecked == true;
         _settings.ShowReplies = RepliesBox.IsChecked == true;
+        _settings.ShowTyping = ShowTypingBox.IsChecked == true;
+        _settings.SendTyping = SendTypingBox.IsChecked == true;
         _settings.Save();
         return true;
     }

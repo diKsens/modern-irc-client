@@ -260,6 +260,7 @@ public sealed partial class IrcSession
 
         var budget = TextBudget("PRIVMSG", conversation.Name) - (isAction ? 9 : 0);
         var isService = conversation.Kind == ConversationKind.Query && IsService(conversation.Name);
+        _typingSent = default; // Die Nachricht selbst beendet die Tipp-Anzeige.
         var reply = isAction ? "" : ReplyPrefix(conversation, text);
         foreach (var part in IrcText.Split(text, budget))
         {

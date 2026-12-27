@@ -1090,5 +1090,18 @@
   "Kürzel für {0}: {1}": "Shortcut for {0}: {1}",
   "Taste drücken …": "Press a key …",
   "{0} war belegt und ist jetzt frei bei: {1}": "{0} was taken and has been removed from: {1}",
-  "Ein Befehl hat noch kein Kürzel. Belege eins oder entferne die Zeile.": "A command has no shortcut yet. Assign one or remove the row."
+  "Ein Befehl hat noch kein Kürzel. Belege eins oder entferne die Zeile.": "A command has no shortcut yet. Assign one or remove the row.",
+  "DCC-Chat mit {0} ist offen. Er läuft über den Bouncer, zur Gegenseite unverschlüsselt.": "DCC chat with {0} is open. It runs through the bouncer and is unencrypted towards the other side.",
+  "Die Verbindung zum Bouncer ist getrennt.": "The connection to the bouncer was lost.",
+  "Die Verbindung von {0} gehört nicht erkennbar zu {1}.": "The connection from {0} does not recognizably belong to {1}.",
+  "Der Server bietet SASL {0} nicht an.": "The server does not offer SASL {0}.",
+  "Der Server verlangt Verschlüsselung, Neuaufbau mit TLS auf Port {0}.": "The server requires encryption, reconnecting with TLS on port {0}.",
+  "{0} hat {1} eingeladen": "{0} invited {1}",
+  "Anzeigen, wer gerade schreibt (IRCv3)": "Show who is typing (IRCv3)",
+  "Anderen zeigen, dass ich gerade schreibe (IRCv3)": "Let others see when I am typing (IRCv3)",
+  "{0} schreibt …": "{0} is typing …",
+  "{0} schreiben …": "{0} are typing …",
+  "Mehrere schreiben …": "Several people are typing …",
+  "Angemeldet als {0}": "Logged in as {0}",
+  "Abwesend": "Away"
 }

@@ -66,7 +66,7 @@ public sealed partial class IrcSession
     private async Task OnCapabilityAsync(IrcMessage m)
     {
         ReadServerClock(m);
-        if (m.Prefix is ZncName or CompatibleBouncer) _isZnc = true;
+        if (m.Prefix is ZncName or CompatibleBouncer) (_isZnc, _isOwnBouncer) = (true, m.Prefix == CompatibleBouncer);
         var names = m.Last.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         switch (m[1].ToUpperInvariant())
         {

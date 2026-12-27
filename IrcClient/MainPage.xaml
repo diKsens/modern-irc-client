@@ -221,7 +221,8 @@
       <ListView x:Name="UsersView" Grid.Row="1" SelectionMode="None">
         <ListView.ItemTemplate>
           <DataTemplate x:DataType="core:ChannelUser">
-            <Grid Background="Transparent" RightTapped="OnUserRightTapped" DoubleTapped="OnUserDoubleTapped" ColumnSpacing="8">
+            <Grid Background="Transparent" RightTapped="OnUserRightTapped" DoubleTapped="OnUserDoubleTapped" ColumnSpacing="8"
+                  Opacity="{x:Bind local:Ui.UserOpacity(IsAway)}" ToolTipService.ToolTip="{x:Bind local:Ui.UserTip((core:ChannelUser))}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
