@@ -33,7 +33,7 @@ public sealed class ShareTextDialog : ContentDialog
         _format.SelectedIndex = 0;
         var panel = new StackPanel
         {
-            Spacing = 10, Width = 440,
+            Spacing = 10,
             Children = { _text, _format, Text(T("Geht an {0}. Jeder mit dem Link kann den Text lesen, also keine Passwörter oder Schlüssel.", server.Host)) },
         };
         if (!server.IsEncrypted) panel.Children.Add(Text(T("Achtung: Die Verbindung zu diesem Server ist nicht verschlüsselt. Nutze das nur im eigenen Netz.")));

@@ -28,7 +28,7 @@ public sealed class MyUploadsDialog : ContentDialog
         Closed += (_, _) => _cancel.Cancel();
         Content = new ScrollViewer
         {
-            Content = new StackPanel { Spacing = 10, Width = 460, Padding = new(0, 0, 12, 0), Children = { _source, _hint, _rows, _more } },
+            Content = new StackPanel { Spacing = 10, Padding = new(0, 0, 12, 0), Children = { _source, _hint, _rows, _more } },
         };
         _source.SelectedIndex = 0;
     }

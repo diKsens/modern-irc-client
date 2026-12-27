@@ -53,7 +53,7 @@ public sealed class ThemeEditorDialog : ContentDialog
         };
 
         var options = new StackPanel { Spacing = 10, Padding = new(0, 0, 14, 0), Children = { basis, _name, _colors, _font, _size, _hint, folder } };
-        var layout = new Grid { Width = 420, RowSpacing = 10, RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = GridLength.Auto }, new() } };
+        var layout = new Grid { RowSpacing = 10, RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = GridLength.Auto }, new() } };
         var scroll = new ScrollViewer { Content = options, MaxHeight = 380 };
         Grid.SetRow(_error, 1);
         Grid.SetRow(scroll, 2);

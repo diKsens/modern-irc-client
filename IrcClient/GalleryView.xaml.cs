@@ -16,6 +16,7 @@ public sealed partial class GalleryView : UserControl
     public GalleryView()
     {
         InitializeComponent();
+        DialogSize.Follow(this, Panel);
         foreach (var (kind, name) in new[] { (MediaKind.Image, T("Bilder")), (MediaKind.Video, T("Videos")), (MediaKind.Link, T("Links")), (MediaKind.File, T("Dateien")) })
         {
             var button = new ToggleButton();

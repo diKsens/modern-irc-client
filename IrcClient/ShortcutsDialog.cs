@@ -21,7 +21,6 @@ public sealed class ShortcutsDialog : ContentDialog
         Title = T("Tastenkürzel");
         PrimaryButtonText = T("Speichern");
         CloseButtonText = T("Abbrechen");
-        Resources["ContentDialogMaxWidth"] = 640d;
 
         var add = new Button { Content = T("Kürzel für einen Befehl hinzufügen") };
         add.Click += (_, _) =>
@@ -49,7 +48,7 @@ public sealed class ShortcutsDialog : ContentDialog
                 _commands, add,
             },
         };
-        var panel = new Grid { Width = 500, RowSpacing = 8 };
+        var panel = new Grid { RowSpacing = 8 };
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });

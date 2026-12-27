@@ -30,7 +30,7 @@ public sealed class ProblemReportDialog : ContentDialog
 
         Content = new StackPanel
         {
-            Spacing = 10, Width = 440,
+            Spacing = 10,
             Children =
             {
                 Hint(intro),

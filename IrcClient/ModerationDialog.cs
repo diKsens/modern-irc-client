@@ -38,7 +38,7 @@ public sealed class ModerationDialog : ContentDialog
         CloseButtonText = T("Schließen");
         DefaultButton = ContentDialogButton.None; // Enter soll im Bannfeld nichts anderes auslösen.
 
-        var panel = new StackPanel { Spacing = 8, Width = 440, Padding = new(0, 0, 12, 0) };
+        var panel = new StackPanel { Spacing = 8, Padding = new(0, 0, 12, 0) };
         if (!_isOperator) panel.Children.Add(Hint(T("Du bist hier kein Operator. Modi und Banns kannst du deshalb nur ansehen.")));
         panel.Children.Add(_error);
 

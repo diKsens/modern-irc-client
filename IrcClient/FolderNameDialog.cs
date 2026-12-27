@@ -1,7 +1,7 @@
 namespace IrcClient;
 
 /// <summary>Fragt nach dem Namen eines Ordners.</summary>
-public sealed class FolderNameDialog : ContentDialog
+public sealed class FolderNameDialog : ContentDialog, ISmallDialog
 {
     public FolderNameDialog(string title, string name)
     {

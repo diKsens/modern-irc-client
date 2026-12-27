@@ -28,7 +28,11 @@ public sealed partial class QuickOpen : UserControl
     private QuickMode _mode;
     private bool _direct; // Ohne Trefferliste geöffnet, Esc schließt dann.
 
-    public QuickOpen() => InitializeComponent();
+    public QuickOpen()
+    {
+        InitializeComponent();
+        DialogSize.Follow(this, Panel);
+    }
 
     public event Action? Closed;
 

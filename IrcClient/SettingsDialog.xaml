@@ -3,12 +3,8 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                xmlns:local="using:IrcClient"
                Title="{local:T Text='Einstellungen'}" PrimaryButtonText="{local:T Text='Speichern'}" CloseButtonText="{local:T Text='Abbrechen'}" DefaultButton="Primary"
-               PrimaryButtonClick="OnSave" Loaded="OnLoaded" Unloaded="OnUnloaded">
-  <ContentDialog.Resources>
-    <!-- Die Breite gibt der Inhalt vor, siehe Resize. -->
-    <x:Double x:Key="ContentDialogMaxWidth">10000</x:Double>
-  </ContentDialog.Resources>
-  <Grid x:Name="Body" RowSpacing="12">
+               PrimaryButtonClick="OnSave">
+  <Grid RowSpacing="12">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />

@@ -6,10 +6,7 @@
                Title="{local:T Text='Channels suchen'}"
                PrimaryButtonText="{local:T Text='Beitreten'}" CloseButtonText="{local:T Text='Schließen'}" DefaultButton="Primary"
                IsPrimaryButtonEnabled="False">
-  <ContentDialog.Resources>
-    <x:Double x:Key="ContentDialogMaxWidth">900</x:Double>
-  </ContentDialog.Resources>
-  <Grid RowSpacing="8" Width="720" Height="420">
+  <Grid RowSpacing="8">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />

@@ -38,7 +38,7 @@ public sealed class UploadServersDialog : ContentDialog
         {
             Content = new StackPanel
             {
-                Spacing = 10, Width = 440, Padding = new(0, 0, 12, 0),
+                Spacing = 10, Padding = new(0, 0, 12, 0),
                 Children =
                 {
                     _images, _texts, _path,

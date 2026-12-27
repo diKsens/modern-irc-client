@@ -2,7 +2,7 @@ using IrcClient.Scripting;
 
 namespace IrcClient;
 
-public sealed partial class ScriptsDialog : ContentDialog
+public sealed partial class ScriptsDialog : ContentDialog, ITallDialog
 {
     private readonly ScriptManager _scripts;
     private readonly AppSettings _settings;
