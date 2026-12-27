@@ -52,6 +52,8 @@ public sealed class ChatLine(LineKind kind, string nick, string text, bool isMen
 
     /// <summary>Die IRCv3 message-ids der Nachricht, sonst null.</summary>
     public string? MessageId { get; internal set; }
+    /// <summary>Die Zeit der Nachricht nach der Uhr des Servers, sonst null.</summary>
+    public DateTimeOffset? ServerTime { get; internal set; }
     /// <summary>Der Absender hat sich als Bot gekennzeichnet (IRCv3 bot-mode).</summary>
     public bool IsBot { get; init; }
 
@@ -228,11 +230,12 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
 
     internal void Add(ChatLine line)
     {
+        if (Session.Collect(this, line)) return;
         Append(line);
         Session.RaiseLineAdded(this, line);
     }
 
-    private void Append(ChatLine line)
+    private void Append(ChatLine line, bool byTime = false)
     {
         if (Session.ShowReplies && line.Kind is LineKind.Message or LineKind.OwnMessage) line.Reply = Embedded.ParseReply(line.Text) ?? line.Reply;
 
@@ -246,17 +249,43 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
         }
         // Ein Bouncer liefert eigene und fremde Nachrichten getrennt, sie werden nach ihrer Zeit einsortiert.
         var index = Lines.Count;
-        while (line.IsReplayed && index > 0 && Lines[index - 1].IsReplayed && Lines[index - 1].Time > line.Time) index--;
+        while (line.IsReplayed && index > 0 && (byTime || Lines[index - 1].IsReplayed) && Lines[index - 1].Time > line.Time) index--;
         var previous = index > 0 ? Lines[index - 1] : null;
         Group(line, previous);
 
         Lines.Insert(index, line);
+        if (index < Lines.Count - 1) Regroup(index + 1);
         if (Lines.Count > MaxLines) Lines.RemoveAt(0);
         if (IsRead) return;
 
         if (isUnread) Unread++;
         if (Attention == AttentionLevel.Muted) return;
         if (line.IsMention || (isMessage && Kind is (ConversationKind.Query or ConversationKind.DccChat))) HasMention = true;
+    }
+
+    /// <summary>Sortiert Zeilen aus dem Verlauf des Servers nach ihrer Zeit ein. Was schon dasteht, bleibt einmal.</summary>
+    /// <param name="older">Beim Zurückblättern: weder ungelesen noch gemeldet.</param>
+    internal List<ChatLine> Merge(IReadOnlyList<ChatLine> lines, bool older)
+    {
+        var known = Lines.Where(l => l.MessageId is not null).Select(l => l.MessageId!).ToHashSet();
+        var added = lines.Where(l => (l.MessageId is null || known.Add(l.MessageId)) && !IrcSession.IsShown(this, l)).OrderBy(l => l.Time).ToList();
+        if (older && added.Count > 0 && (Lines.Count == 0 || added[^1].Time <= Lines[0].Time)) Prepend(added);
+        else
+            foreach (var line in added)
+            {
+                if (Session.ShowReplies && line.Kind is LineKind.Message or LineKind.OwnMessage) line.Reply = Embedded.ParseReply(line.Text) ?? line.Reply;
+                Append(line, byTime: true);
+            }
+        return added;
+    }
+
+    /// <summary>Nach einer Änderung davor braucht die Zeile vielleicht einen anderen Kopf, dafür muss die Ansicht sie neu aufbauen.</summary>
+    private void Regroup(int index)
+    {
+        var line = Lines[index];
+        Lines.RemoveAt(index);
+        Group(line, index > 0 ? Lines[index - 1] : null);
+        Lines.Insert(index, line);
     }
 
     /// <summary>Ältere Zeilen an den Anfang, die ältesten zuerst. Weder ungelesen noch gemeldet.</summary>
@@ -302,18 +331,17 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
     {
         var index = Lines.IndexOf(line);
         if (index < 0) return;
-        var replacement = new ChatLine(LineKind.Event, "", notice) { Time = line.Time, MessageId = line.MessageId, IsReplayed = line.IsReplayed, Retracted = line };
+        var replacement = Retraction(line, notice);
         Group(replacement, index > 0 ? Lines[index - 1] : null);
         replacement.IsFirstUnread = line.IsFirstUnread;
         if (_unreadMarker == line) _unreadMarker = replacement;
         Lines[index] = replacement;
         // Die nächste Zeile braucht jetzt vielleicht wieder einen eigenen Kopf.
-        if (index + 1 >= Lines.Count) return;
-        var next = Lines[index + 1];
-        Lines.RemoveAt(index + 1);
-        Group(next, replacement);
-        Lines.Insert(index + 1, next);
+        if (index + 1 < Lines.Count) Regroup(index + 1);
     }
+
+    internal static ChatLine Retraction(ChatLine line, string notice) =>
+        new(LineKind.Event, "", notice) { Time = line.Time, MessageId = line.MessageId, ServerTime = line.ServerTime, IsReplayed = line.IsReplayed, Retracted = line };
 
     internal ChannelUser? FindUser(string nick) => Users.FirstOrDefault(u => Session.Features.Same(u.Nick, nick));
 

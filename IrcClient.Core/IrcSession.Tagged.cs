@@ -75,7 +75,7 @@ public sealed partial class IrcSession
         {
             var text = m.Last.StartsWith("\x01" + "ACTION ", StringComparison.Ordinal) ? m.Last[8..].TrimEnd('\x01') : m.Last;
             var line = window.Lines.Reverse().Take(ComparedLines).FirstOrDefault(l => l.MessageId is null && IsMe(l.Nick) && l.Text == text);
-            if (line is not null) line.MessageId = id;
+            if (line is not null) (line.MessageId, line.ServerTime) = (id, m.Time);
         }
         return true;
     }
@@ -95,8 +95,9 @@ public sealed partial class IrcSession
         return quoted is null || !conversation.MayQuote(quoted) ? null : new(quoted.Nick, Embedded.Quote(quoted.Text), content);
     }
 
-    private static ChatLine? FindMessage(Conversation conversation, string id) =>
-        conversation.Lines.Reverse().FirstOrDefault(l => l.MessageId == id);
+    private ChatLine? FindMessage(Conversation conversation, string id) =>
+        conversation.Lines.Reverse().FirstOrDefault(l => l.MessageId == id)
+        ?? _collecting?.Lines.LastOrDefault(l => l.Window == conversation && l.Line.MessageId == id).Line;
 
     private void OnTagMessage(IrcMessage m)
     {

@@ -10,7 +10,7 @@ public sealed partial class IrcSession
     [
         "message-tags", "server-time", "batch", "labeled-response", "echo-message",
         "account-notify", "account-tag", "extended-join", "away-notify", "chghost", "setname", "invite-notify",
-        "multi-prefix", "userhost-in-names", "standard-replies", "draft/message-redaction",
+        "multi-prefix", "userhost-in-names", "standard-replies", "draft/message-redaction", History, ReadMarker,
     ];
 
     private readonly Dictionary<string, string> _offered = new(StringComparer.Ordinal);
