@@ -16,6 +16,8 @@
 
 Unter „Netze“ kannst du dich pro Netz mit einem eigenen Zertifikat ausweisen (CertFP, nur mit TLS). Der Client erzeugt es beim Einschalten und zeigt den Fingerabdruck, den du beim Server, bei NickServ oder beim Bouncer einträgst. Der Schlüssel liegt ohne Passwort im Ordner `zertifikate` des Clients und kommt nicht in Sicherungen. Auf einem neuen Rechner entsteht ein neues Zertifikat.
 
+Unterstützt dein Bouncer das Koppeln, genügt unter „Netze“ > „Mit Bouncer koppeln“ sein Einmal-Code. Der Client erzeugt das Zertifikat und legt die Netze an, ein Passwort braucht es nicht.
+
 ## Passwörter
 
 - Der Client speichert Passwörter nur, wenn du es für ein Netz einschaltest, und dann im Passwortspeicher des Systems: unter Windows in der Anmeldeinformationsverwaltung, unter Linux im Schlüsselbund (libsecret mit GNOME Keyring oder KWallet). In den Einstellungen und in Sicherungen stehen sie nie. Gibt es keinen solchen Speicher, geht das Speichern nicht.

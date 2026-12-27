@@ -26,9 +26,24 @@
           </DataTemplate>
         </ListView.ItemTemplate>
       </ListView>
-      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-        <Button Content="{local:T Text='Neu'}" Click="OnAdd" />
-        <Button x:Name="RemoveButton" Content="{local:T Text='Entfernen'}" Click="OnRemove" />
+      <StackPanel Grid.Row="1" Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="{local:T Text='Neu'}" Click="OnAdd" />
+          <Button x:Name="RemoveButton" Content="{local:T Text='Entfernen'}" Click="OnRemove" />
+        </StackPanel>
+        <Button Content="{local:T Text='Mit Bouncer koppeln'}">
+          <Button.Flyout>
+            <Flyout x:Name="PairFlyout">
+              <StackPanel Width="280" Spacing="8">
+                <TextBox x:Name="PairHostBox" Header="{local:T Text='Adresse des Bouncers'}" />
+                <TextBox x:Name="PairPortBox" Header="{local:T Text='Port'}" Text="6697" />
+                <TextBox x:Name="PairCodeBox" Header="{local:T Text='Einmal-Code'}" />
+                <TextBlock x:Name="PairError" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
+                <Button x:Name="PairButton" Content="{local:T Text='Koppeln'}" Click="OnPair" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
       </StackPanel>
     </Grid>
 

@@ -134,6 +134,57 @@ public sealed partial class ConnectDialog : ContentDialog
         NetworksView.SelectedItem = entry;
     }
 
+    /// <summary>Legt für jedes Netz des Bouncers einen Eintrag an. Alle teilen sich das neue Zertifikat.</summary>
+    private async void OnPair(object sender, RoutedEventArgs e)
+    {
+        var host = PairHostBox.Text.Trim();
+        PairError.Visibility = Visibility.Collapsed;
+        if (host.Length == 0 || !int.TryParse(PairPortBox.Text, out var port) || port is < 1 or > 65535)
+        {
+            ShowPairError(T("Gib Adresse, Port und Code ein."));
+            return;
+        }
+
+        PairButton.IsEnabled = false;
+        var certificate = Guid.NewGuid().ToString("N") + ".pem";
+        var path = Path.Combine(AppSettings.CertificateFolder, certificate);
+        var paired = false;
+        try
+        {
+            ClientCertificate.Create(path);
+            var pairing = await BouncerPairing.PairAsync(host, port, PairCodeBox.Text, path, Environment.MachineName, CancellationToken.None);
+            paired = true;
+            Store();
+            NetworkEntry? first = null;
+            foreach (var network in pairing.Networks)
+            {
+                var entry = MakeEntry(new NetworkSettings
+                {
+                    Name = $"{network.Name} ({host})", Host = host, Port = port, UseTls = true, Nick = network.Nick,
+                    Account = $"{pairing.User}/{network.Name}", UseSasl = true, UseCertificate = true, Certificate = certificate, Rules = [],
+                });
+                _entries.Add(entry);
+                first ??= entry;
+            }
+            PairCodeBox.Text = "";
+            PairFlyout.Hide();
+            if (first is not null) NetworksView.SelectedItem = first;
+            else ShowError(T("Beim Bouncer ist noch kein Netz eingerichtet."));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowPairError(ex.Message); }
+        finally
+        {
+            PairButton.IsEnabled = true;
+            if (!paired && File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    private void ShowPairError(string error)
+    {
+        PairError.Text = error;
+        PairError.Visibility = Visibility.Visible;
+    }
+
     private void OnRemove(object sender, RoutedEventArgs e)
     {
         if (_selected is not { } entry) return;

@@ -32,6 +32,23 @@ public class SaslTests
     });
 
     [Theory]
+    [InlineData("anna/libera", "YW5uYS9saWJlcmE=")]
+    [InlineData("", "+")]
+    public void Certificate_without_password_uses_external(string account, string sentAccount) => UiThread.Run(async () =>
+    {
+        var sent = new List<string>();
+        var session = new IrcSession(new("irc.test", 6697, true, "anna") { ClientCertificate = "client.pem", Account = account })
+        {
+            Outgoing = line => { sent.Add(line); return Task.CompletedTask; },
+        };
+        await session.RegisterAsync();
+        Assert.Contains("CAP REQ :sasl", sent);
+        sent.Clear();
+        await Receive(session, ":s CAP * ACK :sasl", "AUTHENTICATE +");
+        Assert.Equal(["AUTHENTICATE EXTERNAL", "AUTHENTICATE " + sentAccount], sent);
+    });
+
+    [Theory]
     [InlineData(":s CAP * NAK :sasl")]
     [InlineData(":s 421 * CAP :Unknown command")]
     public void Falls_back_to_nickserv(string answer) => UiThread.Run(async () =>
