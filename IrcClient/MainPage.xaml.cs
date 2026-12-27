@@ -67,7 +67,7 @@ public sealed partial class MainPage : Page, IChatHost
         };
         PreviewView.OpenRequested += (sender, preview) =>
         {
-            if (preview.Kind == PreviewKind.Text) _ = ShowDialogAsync(TextViews.Dialog(preview, sender.XamlRoot!), sender.XamlRoot!);
+            if (preview.Kind == PreviewKind.Text) _ = ShowDialogAsync(TextViews.Dialog(preview), sender.XamlRoot!);
             else if (sender.XamlRoot == XamlRoot) Overlay.Open(preview);
         };
         Overlay.Closed += () =>
@@ -379,8 +379,13 @@ public sealed partial class MainPage : Page, IChatHost
         dialog.RequestedTheme = _theme;
         // Abgeleitete Dialoge bekommen in Uno sonst ein altes Aussehen mit hellem Hintergrund.
         if (Application.Current.Resources.TryGetValue("DefaultContentDialogStyle", out var style)) dialog.Style ??= style as Style;
+        var release = DialogSize.Apply(dialog, root);
         try { await dialog.ShowAsync(); }
-        finally { _dialogOpen = false; }
+        finally
+        {
+            release();
+            _dialogOpen = false;
+        }
     }
 
     /// <summary>Stellt eine Frage, sobald kein anderer Dialog offen ist. Der Abbruch über <paramref name="ct"/> zählt als Nein.</summary>

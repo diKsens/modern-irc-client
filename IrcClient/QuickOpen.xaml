@@ -4,7 +4,7 @@
              xmlns:local="using:IrcClient"
              Visibility="Collapsed">
   <Grid x:Name="Shade" Background="#66000000" Tapped="OnShadeTapped">
-    <Border VerticalAlignment="Top" HorizontalAlignment="Stretch" MaxWidth="640" Margin="24,60,24,40" CornerRadius="10" BorderThickness="1"
+    <Border x:Name="Panel" VerticalAlignment="Top" HorizontalAlignment="Stretch" Margin="24,60,24,40" CornerRadius="10" BorderThickness="1"
             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
       <Grid Padding="10" RowSpacing="8">
         <Grid.RowDefinitions>

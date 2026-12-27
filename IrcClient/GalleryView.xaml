@@ -12,7 +12,7 @@
     </DataTemplate>
   </UserControl.Resources>
   <Grid x:Name="Shade" Background="#66000000" Tapped="OnShadeTapped">
-    <Border MaxWidth="820" MaxHeight="680" Margin="24" CornerRadius="10" BorderThickness="1"
+    <Border x:Name="Panel" MaxHeight="680" Margin="24" CornerRadius="10" BorderThickness="1"
             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
       <Grid Padding="14" RowSpacing="10">
         <Grid.RowDefinitions>

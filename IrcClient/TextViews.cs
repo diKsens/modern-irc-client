@@ -33,7 +33,7 @@ internal static class TextViews
         return panel;
     }
 
-    public static ContentDialog Dialog(Preview preview, XamlRoot root)
+    public static ContentDialog Dialog(Preview preview)
     {
         var lines = preview.Text.Split('\n');
         var content = new StackPanel { Spacing = 8, Padding = new(0, 0, 12, 0) };
@@ -45,12 +45,11 @@ internal static class TextViews
         var dialog = new ContentDialog
         {
             Title = preview.Title,
-            Content = new ScrollViewer { Content = content, Width = Math.Min(760, Math.Max(320, root.Size.Width - 100)), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled },
+            Content = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled },
             PrimaryButtonText = T("Kopieren"),
             SecondaryButtonText = T("Im Browser öffnen"),
             CloseButtonText = T("Schließen"),
         };
-        dialog.Resources["ContentDialogMaxWidth"] = 840d;
         dialog.PrimaryButtonClick += (_, args) =>
         {
             args.Cancel = true; // Offen lassen, damit man weiterlesen kann.

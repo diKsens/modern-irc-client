@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Media;
 namespace IrcClient;
 
 /// <summary>Zeigt die Sicherheitsnummer eines verschlüsselten Chats zum Vergleichen.</summary>
-public sealed class SafetyDialog : ContentDialog
+public sealed class SafetyDialog : ContentDialog, ISmallDialog
 {
     public SafetyDialog(string nick, string number, KeyTrust trust)
     {

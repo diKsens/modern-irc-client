@@ -5,10 +5,7 @@
                Title="{local:T Text='Netze'}"
                PrimaryButtonText="{local:T Text='Verbinden'}" SecondaryButtonText="{local:T Text='Speichern'}" CloseButtonText="{local:T Text='Abbrechen'}" DefaultButton="Primary"
                PrimaryButtonClick="OnConnect" SecondaryButtonClick="OnSave">
-  <ContentDialog.Resources>
-    <x:Double x:Key="ContentDialogMaxWidth">760</x:Double>
-  </ContentDialog.Resources>
-  <Grid ColumnSpacing="20" Width="620">
+  <Grid ColumnSpacing="20">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="190" />
       <ColumnDefinition Width="*" />

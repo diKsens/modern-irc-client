@@ -28,7 +28,7 @@ public sealed class ShareImageDialog : ContentDialog
 
         var panel = new StackPanel
         {
-            Spacing = 10, Width = 440,
+            Spacing = 10,
             Children =
             {
                 _picture,

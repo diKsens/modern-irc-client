@@ -92,7 +92,7 @@ public sealed class BouncerDialog : ContentDialog
             Content = new StackPanel { Padding = new(0, 0, 14, 0), Children = { _networkTab, _deviceTab, _fileTab, _scriptTab } },
             Height = 440,
         };
-        var body = new StackPanel { Spacing = 8, Width = 460, Children = { new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = _tabs }, _picker, _error, _done, _scroller } };
+        var body = new StackPanel { Spacing = 8, Children = { new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = _tabs }, _picker, _error, _done, _scroller } };
         Content = body;
         _tabs.SelectedItem = _tabs.Items[0];
         Fill(null);

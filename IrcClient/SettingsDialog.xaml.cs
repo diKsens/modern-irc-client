@@ -3,7 +3,7 @@ using System.Net.Sockets;
 
 namespace IrcClient;
 
-public sealed partial class SettingsDialog : ContentDialog
+public sealed partial class SettingsDialog : ContentDialog, ITallDialog
 {
     private readonly AppSettings _settings;
 
@@ -50,35 +50,6 @@ public sealed partial class SettingsDialog : ContentDialog
         DownloadBox.Text = settings.DownloadFolder;
         PortBox.Text = settings.DccPort > 0 ? settings.DccPort.ToString() : "";
         AddressBox.Text = settings.DccAddress;
-    }
-
-    private XamlRoot? _root;
-
-    private void OnLoaded(object sender, RoutedEventArgs e)
-    {
-        _root = XamlRoot;
-        if (_root is null) return;
-        _root.Changed += OnRootChanged;
-        Resize();
-    }
-
-    private void OnUnloaded(object sender, RoutedEventArgs e)
-    {
-        if (_root is not null) _root.Changed -= OnRootChanged;
-        _root = null;
-    }
-
-    private void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => Resize();
-
-    /// <summary>Der Dialog nimmt drei Viertel der Fensterbreite ein, in schmalen Fenstern fast die ganze. Die Höhe bleibt beim Wechsel der Tabs gleich.</summary>
-    private void Resize()
-    {
-        if (_root is null) return;
-        var window = _root.Size;
-        var width = Math.Max(window.Width * 0.75, Math.Min(640, window.Width - 24));
-        // Rand des Dialogs links und rechts, oben und unten dazu Titel und Knöpfe.
-        Body.Width = Math.Max(0, width - 50);
-        Body.Height = Math.Clamp(window.Height - 230, 160, 560);
     }
 
     private void OnTabSelected(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)

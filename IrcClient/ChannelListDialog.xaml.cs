@@ -1,6 +1,6 @@
 namespace IrcClient;
 
-public sealed partial class ChannelListDialog : ContentDialog
+public sealed partial class ChannelListDialog : ContentDialog, ITallDialog
 {
     private readonly IrcSession _session;
     private bool _complete;

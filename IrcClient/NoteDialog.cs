@@ -11,7 +11,7 @@ public sealed class NoteDialog : ContentDialog
         PrimaryButtonText = T("Speichern");
         CloseButtonText = T("Abbrechen");
         DefaultButton = ContentDialogButton.None; // Enter fügt eine neue Zeile ein.
-        _text = new TextBox { Text = note, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 1000, Width = 380, Height = 130, PlaceholderText = T("Nur für dich sichtbar") };
+        _text = new TextBox { Text = note, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 1000, Height = 130, PlaceholderText = T("Nur für dich sichtbar") };
         Content = _text;
         PrimaryButtonClick += (_, _) => Note = _text.Text.Trim().ReplaceLineEndings("\n");
         Opened += (_, _) => _text.Focus(FocusState.Programmatic);

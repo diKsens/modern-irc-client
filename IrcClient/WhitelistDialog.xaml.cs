@@ -16,7 +16,7 @@ public sealed class WhitelistRow(string host, PreviewChoice choice, bool isNew =
 }
 
 /// <summary>Pflegt die Seiten, deren Vorschau von selbst lädt. Alles gilt erst nach dem Speichern.</summary>
-public sealed partial class WhitelistDialog : ContentDialog
+public sealed partial class WhitelistDialog : ContentDialog, ITallDialog
 {
     private readonly WhitelistFile _file;
     private readonly PreviewWhitelist _before;

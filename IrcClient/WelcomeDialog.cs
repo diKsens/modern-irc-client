@@ -37,7 +37,7 @@ public sealed class WelcomeDialog : ContentDialog
         {
             Content = new StackPanel
             {
-                Spacing = 12, Width = 400, Padding = new(0, 0, 12, 0),
+                Spacing = 12, Padding = new(0, 0, 12, 0),
                 Children =
                 {
                     new TextBlock { Text = T("IRC besteht aus Netzen, und in jedem gibt es Channels zu vielen Themen. Ein Konto brauchst du nicht."), TextWrapping = TextWrapping.Wrap },
