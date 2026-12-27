@@ -83,6 +83,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="16">
               <CheckBox x:Name="PreviewTextsBox" Content="{local:T Text='Texte und Code'}" />
+              <CheckBox x:Name="PreviewBouncerBox" Content="{local:T Text='Über den Bouncer laden, wenn er das anbietet'}" />
             </StackPanel>
             <ComboBox x:Name="PreviewBox" Header="{local:T Text='Laden'}" HorizontalAlignment="Stretch">
               <ComboBoxItem Content="{local:T Text='Bei Seiten auf der Whitelist automatisch'}" />

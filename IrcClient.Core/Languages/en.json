@@ -1103,5 +1103,6 @@
   "{0} schreiben …": "{0} are typing …",
   "Mehrere schreiben …": "Several people are typing …",
   "Angemeldet als {0}": "Logged in as {0}",
-  "Abwesend": "Away"
+  "Abwesend": "Away",
+  "Über den Bouncer laden, wenn er das anbietet": "Load through the bouncer when it offers this"
 }
