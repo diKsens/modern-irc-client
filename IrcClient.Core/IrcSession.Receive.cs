@@ -40,6 +40,7 @@ public sealed partial class IrcSession
                 break;
             case "INVITE": OnInvite(m); break;
             case "TAGMSG": OnTagMessage(m); break;
+            case "REDACT": OnRedact(m); break;
             case "ACCOUNT": OnAccount(m.Nick ?? "", m[0]); break;
             case "AWAY": OnAway(m); break;
             case "CHGHOST": OnChangedHost(m); break;

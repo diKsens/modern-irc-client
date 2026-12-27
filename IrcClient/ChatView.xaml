@@ -145,6 +145,17 @@
           <Button Click="OnBookmarkClick" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Als Lesezeichen merken oder entfernen'}" AutomationProperties.Name="{local:T Text='Lesezeichen'}">
             <FontIcon x:Name="BookmarkIcon" Glyph="&#xE734;" FontSize="14" />
           </Button>
+          <Button x:Name="RetractButton" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Zurückziehen'}" AutomationProperties.Name="{local:T Text='Zurückziehen'}">
+            <FontIcon Glyph="&#xE74D;" FontSize="14" />
+            <Button.Flyout>
+              <Flyout x:Name="RetractFlyout" Placement="BottomEdgeAlignedRight">
+                <StackPanel Spacing="8" MaxWidth="260">
+                  <TextBlock TextWrapping="Wrap" Text="{local:T Text='Klassische Clients sehen die Nachricht weiterhin.'}" />
+                  <Button HorizontalAlignment="Right" Click="OnRetractClick" Content="{local:T Text='Zurückziehen'}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <Button x:Name="ReplyButton" Click="OnReplyClick" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Antworten'}" AutomationProperties.Name="{local:T Text='Antworten'}">
             <FontIcon Glyph="&#xE97A;" FontSize="14" />
           </Button>

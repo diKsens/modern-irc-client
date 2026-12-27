@@ -17,6 +17,8 @@ public sealed partial class IrcSession
     private readonly HashSet<string> _openWho = [];
     private readonly Dictionary<(Conversation, string), (CancellationTokenSource Expiry, string Nick)> _typing = [];
     private long _labels;
+    /// <summary>Wer schon selbst Client-Tags geschickt hat, sieht auch Reaktionen als Tag.</summary>
+    private readonly HashSet<string> _readsTags = [];
     private (Conversation? Window, DateTime At) _typingSent;
 
     /// <summary>Zeigt, wer gerade schreibt.</summary>
@@ -27,6 +29,7 @@ public sealed partial class IrcSession
     private void ResetTagged()
     {
         _echoes.Clear();
+        _readsTags.Clear();
         _openWho.Clear();
         _typingSent = default;
         foreach (var (window, _) in _typing.Keys.ToList()) window.Typing = [];
@@ -86,6 +89,7 @@ public sealed partial class IrcSession
 
     private ReplyInfo? TaggedReply(Conversation conversation, IrcMessage m, string content)
     {
+        if (m.Tags.Keys.Any(k => k.StartsWith('+')) && m.Nick is { } sender) _readsTags.Add(Features.Fold(sender));
         if (!ShowReplies || m.Tag(ReplyTag) is not { Length: > 0 } id) return null;
         var quoted = FindMessage(conversation, id);
         return quoted is null || !conversation.MayQuote(quoted) ? null : new(quoted.Nick, Embedded.Quote(quoted.Text), content);
@@ -105,12 +109,19 @@ public sealed partial class IrcSession
 
         if (m.Tag(TypingTag) is { } typing && !IsMe(nick)) SetTyping(window, nick, typing);
 
+        if (m.Tags.Keys.Any(k => k.StartsWith('+'))) _readsTags.Add(Features.Fold(nick));
         var added = m.Tag(ReactTag);
         var emoji = added ?? m.Tag(UnreactTag);
         // Ein verschlüsselter Chat nimmt nichts an, was unverschlüsselt und damit vielleicht vom Server kommt.
         if (!ShowReplies || window.IsGuarded || emoji is null || !IsSingleEmoji(emoji) || m.Tag(ReplyTag) is not { } id) return;
         FindMessage(window, id)?.SetReaction(emoji, nick, added is not null);
     }
+
+    /// <summary>Ob eine Reaktion auf diese Zeile als Tag gehen kann, das nur IRCv3-Clients sehen.</summary>
+    private bool CanTagReaction(ChatLine line) => Has("message-tags") && line.MessageId is not null && Features.AllowsClientTag(ReactTag[1..]);
+
+    private Task SendTaggedReactionAsync(Conversation conversation, ChatLine line, string emoji, bool add) =>
+        SendAsync($"@{ReplyTag}={IrcMessage.EscapeTag(line.MessageId!)};{(add ? ReactTag : UnreactTag)}={IrcMessage.EscapeTag(emoji)} TAGMSG {conversation.Name}");
 
     private void SetTyping(Conversation window, string nick, string state)
     {

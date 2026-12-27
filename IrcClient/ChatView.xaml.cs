@@ -255,7 +255,7 @@ public sealed partial class ChatView : UserControl
 
     private void ShowActions(object sender)
     {
-        if (ReactionFlyout.IsOpen) return; // Die Auswahl gehört zur bisherigen Zeile.
+        if (ReactionFlyout.IsOpen || RetractFlyout.IsOpen) return; // Die Auswahl gehört zur bisherigen Zeile.
         if (sender is not FrameworkElement { DataContext: ChatLine line } row || !Embedded.CanAnswer(line)
             || _current is null or { Kind: ConversationKind.Status })
         {
@@ -265,15 +265,23 @@ public sealed partial class ChatView : UserControl
         _hovered = line;
         ReactButton.Visibility = Ui.Show(_current.Session.CanReact(_current, line));
         ReplyButton.Visibility = Ui.Show(Host.Settings.ShowReplies && _current.MayQuote(line));
+        RetractButton.Visibility = Ui.Show(_current.Session.CanRetract(_current, line));
         UpdateBookmarkIcon();
         var top = row.TransformToVisual(ChatArea).TransformPoint(new()).Y;
         ActionsPane.Margin = new(0, Math.Clamp(top - 14, 0, Math.Max(0, ChatArea.ActualHeight - 40)), 18, 0);
         ActionsPane.Visibility = Visibility.Visible;
     }
 
+    private async void OnRetractClick(object sender, RoutedEventArgs e)
+    {
+        var line = _hovered;
+        RetractFlyout.Hide();
+        if (_current is { } current && line is not null) await current.Session.RetractAsync(current, line);
+    }
+
     private void HideActions()
     {
-        if (ReactionFlyout.IsOpen) return;
+        if (ReactionFlyout.IsOpen || RetractFlyout.IsOpen) return;
         _hovered = null;
         ActionsPane.Visibility = Visibility.Collapsed;
     }
