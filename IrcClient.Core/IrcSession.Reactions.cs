@@ -4,7 +4,9 @@ using System.Text.RegularExpressions;
 namespace IrcClient.Core;
 
 /// <summary>
-/// Reaktionen gehen nie in den Channel, sondern als NOTICE an die angesprochene Person. Der Text ist in jedem Client lesbar, dieser
+/// Kann das Netz IRCv3 message-tags, geht eine Reaktion als TAGMSG an den Channel: IRCv3-Clients zeigen sie unter der Nachricht,
+/// klassische sehen nichts. Die angesprochene Person bekommt zusätzlich die NOTICE, solange nicht bekannt ist, dass sie Tags liest.
+/// Ohne message-tags gehen Reaktionen nie in den Channel, sondern als NOTICE an die angesprochene Person. Der Text ist in jedem Client lesbar, dieser
 /// hier zeigt ihn unter der Nachricht an. Wer nachweislich diesen Client nutzt, bekommt stattdessen CTCP, auch als Zuschauer.
 /// Erkannt wird er daran, dass er selbst eine Antwort oder Reaktion geschickt hat, oder an der Antwort auf ein CTCP VERSION, das der
 /// Nutzer selbst auslöst. Eine Reaktion fragt niemanden ab.
@@ -55,18 +57,27 @@ public sealed partial class IrcSession
                 return;
             }
 
+            if (CanTagReaction(line))
+            {
+                await SendTaggedReactionAsync(conversation, line, emoji, add);
+                if (add && isPresent && !_readsTags.Contains(Features.Fold(line.Nick)) && _sentAsText.Add((line, emoji)))
+                    await SendTextReactionAsync();
+                return;
+            }
+
             var known = others.Where(UsesThisClient).OrderByDescending(n => Features.Same(n, line.Nick)).Take(MaxReactionTargets).ToList();
             foreach (var target in known) await SendReactionAsync(target);
             // Der Text kommt bei jedem Client an, deshalb muss vorher niemand gefragt werden.
             var asText = isPresent && !UsesThisClient(line.Nick);
-            if (asText && add && _sentAsText.Add((line, emoji)))
-                await SendAsync($"NOTICE {line.Nick} :{(isQuery ? "" : $"[{conversation.Name}] ")}{emoji} → \"{quote}\"");
+            if (asText && add && _sentAsText.Add((line, emoji))) await SendTextReactionAsync();
 
             if (add && known.Count == 0 && !asText)
             {
                 line.SetReaction(emoji, Nick, false);
                 conversation.AddInfo(IsMe(line.Nick) ? T("Hier ist noch niemand als Nutzer dieses Clients bekannt, die Reaktion würde keiner sehen.") : T("{0} ist nicht mehr da und würde die Reaktion nicht sehen.", line.Nick));
             }
+
+            Task SendTextReactionAsync() => SendAsync($"NOTICE {line.Nick} :{(isQuery ? "" : $"[{conversation.Name}] ")}{emoji} → \"{quote}\"");
 
             Task SendReactionAsync(string target) =>
                 SendAsync($"NOTICE {target} :\x01{ReactionCommand} {(isQuery ? "*" : conversation.Name)} {(add ? '+' : '-')}{emoji} {line.Nick} \"{quote}\"\x01");

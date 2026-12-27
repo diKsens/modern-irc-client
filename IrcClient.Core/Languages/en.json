@@ -1145,5 +1145,10 @@
   "Letzte Ereignisse (UTC)": "Latest events (UTC)",
   "Letzter unbehandelter Fehler": "Last unhandled error",
   "Fehlerbericht …": "Problem report …",
-  ", IRCv3: {0}": ", IRCv3: {0}"
+  ", IRCv3: {0}": ", IRCv3: {0}",
+  "Die Nachricht wurde nicht zurückgezogen: {0}": "The message was not retracted: {0}",
+  "{0} hat eine Nachricht zurückgezogen{1}": "{0} retracted a message{1}",
+  "{0} hat eine Nachricht von {1} entfernt{2}": "{0} removed a message from {1}{2}",
+  "Zurückziehen": "Retract",
+  "Klassische Clients sehen die Nachricht weiterhin.": "Classic clients still see the message."
 }

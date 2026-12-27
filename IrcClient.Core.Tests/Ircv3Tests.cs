@@ -134,6 +134,45 @@ public class Ircv3Tests
     });
 
     [Fact]
+    public void Own_reactions_go_as_tags_and_reach_classic_recipients_as_notice() => UiThread.Run(async () =>
+    {
+        var (session, sent, channel) = await Join("message-tags");
+        await Receive(session, "@msgid=m1 :bert!b@h PRIVMSG #a :Hallo");
+        var line = Last(channel);
+        await session.ReactAsync(channel, line, "👍");
+        Assert.Equal(["@+reply=m1;+draft/react=👍 TAGMSG #a", "NOTICE bert :[#a] 👍 → \"Hallo\""], sent);
+        sent.Clear();
+        await session.ReactAsync(channel, line, "👍");
+        Assert.Equal(["@+reply=m1;+draft/unreact=👍 TAGMSG #a"], sent);
+
+        // Wer selbst Tags schickt, braucht keine NOTICE.
+        await Receive(session, "@+typing=active :bert!b@h TAGMSG #a");
+        sent.Clear();
+        await session.ReactAsync(channel, line, "🎉");
+        Assert.Equal(["@+reply=m1;+draft/react=🎉 TAGMSG #a"], sent);
+    });
+
+    [Fact]
+    public void Retracted_messages_are_replaced_and_can_be_revealed() => UiThread.Run(async () =>
+    {
+        var (session, sent, channel) = await Join("message-tags draft/message-redaction");
+        await Receive(session, "@msgid=m1 :bert!b@h PRIVMSG #a :Mein Passwort ist x", ":bert!b@h PRIVMSG #a :danach");
+        var line = channel.Lines[^2];
+        Assert.False(session.CanRetract(channel, line)); // Fremd und kein Operator.
+        await Receive(session, ":s MODE #a +o anna");
+        await session.RetractAsync(channel, line);
+        Assert.Equal("REDACT #a m1", sent[^1]);
+
+        await Receive(session, ":bert!b@h REDACT #a m1 :Versehen");
+        var gone = channel.Lines.Single(l => l.MessageId == "m1");
+        Assert.DoesNotContain("Passwort", gone.Text);
+        Assert.Contains("Versehen", gone.Text);
+        Assert.False(Embedded.CanAnswer(gone));
+        gone.ToggleDetails();
+        Assert.Contains("Mein Passwort ist x", gone.Text);
+    });
+
+    [Fact]
     public void Typing_is_shown_until_the_message_arrives_and_sent_only_on_request() => UiThread.Run(async () =>
     {
         var (session, sent, channel) = await Join("message-tags");

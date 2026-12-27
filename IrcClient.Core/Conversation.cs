@@ -37,12 +37,16 @@ public sealed class ChatLine(LineKind kind, string nick, string text, bool isMen
     /// <summary>Wechselt bei einer Zusammenfassung zwischen Kurzform und allen Einzelheiten.</summary>
     public void ToggleDetails()
     {
-        if (Presence is null) return;
+        if (Presence is null && Retracted is null) return;
         _showsDetails = !_showsDetails;
-        UpdatePresence();
+        if (Presence is not null) UpdatePresence();
+        else Text = _showsDetails ? $"{text}: <{Retracted!.Nick}> {Retracted.Text}" : text;
     }
 
-    public bool HasDetails => Presence is not null;
+    public bool HasDetails => Presence is not null || Retracted is not null;
+
+    /// <summary>Bei einer zurückgezogenen Nachricht das Original. Es erscheint erst, wenn der Nutzer die Zeile anklickt.</summary>
+    internal ChatLine? Retracted { get; init; }
 
     internal void UpdatePresence() => Text = _showsDetails ? Presence!.Details : Presence!.ToString();
 
@@ -292,6 +296,24 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
     private IReadOnlyList<string> _typing = [];
     /// <summary>Wer laut IRCv3 typing gerade schreibt.</summary>
     public IReadOnlyList<string> Typing { get => _typing; internal set => Set(ref _typing, value); }
+
+    /// <summary>Ersetzt eine Nachricht durch den Hinweis, dass sie zurückgezogen wurde, samt Vorschau und Reaktionen.</summary>
+    internal void Retract(ChatLine line, string notice)
+    {
+        var index = Lines.IndexOf(line);
+        if (index < 0) return;
+        var replacement = new ChatLine(LineKind.Event, "", notice) { Time = line.Time, MessageId = line.MessageId, IsReplayed = line.IsReplayed, Retracted = line };
+        Group(replacement, index > 0 ? Lines[index - 1] : null);
+        replacement.IsFirstUnread = line.IsFirstUnread;
+        if (_unreadMarker == line) _unreadMarker = replacement;
+        Lines[index] = replacement;
+        // Die nächste Zeile braucht jetzt vielleicht wieder einen eigenen Kopf.
+        if (index + 1 >= Lines.Count) return;
+        var next = Lines[index + 1];
+        Lines.RemoveAt(index + 1);
+        Group(next, replacement);
+        Lines.Insert(index + 1, next);
+    }
 
     internal ChannelUser? FindUser(string nick) => Users.FirstOrDefault(u => Session.Features.Same(u.Nick, nick));
 

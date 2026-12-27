@@ -21,8 +21,8 @@ Antworten und Reaktionen schicken klassischen Clients nie zusätzliche Zeilen. E
 
 Beim Verbinden fragt der Client den Server, was er kann, und schaltet nur das ein. Ohne IRCv3 bleibt alles bei RFC 2812.
 
-- **Antworten und Reaktionen:** Antworten anderer IRCv3-Clients zeigen das Zitat, ihre Reaktionen stehen unter der Nachricht. Deine Antwort trägt zusätzlich das Antwort-Tag. Deine Reaktionen gehen wie bisher nur an die angesprochene Person.
-- **Tipp-Anzeige:** Wer gerade schreibt, steht über dem Eingabefeld. Dass du schreibst, sehen andere erst, wenn du es in den Einstellungen einschaltest.
+- **Antworten und Reaktionen:** Antworten anderer IRCv3-Clients zeigen das Zitat, ihre Reaktionen stehen unter der Nachricht. Deine Antwort trägt zusätzlich das Antwort-Tag.
+- **Reaktionen für alle:** Kann das Netz `message-tags`, sehen alle mit einem IRCv3-Client deine Reaktion unter der Nachricht. Die angesprochene Person bekommt zusätzlich die lesbare NOTICE, solange nicht bekannt ist, dass ihr Client Tags zeigt.\n- **Zurückziehen:** Bietet der Server `draft/message-redaction`, kannst du eigene Nachrichten zurückziehen, als Operator auch fremde. Klassische Clients sehen sie weiterhin, und was schon im Log, Posteingang oder in Lesezeichen steht, bleibt dort. Nachträglich bearbeiten geht nicht, dafür hat IRCv3 noch nichts.\n- **Tipp-Anzeige:** Wer gerade schreibt, steht über dem Eingabefeld. Dass du schreibst, sehen andere erst, wenn du es in den Einstellungen einschaltest.
 - **Nutzerliste:** Abwesende sind blasser, beim Überfahren steht das Benutzerkonto.
 - **Eigene Nachrichten:** Mit `echo-message` bekommen sie die Kennung des Servers, so können andere auf sie antworten und reagieren.
 - **Freunde:** Kann der Server `MONITOR`, meldet er sofort, wer kommt und geht.
