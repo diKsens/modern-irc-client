@@ -147,6 +147,8 @@ public sealed class AppSettings
     public bool PreviewVideos { get; set; } = true;
     public bool PreviewLinks { get; set; } = true;
     public bool PreviewTexts { get; set; } = true;
+    /// <summary>Vorschauen durch den eigenen Bouncer laden, wenn er das anbietet.</summary>
+    public bool PreviewViaBouncer { get; set; } = true;
     public PreviewMode Previews { get; set; } = PreviewMode.KnownServices;
     public List<string> DisabledScripts { get; set; } = [];
     /// <summary>Tastenkürzel, die von den Vorgaben abweichen, leer heißt ohne Kürzel.</summary>
