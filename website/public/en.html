@@ -27,12 +27,12 @@
 <h2>New features that leave everyone else alone</h2>
 <p>People in the same channel using mIRC or another classic client see no extra lines in the channel.</p>
 <div class="shots">
-<figure><a class="zoom" href="img/react-en.webp"><img src="img/react-en.webp" width="1024" height="760" alt="Replies and reactions" loading="lazy"></a><figcaption><h3>Replies and reactions</h3><p>Replies show a short quote, reactions sit right below the message.</p></figcaption></figure>
+<figure><a class="zoom" href="img/react-en.webp"><img src="img/react-en.webp" width="1024" height="760" alt="Replies and reactions" loading="lazy"></a><figcaption><h3>Replies and reactions</h3><p>Replies show a short quote, reactions sit right below the message. On networks with message-tags, everyone with an IRCv3 client sees them.</p></figcaption></figure>
 <figure><a class="zoom" href="img/secure-en.webp"><img src="img/secure-en.webp" width="1024" height="760" alt="Encrypted private chats" loading="lazy"></a><figcaption><h3>Encrypted private chats</h3><p>End-to-end between two users of this client. Both have to agree, and a safety number shows that nobody sits in between.</p></figcaption></figure>
 </div>
 <div class="shots">
 <div><h3>What others see for a reply</h3><p>An ordinary message with a short quote, readable everywhere:</p><pre>↩ lena &quot;I&#x27;m in, I&#x27;ll bring cake.&quot;: Then I&#x27;m definitely coming!</pre></div>
-<div><h3>What others see for a reaction</h3><p>It is never sent to the channel, only as a notice to the person who wrote the message:</p><pre>-anna- [#hiking] 👍 → &quot;I&#x27;m in, I&#x27;ll bring cake.&quot;</pre></div>
+<div><h3>What others see for a reaction</h3><p>Classic clients show nothing in the channel. Only the person who wrote the message gets a notice:</p><pre>-anna- [#hiking] 👍 → &quot;I&#x27;m in, I&#x27;ll bring cake.&quot;</pre></div>
 </div>
 </section>
 <section class="wrap">
@@ -49,6 +49,14 @@
 <div class="shots">
 <figure><a class="zoom" href="img/folders-en.webp"><img src="img/folders-en.webp" width="1024" height="760" alt="Your own folders" loading="lazy"></a><figcaption><h3>Your own folders</h3><p>Sort channels from different networks into folders and pin important chats to the top.</p></figcaption></figure>
 <figure><a class="zoom" href="img/quick-en.webp"><img src="img/quick-en.webp" width="1024" height="760" alt="Everything from the keyboard" loading="lazy"></a><figcaption><h3>Everything from the keyboard</h3><p>Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed.</p></figcaption></figure>
+</div>
+</section>
+<section class="wrap">
+<h2>Manage without commands</h2>
+<p>What usually takes commands works in a window.</p>
+<div class="shots">
+<figure><a class="zoom" href="img/services-en.webp"><img src="img/services-en.webp" width="1024" height="760" alt="NickServ, ChanServ and Q" loading="lazy"></a><figcaption><h3>NickServ, ChanServ and Q</h3><p>Log in, get op or grant access with a button. The service&#x27;s replies appear in the same window. The commands follow Libera.Chat and Q, other networks differ in places.</p></figcaption></figure>
+<figure><a class="zoom" href="img/manage-en.webp"><img src="img/manage-en.webp" width="1024" height="760" alt="Manage the bouncer" loading="lazy"></a><figcaption><h3>Manage the bouncer</h3><p>Set up networks, devices, file acceptance and scripts of our own bouncer, which is still in the works, right in the client.</p></figcaption></figure>
 </div>
 </section>
 <section class="wrap">
@@ -82,8 +90,8 @@
 <section class="wrap">
 <h2>What&#x27;s inside</h2>
 <dl>
-<div><dt>Networks and login</dt><dd>Several networks at once, TLS, automatic reconnect, SASL, NickServ, Q and your own commands on connect.</dd></div>
-<div><dt>IRCv3</dt><dd>The client uses the ratified extensions as far as the server offers them, such as SASL, server-time, typing notices, and replies and reactions from other clients. Drafts like chathistory and read-marker are still missing in the client.</dd></div>
+<div><dt>Networks and login</dt><dd>Several networks at once, TLS, automatic reconnect, SASL, client certificates, NickServ, Q and your own commands on connect.</dd></div>
+<div><dt>IRCv3</dt><dd>The client uses what the server offers: SASL, server-time, typing notices, replies and reactions, plus history, read position and taking back messages (some of these are still IRCv3 drafts). Without IRCv3 it stays classic IRC.</dd></div>
 <div><dt>Staying on top</dt><dd>An inbox for mentions, your own channel folders, split view, bookmarks, notes and summarized joins and parts.</dd></div>
 <div><dt>Previews and sharing</dt><dd>Images, videos, links and code right in the chat. You decide which sites load on their own. Uploads go to a server of your choice (ShareX files).</dd></div>
 <div><dt>Scripting</dt><dd>Python, JavaScript and the mIRC format.</dd></div>

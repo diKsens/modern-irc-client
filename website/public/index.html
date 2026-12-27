@@ -27,12 +27,12 @@
 <h2>Neue Funktionen, ohne die anderen zu stören</h2>
 <p>Wer mit mIRC oder einem anderen klassischen Client im selben Channel sitzt, bekommt im Channel keine zusätzlichen Zeilen.</p>
 <div class="shots">
-<figure><a class="zoom" href="img/react-de.webp"><img src="img/react-de.webp" width="1024" height="760" alt="Antworten und Reaktionen" loading="lazy"></a><figcaption><h3>Antworten und Reaktionen</h3><p>Antworten zeigen ein kurzes Zitat, Reaktionen stehen direkt unter der Nachricht.</p></figcaption></figure>
+<figure><a class="zoom" href="img/react-de.webp"><img src="img/react-de.webp" width="1024" height="760" alt="Antworten und Reaktionen" loading="lazy"></a><figcaption><h3>Antworten und Reaktionen</h3><p>Antworten zeigen ein kurzes Zitat, Reaktionen stehen direkt unter der Nachricht. Auf Netzen mit message-tags sehen sie alle mit einem IRCv3-Client.</p></figcaption></figure>
 <figure><a class="zoom" href="img/secure-de.webp"><img src="img/secure-de.webp" width="1024" height="760" alt="Verschlüsselte Privatchats" loading="lazy"></a><figcaption><h3>Verschlüsselte Privatchats</h3><p>Ende-zu-Ende zwischen zwei Nutzern dieses Clients. Beide stimmen zu, und eine Sicherheitsnummer zeigt, dass niemand dazwischen sitzt.</p></figcaption></figure>
 </div>
 <div class="shots">
 <div><h3>So sieht eine Antwort bei anderen aus</h3><p>Eine gewöhnliche Nachricht mit kurzem Zitat, überall lesbar:</p><pre>↩ lena &quot;Ich bin dabei, ich bringe Kuch…&quot;: Dann komme ich erst recht!</pre></div>
-<div><h3>So sieht eine Reaktion bei anderen aus</h3><p>Sie geht nie in den Channel, sondern nur als Notiz an die Person, die die Nachricht geschrieben hat:</p><pre>-anna- [#wandern] 👍 → &quot;Ich bin dabei, ich bringe Kuch…&quot;</pre></div>
+<div><h3>So sieht eine Reaktion bei anderen aus</h3><p>Bei klassischen Clients erscheint im Channel nichts. Nur die Person, die die Nachricht geschrieben hat, bekommt eine Notice:</p><pre>-anna- [#wandern] 👍 → &quot;Ich bin dabei, ich bringe Kuch…&quot;</pre></div>
 </div>
 </section>
 <section class="wrap">
@@ -49,6 +49,14 @@
 <div class="shots">
 <figure><a class="zoom" href="img/folders-de.webp"><img src="img/folders-de.webp" width="1024" height="760" alt="Eigene Ordner" loading="lazy"></a><figcaption><h3>Eigene Ordner</h3><p>Sortiere Channels aus verschiedenen Netzen in Ordner und hefte wichtige Chats oben an.</p></figcaption></figure>
 <figure><a class="zoom" href="img/quick-de.webp"><img src="img/quick-de.webp" width="1024" height="760" alt="Alles über die Tastatur" loading="lazy"></a><figcaption><h3>Alles über die Tastatur</h3><p>Strg+K springt zu Channels, Nutzern und Befehlen, Strg+F durchsucht den Verlauf. Jedes Tastenkürzel lässt sich neu belegen.</p></figcaption></figure>
+</div>
+</section>
+<section class="wrap">
+<h2>Verwalten ohne Befehle</h2>
+<p>Was sonst Befehle braucht, geht im Fenster.</p>
+<div class="shots">
+<figure><a class="zoom" href="img/services-de.webp"><img src="img/services-de.webp" width="1024" height="760" alt="NickServ, ChanServ und Q" loading="lazy"></a><figcaption><h3>NickServ, ChanServ und Q</h3><p>Anmelden, Op holen oder Rechte vergeben per Knopf. Die Antworten des Dienstes stehen im selben Fenster. Die Befehle richten sich nach Libera.Chat und Q, andere Netze weichen teils ab.</p></figcaption></figure>
+<figure><a class="zoom" href="img/manage-de.webp"><img src="img/manage-de.webp" width="1024" height="760" alt="Bouncer verwalten" loading="lazy"></a><figcaption><h3>Bouncer verwalten</h3><p>Netze, Geräte, Dateiannahme und Skripte unseres eigenen Bouncers, der noch in Arbeit ist, stellst du direkt im Client ein.</p></figcaption></figure>
 </div>
 </section>
 <section class="wrap">
@@ -82,8 +90,8 @@
 <section class="wrap">
 <h2>Was drin ist</h2>
 <dl>
-<div><dt>Netze und Anmeldung</dt><dd>Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, NickServ, Q und eigene Befehle nach dem Verbinden.</dd></div>
-<div><dt>IRCv3</dt><dd>Der Client nutzt die fertigen Erweiterungen, soweit der Server sie anbietet, etwa SASL, server-time, Tipp-Anzeige sowie Antworten und Reaktionen aus anderen Clients. Entwürfe wie chathistory und read-marker fehlen im Client noch.</dd></div>
+<div><dt>Netze und Anmeldung</dt><dd>Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, Client-Zertifikat, NickServ, Q und eigene Befehle nach dem Verbinden.</dd></div>
+<div><dt>IRCv3</dt><dd>Der Client nutzt, was der Server anbietet: SASL, server-time, Tipp-Anzeige, Antworten und Reaktionen, dazu Verlauf, Lesestand und das Zurückziehen von Nachrichten (teils noch IRCv3-Entwürfe). Ohne IRCv3 bleibt es beim klassischen IRC.</dd></div>
 <div><dt>Übersicht</dt><dd>Posteingang für Erwähnungen, eigene Channel-Ordner, geteilte Ansicht, Lesezeichen, Notizen und zusammengefasste Joins und Parts.</dd></div>
 <div><dt>Vorschau und Teilen</dt><dd>Bilder, Videos, Links und Code direkt im Chat. Du bestimmst, welche Seiten von selbst laden. Uploads gehen auf einen Server deiner Wahl (ShareX-Dateien).</dd></div>
 <div><dt>Skripte</dt><dd>Python, JavaScript und das mIRC-Format.</dd></div>

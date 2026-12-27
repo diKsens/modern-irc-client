@@ -34,7 +34,7 @@ TEXTS = {
         "close": "Schließen",
         "sections": [
             ("Neue Funktionen, ohne die anderen zu stören", "Wer mit mIRC oder einem anderen klassischen Client im selben Channel sitzt, bekommt im Channel keine zusätzlichen Zeilen.", [
-                ("react-de", "Antworten und Reaktionen", "Antworten zeigen ein kurzes Zitat, Reaktionen stehen direkt unter der Nachricht."),
+                ("react-de", "Antworten und Reaktionen", "Antworten zeigen ein kurzes Zitat, Reaktionen stehen direkt unter der Nachricht. Auf Netzen mit message-tags sehen sie alle mit einem IRCv3-Client."),
                 ("secure-de", "Verschlüsselte Privatchats", "Ende-zu-Ende zwischen zwei Nutzern dieses Clients. Beide stimmen zu, und eine Sicherheitsnummer zeigt, dass niemand dazwischen sitzt."),
             ]),
             ("Bilder und Code direkt im Chat", "Links auf Bilder und Code zeigt der Client gleich unter der Nachricht.", [
@@ -45,10 +45,14 @@ TEXTS = {
                 ("folders-de", "Eigene Ordner", "Sortiere Channels aus verschiedenen Netzen in Ordner und hefte wichtige Chats oben an."),
                 ("quick-de", "Alles über die Tastatur", "Strg+K springt zu Channels, Nutzern und Befehlen, Strg+F durchsucht den Verlauf. Jedes Tastenkürzel lässt sich neu belegen."),
             ]),
+            ("Verwalten ohne Befehle", "Was sonst Befehle braucht, geht im Fenster.", [
+                ("services-de", "NickServ, ChanServ und Q", "Anmelden, Op holen oder Rechte vergeben per Knopf. Die Antworten des Dienstes stehen im selben Fenster. Die Befehle richten sich nach Libera.Chat und Q, andere Netze weichen teils ab."),
+                ("manage-de", "Bouncer verwalten", "Netze, Geräte, Dateiannahme und Skripte unseres eigenen Bouncers, der noch in Arbeit ist, stellst du direkt im Client ein."),
+            ]),
         ],
         "classic": [
             ("So sieht eine Antwort bei anderen aus", "Eine gewöhnliche Nachricht mit kurzem Zitat, überall lesbar:", "↩ lena \"Ich bin dabei, ich bringe Kuch…\": Dann komme ich erst recht!"),
-            ("So sieht eine Reaktion bei anderen aus", "Sie geht nie in den Channel, sondern nur als Notiz an die Person, die die Nachricht geschrieben hat:", "-anna- [#wandern] 👍 → \"Ich bin dabei, ich bringe Kuch…\""),
+            ("So sieht eine Reaktion bei anderen aus", "Bei klassischen Clients erscheint im Channel nichts. Nur die Person, die die Nachricht geschrieben hat, bekommt eine Notice:", "-anna- [#wandern] 👍 → \"Ich bin dabei, ich bringe Kuch…\""),
         ],
         "znc_title": "Mit ZNC nichts verpassen",
         "znc_lead": "Der Bouncer ZNC bleibt für dich verbunden und liefert Verpasstes mit der ursprünglichen Zeit nach. Mit unserem Modul für ZNC kommt mehr dazu:",
@@ -77,8 +81,8 @@ TEXTS = {
         ],
         "features_title": "Was drin ist",
         "features": [
-            ("Netze und Anmeldung", "Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, NickServ, Q und eigene Befehle nach dem Verbinden."),
-            ("IRCv3", "Der Client nutzt die fertigen Erweiterungen, soweit der Server sie anbietet, etwa SASL, server-time, Tipp-Anzeige sowie Antworten und Reaktionen aus anderen Clients. Entwürfe wie chathistory und read-marker fehlen im Client noch."),
+            ("Netze und Anmeldung", "Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, Client-Zertifikat, NickServ, Q und eigene Befehle nach dem Verbinden."),
+            ("IRCv3", "Der Client nutzt, was der Server anbietet: SASL, server-time, Tipp-Anzeige, Antworten und Reaktionen, dazu Verlauf, Lesestand und das Zurückziehen von Nachrichten (teils noch IRCv3-Entwürfe). Ohne IRCv3 bleibt es beim klassischen IRC."),
             ("Übersicht", "Posteingang für Erwähnungen, eigene Channel-Ordner, geteilte Ansicht, Lesezeichen, Notizen und zusammengefasste Joins und Parts."),
             ("Vorschau und Teilen", "Bilder, Videos, Links und Code direkt im Chat. Du bestimmst, welche Seiten von selbst laden. Uploads gehen auf einen Server deiner Wahl (ShareX-Dateien)."),
             ("Skripte", "Python, JavaScript und das mIRC-Format."),
@@ -105,7 +109,7 @@ TEXTS = {
         "close": "Close",
         "sections": [
             ("New features that leave everyone else alone", "People in the same channel using mIRC or another classic client see no extra lines in the channel.", [
-                ("react-en", "Replies and reactions", "Replies show a short quote, reactions sit right below the message."),
+                ("react-en", "Replies and reactions", "Replies show a short quote, reactions sit right below the message. On networks with message-tags, everyone with an IRCv3 client sees them."),
                 ("secure-en", "Encrypted private chats", "End-to-end between two users of this client. Both have to agree, and a safety number shows that nobody sits in between."),
             ]),
             ("Images and code right in the chat", "The client shows links to images and code right below the message.", [
@@ -116,10 +120,14 @@ TEXTS = {
                 ("folders-en", "Your own folders", "Sort channels from different networks into folders and pin important chats to the top."),
                 ("quick-en", "Everything from the keyboard", "Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed."),
             ]),
+            ("Manage without commands", "What usually takes commands works in a window.", [
+                ("services-en", "NickServ, ChanServ and Q", "Log in, get op or grant access with a button. The service's replies appear in the same window. The commands follow Libera.Chat and Q, other networks differ in places."),
+                ("manage-en", "Manage the bouncer", "Set up networks, devices, file acceptance and scripts of our own bouncer, which is still in the works, right in the client."),
+            ]),
         ],
         "classic": [
             ("What others see for a reply", "An ordinary message with a short quote, readable everywhere:", "↩ lena \"I'm in, I'll bring cake.\": Then I'm definitely coming!"),
-            ("What others see for a reaction", "It is never sent to the channel, only as a notice to the person who wrote the message:", "-anna- [#hiking] 👍 → \"I'm in, I'll bring cake.\""),
+            ("What others see for a reaction", "Classic clients show nothing in the channel. Only the person who wrote the message gets a notice:", "-anna- [#hiking] 👍 → \"I'm in, I'll bring cake.\""),
         ],
         "znc_title": "Miss nothing with ZNC",
         "znc_lead": "The ZNC bouncer stays connected for you and replays what you missed with its original time. Our ZNC module adds more:",
@@ -148,8 +156,8 @@ TEXTS = {
         ],
         "features_title": "What's inside",
         "features": [
-            ("Networks and login", "Several networks at once, TLS, automatic reconnect, SASL, NickServ, Q and your own commands on connect."),
-            ("IRCv3", "The client uses the ratified extensions as far as the server offers them, such as SASL, server-time, typing notices, and replies and reactions from other clients. Drafts like chathistory and read-marker are still missing in the client."),
+            ("Networks and login", "Several networks at once, TLS, automatic reconnect, SASL, client certificates, NickServ, Q and your own commands on connect."),
+            ("IRCv3", "The client uses what the server offers: SASL, server-time, typing notices, replies and reactions, plus history, read position and taking back messages (some of these are still IRCv3 drafts). Without IRCv3 it stays classic IRC."),
             ("Staying on top", "An inbox for mentions, your own channel folders, split view, bookmarks, notes and summarized joins and parts."),
             ("Previews and sharing", "Images, videos, links and code right in the chat. You decide which sites load on their own. Uploads go to a server of your choice (ShareX files)."),
             ("Scripting", "Python, JavaScript and the mIRC format."),
