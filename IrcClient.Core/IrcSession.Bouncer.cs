@@ -34,10 +34,10 @@ public sealed partial class IrcSession
         _hasServerClock = true;
     }
 
-    private bool IsReplayed(IrcMessage m) => m.Time < _liveSince;
+    private bool IsReplayed(IrcMessage m) => _collecting is not null || m.Time < _liveSince;
 
     /// <summary>ZNC kann seinen Puffer mehrmals liefern. Was schon dasteht, erscheint nicht doppelt.</summary>
-    private static bool IsShown(Conversation conversation, ChatLine line) => conversation.Lines.Reverse().Take(ComparedLines)
+    internal static bool IsShown(Conversation conversation, ChatLine line) => conversation.Lines.Reverse().Take(ComparedLines)
         .Any(l => l.Nick == line.Nick && l.Text == line.Text && (l.Time - line.Time).Duration() <= SameMoment);
 
     /// <summary>CTCP aus der Zeit ohne Verbindung. Nur Reaktionen wirken noch, alles andere ist überholt.</summary>

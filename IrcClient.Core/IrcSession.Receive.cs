@@ -6,6 +6,13 @@ public sealed partial class IrcSession
 {
     internal async Task HandleAsync(IrcMessage m)
     {
+        _collecting = m.Tag("batch") is { } reference ? _batches.GetValueOrDefault(reference) : null;
+        try { await DispatchAsync(m); }
+        finally { _collecting = null; }
+    }
+
+    private async Task DispatchAsync(IrcMessage m)
+    {
         RememberHost(m);
         switch (m.Command)
         {
@@ -14,7 +21,7 @@ public sealed partial class IrcSession
             case "CAP": await OnCapabilityAsync(m); break;
             case "AUTHENTICATE": await OnAuthenticateAsync(m); break;
             case "PRIVMSG" or "NOTICE":
-                if (TakeEcho(m)) break;
+                if (_collecting is null && TakeEcho(m)) break;
                 if (m.Nick is { } sender && !IsMe(sender))
                 {
                     StopTyping(sender);
@@ -45,7 +52,10 @@ public sealed partial class IrcSession
             case "AWAY": OnAway(m); break;
             case "CHGHOST": OnChangedHost(m); break;
             case "SETNAME": break; // Den Realnamen zeigt erst /whois.
-            case "BATCH" or "ACK": break; // Die Zeilen darin kommen einzeln an.
+            case "BATCH": OnBatch(m); break;
+            case "ACK": break;
+            case "CHATHISTORY": OnHistoryTarget(m); break;
+            case "MARKREAD": OnMarkRead(m); break;
             case "FAIL" or "WARN" or "NOTE": OnStandardReply(m); break;
             case "WALLOPS": Info(Status, T("Rundruf von {0}: {1}", m.Nick, m.Last)); break;
             case "KILL" when IsMe(m[0]): Status.AddError(T("{0} hat dich vom Netz getrennt{1}", m.Nick, Reason(m[1]))); break;
@@ -77,6 +87,7 @@ public sealed partial class IrcSession
                 if (Features.Network is { } network) Status.Name = network;
                 // Erst hier ist bekannt, ob der Server MONITOR kann.
                 if (_registered && UsesMonitor) QueryFriends();
+                if (_registered) AskTargets();
                 break;
 
             case "303": OnIson(m.Last); break;
@@ -215,7 +226,7 @@ public sealed partial class IrcSession
             if (OnReadableReaction(nick, text)) return;
             var window = Find(nick) ?? Active;
             var shown = !IsMe(target) && IsService(target) ? Redact(text) : text;
-            var line = new ChatLine(LineKind.Notice, nick, shown) { Time = time, IsReplayed = isReplayed, IsBot = m.Tags.ContainsKey("bot"), MessageId = m.Tag("msgid") };
+            var line = new ChatLine(LineKind.Notice, nick, shown) { Time = time, IsReplayed = isReplayed, IsBot = m.Tags.ContainsKey("bot"), MessageId = m.Tag("msgid"), ServerTime = m.Time };
             if (isReplayed && IsShown(window, line)) return;
             if (window.IsGuarded && window == Find(nick)) window.AddError(T("Die folgende Nachricht kam unverschlüsselt an."));
             window.Add(line);
@@ -232,7 +243,7 @@ public sealed partial class IrcSession
             var mention = kind != LineKind.Notice && isChannel && !isOwn && IsMentioned(content);
             if (conversation is null) return;
             if (ShowReplies && Embedded.ParseReply(content) is not null) _usesThisClient.Add(Features.Fold(nick));
-            var line = new ChatLine(isOwn && kind == LineKind.Message ? LineKind.OwnMessage : kind, nick, content, mention) { Time = time, IsReplayed = isReplayed, IsBot = m.Tags.ContainsKey("bot"), MessageId = m.Tag("msgid") };
+            var line = new ChatLine(isOwn && kind == LineKind.Message ? LineKind.OwnMessage : kind, nick, content, mention) { Time = time, IsReplayed = isReplayed, IsBot = m.Tags.ContainsKey("bot"), MessageId = m.Tag("msgid"), ServerTime = m.Time };
             line.Reply = TaggedReply(conversation, m, content);
             if (isReplayed && IsShown(conversation, line)) return;
             if (conversation.IsGuarded) conversation.AddError(T("Die folgende Nachricht kam unverschlüsselt an."));
@@ -297,6 +308,7 @@ public sealed partial class IrcSession
         if (known is null) ActivationRequested?.Invoke(channel);
         Post($"MODE {m[0]}");
         AskWho(m[0]);
+        AskLatest(m[0]);
     }
 
     private readonly Dictionary<string, string> _pendingKeys = [];

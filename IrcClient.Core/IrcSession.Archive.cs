@@ -53,7 +53,8 @@ public sealed partial class IrcSession
         (await AskArchiveAsync(request => $"AROUND {request} {id}", cancel))?.Hits ?? [];
 
     /// <summary>Ob beim Zurückblättern noch etwas aus dem Archiv kommen kann.</summary>
-    public bool HasOlder(Conversation conversation) => _canLoadOlder && _registered && conversation.Kind is ConversationKind.Channel or ConversationKind.Query
+    public bool HasOlder(Conversation conversation) => !_canLoadOlder ? HasOlderHistory(conversation)
+        : _registered && conversation.Kind is ConversationKind.Channel or ConversationKind.Query
         && !(_older.TryGetValue(conversation, out var at) && at.Id < 0 && conversation.Lines.Count > 0);
 
     /// <summary>Stellt ältere Nachrichten aus dem Archiv an den Anfang des Verlaufs. Sie lösen nichts aus.</summary>
@@ -63,6 +64,7 @@ public sealed partial class IrcSession
         if (!HasOlder(conversation) || !_loadingOlder.Add(conversation)) return 0;
         try
         {
+            if (!_canLoadOlder) return await LoadOlderHistoryAsync(conversation);
             // Nach /clear beginnt das Fenster wieder bei den neuesten.
             if (conversation.Lines.Count == 0) _older.Remove(conversation);
             if (!_older.TryGetValue(conversation, out var cursor))
