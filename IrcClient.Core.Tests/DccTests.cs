@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Net;
 
 namespace IrcClient.Core.Tests;
@@ -101,7 +102,11 @@ public class DccTests
         using (var client = await broken.AcceptTcpClientAsync())
         {
             await client.GetStream().WriteAsync(data.AsMemory(0, 500_000));
-            await UiThread.Until(() => Directory.GetFiles(target).Any(f => new FileInfo(f).Length == 500_000));
+            // Erst auflegen, wenn bob alle Bytes bestätigt hat. Die Dateigröße taugt dafür nicht,
+            // weil ein kleiner letzter Rest bis zum Schließen im Schreibpuffer bleibt.
+            var acknowledgement = new byte[4];
+            do await client.GetStream().ReadExactlyAsync(acknowledgement).AsTask().WaitAsync(TimeSpan.FromSeconds(20));
+            while (BinaryPrimitives.ReadUInt32BigEndian(acknowledgement) < 500_000);
         }
         await run;
         Assert.Equal(DccState.Failed, bob.Transfers[0].State);
