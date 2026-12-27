@@ -65,7 +65,8 @@ public sealed partial class LinkPreviewLoader : IDisposable
     private readonly Queue<(Uri, PreviewWhitelist?)> _order = new();
 
     /// <param name="allowPrivate">Nur für Tests: erlaubt Adressen auf dem eigenen Rechner.</param>
-    public LinkPreviewLoader(bool allowPrivate = false)
+    /// <param name="route">Gibt bei jeder neuen Verbindung an, ob sie über einen Umweg (den Bouncer) läuft, sonst null. Kommt von beliebigen Threads.</param>
+    public LinkPreviewLoader(bool allowPrivate = false, Func<Func<string, int, CancellationToken, Task<Stream>>?>? route = null)
     {
         var handler = new SocketsHttpHandler
         {
@@ -74,12 +75,17 @@ public sealed partial class LinkPreviewLoader : IDisposable
             AutomaticDecompression = DecompressionMethods.All,
             ConnectTimeout = TimeSpan.FromSeconds(6),
             MaxResponseHeadersLength = 32,
+            // Nach einem Wechsel des Weges sollen alte Verbindungen nicht lange weiterleben.
+            PooledConnectionIdleTimeout = TimeSpan.FromSeconds(15),
         };
         // Erst nach der Namensauflösung prüfen, sonst könnte ein fremder Name auf den eigenen Router zeigen.
         // Ein Systemproxy würde die Prüfung umgehen, deshalb wird direkt verbunden.
         handler.UseProxy = false;
         handler.ConnectCallback = async (context, ct) =>
         {
+            // Über den Bouncer: Er löst den Namen auf und prüft die Adresse. Schlägt das fehl, wird nicht direkt verbunden.
+            if (route?.Invoke() is { } tunnel) return await tunnel(context.DnsEndPoint.Host, context.DnsEndPoint.Port, ct);
+
             var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, ct);
             var allowed = addresses.Where(a => allowPrivate || IsPublic(a)).ToArray();
             if (allowed.Length == 0) throw new HttpRequestException(T("Die Adresse liegt in einem privaten Netz."));

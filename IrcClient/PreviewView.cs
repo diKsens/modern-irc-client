@@ -13,7 +13,12 @@ public sealed class PreviewView : UserControl
 {
     private const double MaxImageWidth = 400, MaxImageHeight = 260, ThumbnailWidth = 280;
 
-    private static readonly LinkPreviewLoader Loader = new();
+    /// <summary>Die offenen Verbindungen und ob Vorschauen über einen Bouncer laufen sollen.</summary>
+    internal static volatile IrcSession[] Sessions = [];
+    internal static volatile bool ViaBouncer = true;
+
+    private static readonly LinkPreviewLoader Loader = new(route: () =>
+        ViaBouncer && Sessions.FirstOrDefault(s => s.OffersTunnel) is { } bouncer ? bouncer.OpenTunnelAsync : null);
     private static readonly Brush CardBrush = new SolidColorBrush(ColorHelper.FromArgb(0x22, 0x80, 0x80, 0x80));
     private static readonly Brush ShadeBrush = new SolidColorBrush(ColorHelper.FromArgb(0xB0, 0, 0, 0));
     /// <summary>Zeilen, bei denen der Nutzer die Vorschau selbst geladen (true) oder ausgeblendet (false) hat.</summary>

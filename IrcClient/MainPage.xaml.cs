@@ -282,6 +282,7 @@ public sealed partial class MainPage : Page, IChatHost
     {
         ApplyTheme(_settings.ThemeName ?? ThemeManager.System);
         foreach (var session in _sessions) Configure(session);
+        PreviewView.ViaBouncer = _settings.PreviewViaBouncer;
         var mode = _settings.ShowPreviews ? _settings.Previews : PreviewMode.Off;
         var look = (_settings.CompactChat, mode, new PreviewChoice(_settings.PreviewImages, _settings.PreviewVideos, _settings.PreviewLinks), PreviewView.Whitelist.Current, _settings.PreviewTexts);
         foreach (var view in AllViews) view.UpdateShareButton();
@@ -395,6 +396,7 @@ public sealed partial class MainPage : Page, IChatHost
         var session = new IrcSession(options);
         Configure(session);
         _sessions.Add(session);
+        PreviewView.Sessions = [.. _sessions];
         _networks[session] = (network, options);
         session.LineAdded += OnLineAdded;
         session.ReadElsewhere += (window, until) => _inbox.MarkRead(session, window, until);
@@ -470,6 +472,7 @@ public sealed partial class MainPage : Page, IChatHost
     {
         await session.QuitAsync();
         _sessions.Remove(session);
+        PreviewView.Sessions = [.. _sessions];
         _networks.Remove(session);
         _scripts.Detach(session);
         foreach (var transfer in session.Transfers) _transfers.Remove(transfer);

@@ -12,7 +12,11 @@ namespace IrcClient.Core;
 /// </summary>
 public sealed partial class IrcSession
 {
-    private bool _hasRelay;
+    private bool _hasRelay, _hasTunnel;
+    private SynchronizationContext? _relayContext;
+
+    /// <summary>Ob dieser Bouncer Vorschauen durchleiten kann. Bleibt nach einer Trennung wahr, damit dann nicht plötzlich direkt geladen wird.</summary>
+    public bool OffersTunnel { get; private set; }
     private long _relayRequest;
     /// <summary>Worauf eine Antwort des Bouncers erwartet wird: "A" angenommenes Angebot, "S" eigenes Angebot.</summary>
     private readonly Dictionary<(string Kind, long Number), TaskCompletionSource<string>> _relayWaits = [];
@@ -22,7 +26,7 @@ public sealed partial class IrcSession
 
     private void ResetRelay()
     {
-        _hasRelay = false;
+        _hasRelay = _hasTunnel = false;
         foreach (var wait in _relayWaits.Values) wait.TrySetException(new IOException(T("Die Verbindung zum Bouncer ist getrennt.")));
         _relayWaits.Clear();
     }
@@ -31,6 +35,11 @@ public sealed partial class IrcSession
     {
         var words = line.Split(' ', 6);
         if (words is ["RELAY", "ON"]) _hasRelay = true;
+        else if (words is ["TUNNEL", "ON"])
+        {
+            (_hasTunnel, OffersTunnel) = (true, true);
+            _relayContext = SynchronizationContext.Current;
+        }
         else if (words is ["RELAY", "OFFER", _, _, "SEND" or "CHAT", _]) OnRelayOffer(words);
         else if (words is ["RELAY", "GO", var kind, var number, var token] && Number(number, out var go) && _relayWaits.Remove((kind, go), out var wait))
             wait.TrySetResult(token);
@@ -103,9 +112,33 @@ public sealed partial class IrcSession
         }, run);
     }
 
+    /// <summary>Eine Leitung zu einer Webseite durch den Bouncer. Darf von jedem Thread aufgerufen werden.</summary>
+    /// <exception cref="IOException">Der Bouncer ist nicht da oder lehnt ab.</exception>
+    public Task<Stream> OpenTunnelAsync(string host, int port, CancellationToken ct)
+    {
+        var result = new TaskCompletionSource<Stream>(TaskCreationOptions.RunContinuationsAsynchronously);
+        async void Start(object? _)
+        {
+            try
+            {
+                if (!_hasTunnel || host.Length is 0 or > 255 || host.Any(c => c <= ' ')) throw new IOException(T("Die Verbindung zum Bouncer ist getrennt."));
+                var request = ++_relayRequest;
+                var go = WaitForRelay("T", request, ct);
+                // Ohne Flutschutz, eine Seite braucht oft mehrere Leitungen und die Zeile geht nur an den Bouncer.
+                await SendAsync($"PRIVMSG {ReadModule} :RELAY TUNNEL {request} {host} {port}", urgent: true);
+                var (stream, _) = await OpenRelayAsync(null, await go, ct);
+                if (!result.TrySetResult(stream)) stream.Dispose();
+            }
+            catch (Exception ex) { result.TrySetException(ex); }
+        }
+        if (_relayContext is { } context) context.Post(Start, null);
+        else Start(null);
+        return result.Task;
+    }
+
     /// <summary>Verbindet zum Bouncer und wartet, bis die Gegenseite da ist.</summary>
     /// <returns>Die Leitung und die Stelle, ab der übertragen wird.</returns>
-    private async Task<(Stream Stream, long Start)> OpenRelayAsync(DccTransfer transfer, string token, CancellationToken ct)
+    private async Task<(Stream Stream, long Start)> OpenRelayAsync(DccTransfer? transfer, string token, CancellationToken ct)
     {
         var stream = await (RelayStream ?? ConnectToRelayAsync)(ct);
         try
@@ -128,7 +161,7 @@ public sealed partial class IrcSession
 
             // Nennt der Bouncer eine Adresse, kam die Gegenseite auf seinen offenen Port. Das kann jeder sein,
             // deshalb gilt dieselbe Prüfung wie bei einem eigenen Port, bevor ein Byte fließt.
-            if (words.Length > 2 && IPAddress.TryParse(words[2], out var address)
+            if (transfer is not null && words.Length > 2 && IPAddress.TryParse(words[2], out var address)
                 && !await IsHostOfAsync(transfer.Nick, address, ct) && !(ConfirmDccPeer is { } confirm && await confirm(transfer, address, ct)))
                 throw new IOException(T("Die Verbindung von {0} gehört nicht erkennbar zu {1}.", address, transfer.Nick));
             return (stream, start);

@@ -94,6 +94,21 @@ public class RelayTests
     });
 
     [Fact]
+    public void Previews_can_be_tunnelled_through_the_bouncer() => UiThread.Run(async () =>
+    {
+        var relay = new FakeStream(Encoding.ASCII.GetBytes("OK 0\r\nantwort"));
+        var (session, sent) = await Attached(relay, Path.GetTempPath());
+        await Receive(session, Module + "TUNNEL ON");
+        Assert.True(session.OffersTunnel);
+        var opening = session.OpenTunnelAsync("example.org", 443, default);
+        while (!sent.Contains("PRIVMSG *modernirc :RELAY TUNNEL 1 example.org 443")) await Task.Delay(10);
+        await Receive(session, Module + "RELAY GO T 1 SCHLUESSEL");
+        var buffer = new byte[7];
+        await (await opening).ReadExactlyAsync(buffer);
+        Assert.Equal("antwort", Encoding.ASCII.GetString(buffer));
+    });
+
+    [Fact]
     public void A_refusal_ends_the_transfer_with_the_reason() => UiThread.Run(async () =>
     {
         var (session, _) = await Attached(new FakeStream([]), Path.GetTempPath());
