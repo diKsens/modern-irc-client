@@ -22,6 +22,15 @@ public class InboxTests
     private Conversation Chat(string name) => _session.Conversations.Single(c => c.Name == name);
 
     [Fact]
+    public async Task Missed_topic_changes_show_up_live_ones_do_not()
+    {
+        await _session.RegisterAsync();
+        await Join();
+        await Receive(":anna!a@h TOPIC #c :live", "@time=2020-01-01T10:00:00.000Z :anna!a@h TOPIC #c :verpasst");
+        Assert.Contains("verpasst", Assert.Single(_inbox.Lines.Items).Text);
+    }
+
+    [Fact]
     public async Task Mentions_stand_alone_and_private_chats_are_bundled()
     {
         await Join();

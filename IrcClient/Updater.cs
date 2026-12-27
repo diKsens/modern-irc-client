@@ -8,7 +8,7 @@ namespace IrcClient;
 public sealed class Updater
 {
     // Der Build trägt das Repo ein, in dem er läuft (UpdateRepository in IrcClient.csproj).
-    private static readonly string Repository = Assembly.GetExecutingAssembly()
+    internal static readonly string Repository = Assembly.GetExecutingAssembly()
         .GetCustomAttributes<AssemblyMetadataAttribute>().First(a => a.Key == "UpdateRepository").Value!;
 
     private readonly UpdateManager _manager;

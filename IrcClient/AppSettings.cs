@@ -155,6 +155,8 @@ public sealed class AppSettings
     public bool PreviewTexts { get; set; } = true;
     /// <summary>Vorschauen durch den eigenen Bouncer laden, wenn er das anbietet.</summary>
     public bool PreviewViaBouncer { get; set; } = true;
+    /// <summary>Themes, Ordner, Lesezeichen, Kürzel und Whitelist über den eigenen Bouncer abgleichen.</summary>
+    public bool SyncViaBouncer { get; set; }
     public PreviewMode Previews { get; set; } = PreviewMode.KnownServices;
     public List<string> DisabledScripts { get; set; } = [];
     /// <summary>Tastenkürzel, die von den Vorgaben abweichen, leer heißt ohne Kürzel.</summary>

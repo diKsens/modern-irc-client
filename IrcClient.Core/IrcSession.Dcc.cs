@@ -275,6 +275,7 @@ public sealed partial class IrcSession
         }
         catch (Exception ex) when (ex is IOException or SocketException or TimeoutException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or InvalidOperationException)
         {
+            ProblemLog.Error("DCC", ex);
             FinishDcc(transfer, DccState.Failed, ex is OperationCanceledException ? T("Zeitüberschreitung.") + ResumeHint(transfer) : ex.Message + ResumeHint(transfer));
         }
     }

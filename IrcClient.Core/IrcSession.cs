@@ -103,14 +103,22 @@ public sealed partial class IrcSession : Observable
             try
             {
                 await RunConnectionAsync(_stop.Token);
-                if (!_quitting) Status.Add(new(LineKind.Error, "", T("Der Server hat die Verbindung beendet.")));
+                if (!_quitting)
+                {
+                    Status.Add(new(LineKind.Error, "", T("Der Server hat die Verbindung beendet.")));
+                    Note(T("Der Server hat die Verbindung beendet."));
+                }
             }
             catch (TransportUpgrade) { }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
             catch (Exception ex) when (ex is IOException or SocketException or AuthenticationException
                                            or InvalidDataException or TimeoutException or ObjectDisposedException)
             {
-                if (!_quitting) Status.Add(new(LineKind.Error, "", T("Verbindungsfehler: {0}", ex.Message)));
+                if (!_quitting)
+                {
+                    Status.Add(new(LineKind.Error, "", T("Verbindungsfehler: {0}", ex.Message)));
+                    ProblemLog.Error(ReportName, ex);
+                }
             }
             finally
             {
@@ -153,6 +161,7 @@ public sealed partial class IrcSession : Observable
             }
         }
         Status.Add(new(LineKind.Info, "", T("Verbunden, {0}", connection.TransportInfo)));
+        Note(T("Verbunden, {0}", connection.TransportInfo));
 
         Features = new ServerFeatures();
         _lastReceived = DateTime.UtcNow;
@@ -184,7 +193,13 @@ public sealed partial class IrcSession : Observable
             catch (Exception ex) when (ex is not (IOException or SocketException or OperationCanceledException or ObjectDisposedException))
             {
                 // Eine unsinnige Zeile soll nicht die ganze Verbindung kosten.
-                if (!reported) Status.Add(new(LineKind.Error, "", T("Der Server hat eine fehlerhafte Zeile geschickt, sie wurde übergangen.")));
+                if (!reported)
+                {
+                    Status.Add(new(LineKind.Error, "", T("Der Server hat eine fehlerhafte Zeile geschickt, sie wurde übergangen.")));
+                    // Der Befehl kommt vom Server, also nur durchlassen, was wie einer aussieht.
+                    var command = string.Concat(message.Command.Where(char.IsAsciiLetterOrDigit).Take(12));
+                    ProblemLog.Error($"{ReportName}, {command}", ex);
+                }
                 reported = true;
             }
         }

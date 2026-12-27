@@ -17,6 +17,10 @@ public sealed partial class IrcSession
 
     /// <summary>Ob dieser Bouncer Vorschauen durchleiten kann. Bleibt nach einer Trennung wahr, damit dann nicht plötzlich direkt geladen wird.</summary>
     public bool OffersTunnel { get; private set; }
+
+    /// <summary>Der Bouncer kann Einstellungen abgleichen.</summary>
+    public bool OffersSync { get; private set; }
+    public event Action? SyncOffered;
     private long _relayRequest;
     /// <summary>Worauf eine Antwort des Bouncers erwartet wird: "A" angenommenes Angebot, "S" eigenes Angebot.</summary>
     private readonly Dictionary<(string Kind, long Number), TaskCompletionSource<string>> _relayWaits = [];
@@ -26,7 +30,7 @@ public sealed partial class IrcSession
 
     private void ResetRelay()
     {
-        _hasRelay = _hasTunnel = false;
+        _hasRelay = _hasTunnel = OffersSync = false;
         foreach (var wait in _relayWaits.Values) wait.TrySetException(new IOException(T("Die Verbindung zum Bouncer ist getrennt.")));
         _relayWaits.Clear();
     }
@@ -35,6 +39,11 @@ public sealed partial class IrcSession
     {
         var words = line.Split(' ', 6);
         if (words is ["RELAY", "ON"]) _hasRelay = true;
+        else if (words is ["SYNC", "ON"])
+        {
+            OffersSync = true;
+            SyncOffered?.Invoke();
+        }
         else if (words is ["TUNNEL", "ON"])
         {
             (_hasTunnel, OffersTunnel) = (true, true);
@@ -134,6 +143,39 @@ public sealed partial class IrcSession
         if (_relayContext is { } context) context.Post(Start, null);
         else Start(null);
         return result.Task;
+    }
+
+    private const int MaxSyncAnswer = 16 << 20;
+
+    /// <summary>Schickt eine Anfrage zum Abgleich an den Bouncer und liefert die Antwort.</summary>
+    /// <exception cref="IOException">Der Bouncer ist nicht da oder antwortet nicht.</exception>
+    public async Task<byte[]> ExchangeSyncAsync(byte[] request, CancellationToken ct = default)
+    {
+        if (!OffersSync) throw new IOException(T("Die Verbindung zum Bouncer ist getrennt."));
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromMinutes(1));
+        try
+        {
+            var number = ++_relayRequest;
+            var go = WaitForRelay("Y", number, limit.Token);
+            await SendAsync($"PRIVMSG {ReadModule} :RELAY SYNC {number} 0", urgent: true);
+            var (stream, _) = await OpenRelayAsync(null, await go, limit.Token);
+            using (stream)
+            {
+                var length = new byte[4];
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(length, request.Length);
+                await stream.WriteAsync(length, limit.Token);
+                await stream.WriteAsync(request, limit.Token);
+                await stream.FlushAsync(limit.Token);
+                await stream.ReadExactlyAsync(length, limit.Token);
+                var size = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(length);
+                if (size is < 0 or > MaxSyncAnswer) throw new IOException(T("Der Abgleich ist fehlgeschlagen."));
+                var answer = new byte[size];
+                await stream.ReadExactlyAsync(answer, limit.Token);
+                return answer;
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new IOException(T("Der Server antwortet nicht.")); }
     }
 
     /// <summary>Verbindet zum Bouncer und wartet, bis die Gegenseite da ist.</summary>

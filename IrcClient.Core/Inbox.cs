@@ -1,6 +1,6 @@
 namespace IrcClient.Core;
 
-/// <summary>Erwähnungen und private Nachrichten aus allen Netzen. Jede Erwähnung steht einzeln, jeder private Chat einmal mit der neuesten Nachricht.</summary>
+/// <summary>Erwähnungen, private Nachrichten und verpasste Topic-Wechsel aus allen Netzen. Jede Erwähnung steht einzeln, jeder private Chat einmal mit der neuesten Nachricht.</summary>
 public sealed class Inbox(SavedLines lines)
 {
     /// <summary>So weit dürfen die Zeiten derselben Nachricht auseinanderliegen.</summary>
@@ -16,8 +16,12 @@ public sealed class Inbox(SavedLines lines)
     {
         var isPrivate = conversation.Kind is ConversationKind.Query or ConversationKind.DccChat;
         // Notizen an den privaten Chat kommen meist von Diensten und gehören nicht hierher.
-        if (line.Kind is not (LineKind.Message or LineKind.Action) && !(line.IsMention && line.Kind == LineKind.Notice)) return;
-        if (!(isPrivate || line.IsMention) || conversation.Session.Features.Same(line.Nick, conversation.Session.Nick)) return;
+        // Topic-Wechsel zählen nur, wenn sie verpasst wurden.
+        if (!(line.IsTopic && line.IsReplayed))
+        {
+            if (line.Kind is not (LineKind.Message or LineKind.Action) && !(line.IsMention && line.Kind == LineKind.Notice)) return;
+            if (!(isPrivate || line.IsMention) || conversation.Session.Features.Same(line.Nick, conversation.Session.Nick)) return;
+        }
 
         var entry = SavedLine.From(conversation, line) with { IsPrivate = isPrivate, IsEncrypted = line.IsEncrypted, Unread = seen ? 0 : 1, First = seen ? null : line.Time };
         if (line.IsEncrypted && !keepEncrypted) entry = entry with { Text = "" };

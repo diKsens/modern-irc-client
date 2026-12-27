@@ -117,7 +117,7 @@ public class ScriptHostTests
             Run(file, code, async (session, channel, sent, manager) =>
             {
                 // Der Befehl kommt erst nach dem Laden an die Reihe, sobald das Skript ihn angemeldet hat.
-                await Task.Delay(3000);
+                await manager.WhenLoadedAsync().WaitAsync(TimeSpan.FromSeconds(60));
                 // Ereignisse allein dürfen nichts senden.
                 await session.HandleAsync(IrcMessage.Parse(":bob!b@h PRIVMSG #c :" + question)!);
                 await session.HandleAsync(IrcMessage.Parse(":anna!a@h JOIN #c")!);

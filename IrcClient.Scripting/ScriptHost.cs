@@ -22,6 +22,7 @@ public sealed class ScriptHost : IDisposable
 
     private IScriptEngine? _engine;
     private int _pendingPosts;
+    private readonly TaskCompletionSource _loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile bool _stopped;
 
     /// <param name="ui">Kontext, in dem die Sitzungen laufen.</param>
@@ -46,11 +47,15 @@ public sealed class ScriptHost : IDisposable
                 _ => throw new NotSupportedException(T("Unbekannte Skriptsprache.")),
             };
             Guard(() => _engine.Load(source));
+            _loaded.TrySetResult();
         });
         new Thread(Work) { IsBackground = true, Name = T("Skript {0}", name) }.Start();
     }
 
     public string Name { get; }
+
+    /// <summary>Fertig, sobald das Skript seine Befehle und Ereignisse angemeldet hat.</summary>
+    internal Task Loaded => _loaded.Task;
 
     /// <summary>Der letzte Fehler oder null.</summary>
     public string? Error { get; private set; }

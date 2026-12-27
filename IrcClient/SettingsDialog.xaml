@@ -118,7 +118,11 @@
           <CheckBox x:Name="UpdateBox" Content="{local:T Text='Updates automatisch laden'}" />
           <Button x:Name="UpdateButton" Content="{local:T Text='Jetzt nach Updates suchen'}" Click="OnCheckUpdates" />
           <TextBlock x:Name="UpdateHint" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <Button Content="{local:T Text='Fehlerbericht …'}" Click="OnProblemReport" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
           <TextBlock Text="{local:T Text='Sicherung'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+          <CheckBox x:Name="SyncBox" Content="{local:T Text='Einstellungen über den Bouncer abgleichen'}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                     Text="{local:T Text='Themes, Ordner, Lesezeichen, Kürzel und Whitelist. Was auf dem Bouncer liegt, hat beim ersten Mal Vorrang; dein Stand wird vorher gesichert.'}" />
           <Button Content="{local:T Text='Sichern oder einlesen …'}" Click="OnBackup" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
         </StackPanel>
       </Grid>

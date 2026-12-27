@@ -31,7 +31,12 @@ public sealed partial class IrcSession
             case "MODE": OnMode(m); break;
             case "TOPIC" when Find(m[0]) is { } channel:
                 channel.Topic = m[1];
-                Event(channel, m[1].Length > 0 ? T("{0} setzt das Topic: {1}", m.Nick, m[1]) : T("{0} löscht das Topic", m.Nick));
+                // Ein Bouncer liefert auch Wechsel nach, die während der Abwesenheit geschahen.
+                var change = new ChatLine(LineKind.Event, "", m[1].Length > 0 ? T("{0} setzt das Topic: {1}", m.Nick, m[1]) : T("{0} löscht das Topic", m.Nick))
+                {
+                    Time = IsReplayed(m) ? m.Time!.Value.LocalDateTime : DateTime.Now, IsReplayed = IsReplayed(m), IsTopic = true,
+                };
+                if (!change.IsReplayed || !IsShown(channel, change)) channel.Add(change);
                 break;
             case "INVITE": OnInvite(m); break;
             case "TAGMSG": OnTagMessage(m); break;
@@ -60,10 +65,12 @@ public sealed partial class IrcSession
 
     private async Task OnNumericAsync(IrcMessage m)
     {
+        NoteNumeric(m);
         if (await OnSaslReplyAsync(m) || OnOwnWho(m) || OnMonitorReply(m)) return;
         switch (m.Command)
         {
             case "001": OnWelcome(m); break;
+            case "004": NoteServerSoftware(m[2]); goto default;
             case "005":
                 Features.Apply(m.Parameters.Skip(1).SkipLast(1));
                 if (Features.Network is { } network) Status.Name = network;
