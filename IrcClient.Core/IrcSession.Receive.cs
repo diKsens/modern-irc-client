@@ -67,6 +67,8 @@ public sealed partial class IrcSession
             case "005":
                 Features.Apply(m.Parameters.Skip(1).SkipLast(1));
                 if (Features.Network is { } network) Status.Name = network;
+                // Erst hier ist bekannt, ob der Server MONITOR kann.
+                if (_registered && UsesMonitor) QueryFriends();
                 break;
 
             case "303": OnIson(m.Last); break;
