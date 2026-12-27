@@ -35,6 +35,8 @@ public sealed class ModerationDialog : ContentDialog
         _modes = ChannelModes.Parse(channel.Modes, channel.Session.Features);
         Title = T("{0} verwalten", channel.Name);
         PrimaryButtonText = T("Übernehmen");
+        SecondaryButtonText = channel.Session.IsQuakeNet ? T("Q …") : T("ChanServ …");
+        SecondaryButtonClick += (_, _) => WantsServices = true;
         CloseButtonText = T("Schließen");
         DefaultButton = ContentDialogButton.None; // Enter soll im Bannfeld nichts anderes auslösen.
 
@@ -93,6 +95,9 @@ public sealed class ModerationDialog : ContentDialog
         PrimaryButtonClick += OnApply;
         Opened += (_, _) => LoadBans();
     }
+
+    /// <summary>Der Nutzer will zu den Diensten des Netzes, etwa um Op zu holen.</summary>
+    public bool WantsServices { get; private set; }
 
     /// <summary>Der neue Schutz, null beim Abbrechen.</summary>
     public ChannelGuard? Guard { get; private set; }

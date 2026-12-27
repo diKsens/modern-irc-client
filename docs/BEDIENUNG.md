@@ -103,6 +103,16 @@ DCC verbindet zwei Rechner direkt, ohne den IRC-Server. Jede Anfrage muss man se
 - Der automatische Schutz ist aus, bis du ihn für einen Channel einschaltest. Er wirft Leute raus, die zu schnell schreiben, auf Wunsch mit befristetem Bann auf den Host, oder schließt den Channel nach einer Join-Welle vorübergehend (`+i`). Rückkehrer nach einem Netsplit zählen nicht als Welle.
 - Er läuft nur, solange der Client offen ist und du Operator bist. Beendest du ihn vorher, bleiben Bann und `+i` bestehen, bis sie jemand aufhebt. Teilen sich viele Leute einen Host, etwa bei Webchats, trifft ein Bann alle.
 
+## NickServ, ChanServ und Q
+
+Rechtsklick auf das Netz oder auf einen Channel öffnet die Dienste als Fenster, im QuakeNet für Q, sonst für NickServ und ChanServ. Aus „Channel verwalten“ führt ein Knopf dorthin, etwa um sich Op zu holen.
+
+- NickServ: anmelden, Nick zurückholen, Konto registrieren, Passwort und E-Mail ändern, Zertifikat eintragen, Konto löschen.
+- ChanServ: Op holen, Zugriffsrechte, Banns, Topic und Einstellungen, Channel registrieren, Gründer übertragen, löschen.
+- Q: anmelden und Konto, Rechte (CHANLEV), Banns, Channel-Flags, Modi und Begrüßung.
+
+Die Antworten des Dienstes stehen im selben Fenster. Was sich schlecht zurücknehmen lässt, fragt vorher nach. Passwörter werden nicht angezeigt oder mitgeschrieben. Von selbst sendet das Fenster nichts. Die Befehle für NickServ und ChanServ sind die von Libera.Chat (Atheme), andere Netze weichen teils ab.
+
 ## Themes
 
 In den Einstellungen stehen fertige Themes zur Wahl, darunter mIRC Klassik, Nord, Dracula und Hoher Kontrast. Neben der Auswahl öffnet „Bearbeiten …“ den Theme-Editor: Farben, Schriftart und Schriftgröße des Chats ändern sich sofort, mitgelieferte Themes werden als eigene Kopie gespeichert. Jede `.json`-Datei im Theme-Ordner erscheint in der Auswahl und lässt sich auch von Hand bearbeiten. Pflicht sind nur `background` und `text`, außerdem gibt es `name`, `panel`, `accent`, `link`, `mention`, `nicks`, `font` und `fontSize`. Überschreibt der Editor eine Datei, bleibt der alte Inhalt als `.alt` daneben. Zu schwache Text-, Link- und Nickfarben macht der Client automatisch lesbar.

@@ -932,6 +932,7 @@ public sealed partial class MainPage : Page, IChatHost
         {
             case ConversationKind.Status:
                 if (session.HasBouncerAdmin) Ui.AddItem(menu, T("Bouncer verwalten …"), () => ManageBouncer(session));
+                if (session.State == SessionState.Connected) Ui.AddItem(menu, session.IsQuakeNet ? T("Konto und Channels bei Q …") : T("NickServ und ChanServ …"), () => ManageServices(session));
                 if (session.State == SessionState.Disconnected && _networks[session] is var (network, options))
                     Ui.AddItem(menu, T("Neu verbinden"), () => Connect(network, options));
                 else Ui.AddItem(menu, T("Trennen"), async () => await session.QuitAsync());
@@ -941,6 +942,7 @@ public sealed partial class MainPage : Page, IChatHost
                 if (!conversation.IsJoined) Ui.AddItem(menu, T("Beitreten"), async () => await session.ExecuteAsync(conversation, $"/join {conversation.Name}"));
                 AddAttentionItems(menu, conversation);
                 if (conversation.IsJoined) Ui.AddItem(menu, T("Channel verwalten …"), () => ManageChannel(conversation));
+                if (session.State == SessionState.Connected) Ui.AddItem(menu, session.IsQuakeNet ? T("Channel bei Q …") : T("Channel bei ChanServ …"), () => ManageServices(session, conversation.Name));
                 Ui.AddItem(menu, T("Verlauf leeren"), conversation.Clear);
                 Ui.AddItem(menu, T("Channel verlassen"), async () => await session.ExecuteAsync(conversation, "/close"));
                 AddScriptItems(menu, MenuKind.Channel, conversation, "");
@@ -1026,9 +1028,35 @@ public sealed partial class MainPage : Page, IChatHost
         var key = channel.Session.Features.Fold(channel.Name);
         var dialog = new ModerationDialog(channel, entry.Network.Guards.GetValueOrDefault(key) ?? new());
         await ShowAsync(dialog);
+        if (dialog.WantsServices)
+        {
+            ManageServices(channel.Session, channel.Name);
+            return;
+        }
         if (dialog.Guard is not { } guard || !_networks.TryGetValue(channel.Session, out entry)) return;
         entry.Network.Guards[key] = guard;
         _settings.Save();
+    }
+
+    /// <param name="channel">Mit Channel öffnet sich gleich dessen Seite.</param>
+    private async void ManageServices(IrcSession session, string? channel = null) => await ShowAsync(new ServicesDialog(session, channel,
+        channel ?? (Current is { Kind: ConversationKind.Channel } current && current.Session == session ? current.Name : ""),
+        password => RememberPasswordAsync(session, password)));
+
+    /// <summary>Trägt ein geändertes Kontopasswort im Client nach.</summary>
+    /// <returns>Was damit geschehen ist.</returns>
+    private async Task<string> RememberPasswordAsync(IrcSession session, string password)
+    {
+        session.ChangeAccountPassword(password);
+        if (!_networks.TryGetValue(session, out var entry)) return "";
+        _networks[session] = (entry.Network, entry.Options with { AccountPassword = password });
+        if (entry.Network.PasswordId is not { Length: > 0 } id) return T("Der Client nutzt das neue Passwort bis zum Beenden. Gib es beim nächsten Start im Verbindungsdialog ein.");
+        try
+        {
+            await Task.Run(() => (SavedPasswords.Load(id) with { Account = password }).Save(id));
+            return T("Das neue Passwort ist gespeichert.");
+        }
+        catch (IOException ex) { return ex.Message; }
     }
 
     private async void ManageBouncer(IrcSession session)

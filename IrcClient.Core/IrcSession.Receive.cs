@@ -159,6 +159,7 @@ public sealed partial class IrcSession
             case { Length: 3 } code when code[0] is '4' or '5':
                 var target = m.Parameters.Skip(1).Select(Find).FirstOrDefault(c => c is not null);
                 (target ?? Active).Add(new(LineKind.Error, "", DescribeError(m)));
+                if (code is "401" or "440" && IsServiceReplier(m[1].Split('@')[0])) ServiceReplied?.Invoke(m[1].Split('@')[0], DescribeError(m));
                 if (Features.IsChannel(m[1])) FailBanRequest(m[1], m.Last);
                 if (code == "401") EndEncryptionWith(m[1], T("Die Verschlüsselung ist beendet, weil {0} nicht mehr da ist.", m[1]));
                 break;
@@ -197,6 +198,13 @@ public sealed partial class IrcSession
         // Von einem anderen Gerät am selben Bouncer, oder aus dessen Puffer.
         var isOwn = m.IsFromUser && IsMe(nick);
         var time = isReplayed ? m.Time!.Value.LocalDateTime : DateTime.Now;
+
+        // Manche Dienste nennen in ihrer Antwort das Passwort, das gerade an sie ging.
+        if (m.IsFromUser && !isOwn && !isChannel && !text.StartsWith('\x01') && IsServiceReplier(nick))
+        {
+            text = HideSecrets(text);
+            if (!isReplayed) ServiceReplied?.Invoke(nick, IrcText.Strip(text));
+        }
 
         if (text.StartsWith('\x01'))
         {
