@@ -20,6 +20,13 @@ public sealed class SavedLines(string? path, int limit)
 
     public IReadOnlyList<SavedLine> Items => _items;
 
+    /// <summary>Die Datei wurde von außen ersetzt, zum Beispiel beim Abgleich mit dem Bouncer.</summary>
+    public void Reload()
+    {
+        _items = Load(path);
+        Changed?.Invoke();
+    }
+
     /// <summary>Die Liste hat sich geändert.</summary>
     public event Action? Changed;
 

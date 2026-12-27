@@ -1094,5 +1094,8 @@
   "DCC-Chat mit {0} ist offen. Er läuft über den Bouncer, zur Gegenseite unverschlüsselt.": "DCC chat with {0} is open. It runs through the bouncer and is unencrypted towards the other side.",
   "Die Verbindung zum Bouncer ist getrennt.": "The connection to the bouncer was lost.",
   "Die Verbindung von {0} gehört nicht erkennbar zu {1}.": "The connection from {0} does not recognizably belong to {1}.",
-  "Über den Bouncer laden, wenn er das anbietet": "Load through the bouncer when it offers this"
+  "Über den Bouncer laden, wenn er das anbietet": "Load through the bouncer when it offers this",
+  "Der Abgleich ist fehlgeschlagen.": "Syncing failed.",
+  "Einstellungen über den Bouncer abgleichen": "Sync settings through the bouncer",
+  "Themes, Ordner, Lesezeichen, Kürzel und Whitelist. Was auf dem Bouncer liegt, hat beim ersten Mal Vorrang; dein Stand wird vorher gesichert.": "Themes, folders, bookmarks, shortcuts and whitelist. The first time, what is on the bouncer wins; your state is backed up first."
 }

@@ -26,6 +26,7 @@ public sealed partial class SettingsDialog : ContentDialog
         PreviewLinksBox.IsChecked = settings.PreviewLinks;
         PreviewTextsBox.IsChecked = settings.PreviewTexts;
         PreviewBouncerBox.IsChecked = settings.PreviewViaBouncer;
+        SyncBox.IsChecked = settings.SyncViaBouncer;
         PreviewBox.SelectedIndex = (int)settings.Previews;
         OnPreviewToggled(this, new());
         ChatViewBox.SelectedIndex = settings.CompactChat ? 1 : 0;
@@ -186,6 +187,7 @@ public sealed partial class SettingsDialog : ContentDialog
         _settings.PreviewLinks = PreviewLinksBox.IsChecked == true;
         _settings.PreviewTexts = PreviewTextsBox.IsChecked == true;
         _settings.PreviewViaBouncer = PreviewBouncerBox.IsChecked == true;
+        _settings.SyncViaBouncer = SyncBox.IsChecked == true;
         _settings.Previews = (PreviewMode)Math.Max(0, PreviewBox.SelectedIndex);
         _settings.CompactChat = ChatViewBox.SelectedIndex == 1;
         _settings.Notifications = NotificationsBox.IsChecked == true;
