@@ -9,6 +9,26 @@ namespace IrcClient.Core.Tests;
 public class ClientCertificateTests
 {
     [Fact]
+    public void Imports_only_files_with_certificate_and_key()
+    {
+        var folder = Directory.CreateTempSubdirectory("cert").FullName;
+        try
+        {
+            var source = Path.Combine(folder, "server.pem");
+            ClientCertificate.Create(source);
+            var target = Path.Combine(folder, "zertifikate");
+            var name = ClientCertificate.Import(source, target);
+            Assert.Equal(ClientCertificate.Fingerprint(source), ClientCertificate.Fingerprint(Path.Combine(target, name)));
+
+            var wrong = Path.Combine(folder, "falsch.pem");
+            File.WriteAllText(wrong, "kein Zertifikat");
+            Assert.Throws<IOException>(() => ClientCertificate.Import(wrong, target));
+            Assert.Single(Directory.GetFiles(target));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
     public async Task Connection_shows_the_certificate()
     {
         var folder = Directory.CreateTempSubdirectory("cert").FullName;

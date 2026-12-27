@@ -35,12 +35,16 @@ public sealed class IrcConnection : IAsyncDisposable
         ? address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address
         : null;
 
+    /// <summary>Wird gerufen, sobald die TCP-Verbindung steht, noch vor TLS, mit eigener und fremder Adresse.</summary>
+    public Action<System.Net.IPEndPoint, System.Net.IPEndPoint>? SocketConnected { get; set; }
+
     private Stream Stream => _stream ?? throw new InvalidOperationException(T("Nicht verbunden."));
 
     public async Task ConnectAsync(string host, int port, bool useTls, CancellationToken ct, X509Certificate2? certificate = null)
     {
         await _tcp.ConnectAsync(host, port, ct);
         _tcp.NoDelay = true;
+        if (SocketConnected is { } connected && _tcp.Client is { LocalEndPoint: System.Net.IPEndPoint local, RemoteEndPoint: System.Net.IPEndPoint remote }) connected(local, remote);
         _stream = _tcp.GetStream();
         TransportInfo = T("unverschlüsselt");
 
