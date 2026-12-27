@@ -43,6 +43,11 @@ public sealed class ChatLine(LineKind kind, string nick, string text, bool isMen
 
     internal void UpdatePresence() => Text = _showsDetails ? Presence!.Details : Presence!.ToString();
 
+    /// <summary>Die IRCv3 message-ids der Nachricht, sonst null.</summary>
+    public string? MessageId { get; internal set; }
+    /// <summary>Der Absender hat sich als Bot gekennzeichnet (IRCv3 bot-mode).</summary>
+    public bool IsBot { get; init; }
+
     /// <summary>Gesetzt, wenn die Nachricht eine erkannte Antwort ist.</summary>
     public ReplyInfo? Reply { get; internal set; }
     /// <summary>Der Text ohne das Zitat einer Antwort.</summary>
@@ -70,6 +75,10 @@ public sealed class ChatLine(LineKind kind, string nick, string text, bool isMen
 public sealed record ChannelUser(string Nick, string Modes, string Symbol)
 {
     public string DisplayName => Symbol + Nick;
+    /// <summary>Laut away-notify gerade abwesend.</summary>
+    public bool IsAway { get; init; }
+    /// <summary>Name des Benutzerkontos, null wenn unbekannt oder nicht angemeldet.</summary>
+    public string? Account { get; init; }
 }
 
 public abstract class Observable : INotifyPropertyChanged
@@ -218,7 +227,7 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
 
     private void Append(ChatLine line)
     {
-        if (Session.ShowReplies && line.Kind is LineKind.Message or LineKind.OwnMessage) line.Reply = Embedded.ParseReply(line.Text);
+        if (Session.ShowReplies && line.Kind is LineKind.Message or LineKind.OwnMessage) line.Reply = Embedded.ParseReply(line.Text) ?? line.Reply;
 
         var isMessage = line.Kind is LineKind.Message or LineKind.Action or LineKind.Notice;
         var isUnread = isMessage && !IsRead;
@@ -250,7 +259,7 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
         for (var i = 0; i < older.Count; i++)
         {
             var line = older[i];
-            if (Session.ShowReplies && line.Kind is LineKind.Message or LineKind.OwnMessage) line.Reply = Embedded.ParseReply(line.Text);
+            if (Session.ShowReplies && line.Kind is LineKind.Message or LineKind.OwnMessage) line.Reply = Embedded.ParseReply(line.Text) ?? line.Reply;
             Group(line, i > 0 ? older[i - 1] : null);
             Lines.Insert(i, line);
         }
@@ -268,6 +277,18 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
         line.StartsGroup = line.StartsDay || line.IsFirstUnread || line.Reply is not null || previous is null || previous.Kind != line.Kind || previous.Nick != line.Nick || previous.IsEncrypted != line.IsEncrypted
             || line.Kind is not (LineKind.Message or LineKind.OwnMessage or LineKind.Notice) || line.Time - previous.Time > GroupGap;
     }
+
+    /// <summary>Ändert Angaben zu einem Nutzer, ohne ihn umzusortieren.</summary>
+    internal void UpdateUser(string nick, Func<ChannelUser, ChannelUser> change)
+    {
+        if (FindUser(nick) is not { } user) return;
+        var changed = change(user);
+        if (changed != user) Users[Users.IndexOf(user)] = changed;
+    }
+
+    private IReadOnlyList<string> _typing = [];
+    /// <summary>Wer laut IRCv3 typing gerade schreibt.</summary>
+    public IReadOnlyList<string> Typing { get => _typing; internal set => Set(ref _typing, value); }
 
     internal ChannelUser? FindUser(string nick) => Users.FirstOrDefault(u => Session.Features.Same(u.Nick, nick));
 

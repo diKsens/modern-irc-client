@@ -4,13 +4,13 @@ namespace IrcClient.Core;
 
 /// <summary>
 /// Anmeldung per SASL PLAIN, bevor der Server die Verbindung freigibt. So ist der Nutzer schon angemeldet, wenn er Channels betritt.
-/// Das ist neben server-time die einzige Ausnahme von RFC 2812. Kann der Server kein SASL, melden die Regeln des Netzes den Nutzer bei Diensten wie NickServ oder Q an, siehe <see cref="ConnectRule"/>.
+/// Kann der Server kein SASL, melden die Regeln des Netzes den Nutzer bei Diensten wie NickServ oder Q an, siehe <see cref="ConnectRule"/>.
 /// </summary>
 public sealed partial class IrcSession
 {
     private const int SaslChunk = 400;
 
-    private enum SaslState { None, Requested, Running, Succeeded, Failed }
+    private enum SaslState { None, Wanted, Requested, Running, Succeeded, Failed }
 
     private SaslState _sasl;
 
@@ -28,35 +28,20 @@ public sealed partial class IrcSession
         _nickAttempts = 0;
         if (!string.IsNullOrEmpty(_options.ServerPassword)) await SendAsync($"PASS :{_options.ServerPassword}", true);
         ResetPlayback();
-        // Vor SASL, damit die Antwort sicher da ist, bevor CAP END die Aushandlung beendet.
-        await SendAsync($"CAP REQ :{TimeCapability}", true);
-        if (_options.UseSasl && (!string.IsNullOrEmpty(_options.AccountPassword) || UsesExternal))
-        {
-            _sasl = SaslState.Requested;
-            await SendAsync("CAP REQ :sasl", true);
-        }
+        ResetTagged();
+        if (_options.UseSasl && (!string.IsNullOrEmpty(_options.AccountPassword) || UsesExternal)) _sasl = SaslState.Wanted;
+        await StartNegotiationAsync();
         await SendAsync($"NICK {Nick}", true);
         await SendAsync($"USER {UserName(_options.Nick)} 0 * :{_options.Nick}", true);
     }
 
-    private async Task OnCapabilityAsync(IrcMessage m)
+    private string Mechanism => UsesExternal ? "EXTERNAL" : "PLAIN";
+
+    private async Task StartSaslAsync()
     {
-        ReadServerClock(m);
-        if (m.Prefix is ZncName or CompatibleBouncer) _isZnc = true;
-        if (m.Last.Trim() == TimeCapability)
-        {
-            // Mit SASL beendet erst die Anmeldung die Aushandlung.
-            if (!_registered && _sasl == SaslState.None && m[1].ToUpperInvariant() is "ACK" or "NAK") await SendAsync("CAP END", true);
-            return;
-        }
-        if (_sasl != SaslState.Requested) return;
-        if (m[1].Equals("ACK", StringComparison.OrdinalIgnoreCase))
-        {
-            _sasl = SaslState.Running;
-            _ = LimitSaslAsync(_connection);
-            await SendAsync(UsesExternal ? "AUTHENTICATE EXTERNAL" : "AUTHENTICATE PLAIN", true);
-        }
-        else if (m[1].Equals("NAK", StringComparison.OrdinalIgnoreCase)) await EndSaslAsync(SaslState.None, T("Der Server bietet kein SASL an."));
+        _sasl = SaslState.Running;
+        _ = LimitSaslAsync(_connection);
+        await SendAsync($"AUTHENTICATE {Mechanism}", true);
     }
 
     private async Task OnAuthenticateAsync(IrcMessage m)
@@ -77,10 +62,10 @@ public sealed partial class IrcSession
         {
             case "900" or "901" or "908": return true;
             // Sehr alte Server kennen CAP nicht und fahren einfach mit der Verbindung fort.
-            case "421" when _sasl == SaslState.Requested && m[1] == "CAP":
+            case "421" when !_registered && m[1] == "CAP":
                 _sasl = SaslState.None;
+                _negotiating = false;
                 return true;
-            case "421" when !_registered && m[1] == "CAP": return true;
             case "903" or "907" when _sasl == SaslState.Running:
                 await EndSaslAsync(SaslState.Succeeded, T("Angemeldet als {0} (SASL).", AccountName));
                 return true;
@@ -96,7 +81,7 @@ public sealed partial class IrcSession
     {
         _sasl = state;
         if (info.Length > 0) Info(Status, info);
-        await SendAsync("CAP END", true);
+        await EndNegotiationAsync();
     }
 
     /// <summary>Ohne CAP END gibt der Server die Verbindung nie frei, auch wenn sein Anmeldedienst gerade ausgefallen ist.</summary>

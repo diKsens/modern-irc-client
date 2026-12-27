@@ -14,6 +14,12 @@ public sealed partial class IrcSession
             case "CAP": await OnCapabilityAsync(m); break;
             case "AUTHENTICATE": await OnAuthenticateAsync(m); break;
             case "PRIVMSG" or "NOTICE":
+                if (TakeEcho(m)) break;
+                if (m.Nick is { } sender && !IsMe(sender))
+                {
+                    StopTyping(sender);
+                    if (m.Tag("account") is { } account) OnAccount(sender, account);
+                }
                 OnMessage(m, isNotice: m.Command == "NOTICE");
                 if (!IsReplayed(m)) GuardAgainstFlood(m); // Auch wer ignoriert wird, stört die anderen.
                 break;
@@ -27,7 +33,14 @@ public sealed partial class IrcSession
                 channel.Topic = m[1];
                 Event(channel, m[1].Length > 0 ? T("{0} setzt das Topic: {1}", m.Nick, m[1]) : T("{0} löscht das Topic", m.Nick));
                 break;
-            case "INVITE": Info(Active, T("{0} lädt dich nach {1} ein. Beitreten mit /join {2}", m.Nick, m.Last, m.Last)); break;
+            case "INVITE": OnInvite(m); break;
+            case "TAGMSG": OnTagMessage(m); break;
+            case "ACCOUNT": OnAccount(m.Nick ?? "", m[0]); break;
+            case "AWAY": OnAway(m); break;
+            case "CHGHOST": OnChangedHost(m); break;
+            case "SETNAME": break; // Den Realnamen zeigt erst /whois.
+            case "BATCH" or "ACK": break; // Die Zeilen darin kommen einzeln an.
+            case "FAIL" or "WARN" or "NOTE": OnStandardReply(m); break;
             case "WALLOPS": Info(Status, T("Rundruf von {0}: {1}", m.Nick, m.Last)); break;
             case "KILL" when IsMe(m[0]): Status.AddError(T("{0} hat dich vom Netz getrennt{1}", m.Nick, Reason(m[1]))); break;
             case "ERROR": Status.Add(new(LineKind.Error, "", m.Last)); break;
@@ -47,7 +60,7 @@ public sealed partial class IrcSession
 
     private async Task OnNumericAsync(IrcMessage m)
     {
-        if (await OnSaslReplyAsync(m)) return;
+        if (await OnSaslReplyAsync(m) || OnOwnWho(m) || OnMonitorReply(m)) return;
         switch (m.Command)
         {
             case "001": OnWelcome(m); break;
@@ -192,7 +205,7 @@ public sealed partial class IrcSession
             if (OnReadableReaction(nick, text)) return;
             var window = Find(nick) ?? Active;
             var shown = !IsMe(target) && IsService(target) ? Redact(text) : text;
-            var line = new ChatLine(LineKind.Notice, nick, shown) { Time = time, IsReplayed = isReplayed };
+            var line = new ChatLine(LineKind.Notice, nick, shown) { Time = time, IsReplayed = isReplayed, IsBot = m.Tags.ContainsKey("bot"), MessageId = m.Tag("msgid") };
             if (isReplayed && IsShown(window, line)) return;
             if (window.IsGuarded && window == Find(nick)) window.AddError(T("Die folgende Nachricht kam unverschlüsselt an."));
             window.Add(line);
@@ -209,7 +222,8 @@ public sealed partial class IrcSession
             var mention = kind != LineKind.Notice && isChannel && !isOwn && IsMentioned(content);
             if (conversation is null) return;
             if (ShowReplies && Embedded.ParseReply(content) is not null) _usesThisClient.Add(Features.Fold(nick));
-            var line = new ChatLine(isOwn && kind == LineKind.Message ? LineKind.OwnMessage : kind, nick, content, mention) { Time = time, IsReplayed = isReplayed };
+            var line = new ChatLine(isOwn && kind == LineKind.Message ? LineKind.OwnMessage : kind, nick, content, mention) { Time = time, IsReplayed = isReplayed, IsBot = m.Tags.ContainsKey("bot"), MessageId = m.Tag("msgid") };
+            line.Reply = TaggedReply(conversation, m, content);
             if (isReplayed && IsShown(conversation, line)) return;
             if (conversation.IsGuarded) conversation.AddError(T("Die folgende Nachricht kam unverschlüsselt an."));
             conversation.Add(line);
@@ -256,7 +270,7 @@ public sealed partial class IrcSession
         {
             ForgetClient(m.Nick!);
             if (Find(m[0]) is not { } other) return;
-            other.PutUser(MakeUser(m.Nick!, ""));
+            other.PutUser(MakeUser(m.Nick!, "") with { Account = Has("extended-join") ? AccountOrNull(m[1]) : null });
             JoinPart(other, m.Nick!, true, T("{0} ({1}) ist beigetreten", m.Nick, UserHost(m)));
             GuardAgainstJoins(other, m.Nick!);
             RaiseScriptEvent(ScriptEvent.Join, other, m.Nick!, "");
@@ -272,6 +286,7 @@ public sealed partial class IrcSession
         Event(channel, T("Du bist {0} beigetreten", m[0]));
         if (known is null) ActivationRequested?.Invoke(channel);
         Post($"MODE {m[0]}");
+        AskWho(m[0]);
     }
 
     private readonly Dictionary<string, string> _pendingKeys = [];
@@ -289,6 +304,7 @@ public sealed partial class IrcSession
             return;
         }
         channel.RemoveUser(m.Nick!);
+        SetTyping(channel, m.Nick!, "done");
         JoinPart(channel, m.Nick!, false, T("{0} hat den Channel verlassen{1}", m.Nick, Reason(m[1])));
         RaiseScriptEvent(ScriptEvent.Part, channel, m.Nick!, m[1]);
     }
@@ -296,6 +312,7 @@ public sealed partial class IrcSession
     private void OnQuit(IrcMessage m)
     {
         ForgetClient(m.Nick!);
+        StopTyping(m.Nick!);
         RememberSplit(m.Nick!, m[0]);
         EndEncryptionWith(m.Nick!, T("Die Verschlüsselung ist beendet, weil {0} nicht mehr da ist.", m.Nick));
         foreach (var conversation in Conversations)
@@ -373,7 +390,7 @@ public sealed partial class IrcSession
             var parameter = Features.ModeTakesParameter(mode, adding) ? m[next++] : "";
             if (!Features.PrefixModes.Contains(mode)) changesChannel = true;
             else if (channel.FindUser(parameter) is { } user)
-                channel.PutUser(MakeUser(user.Nick, adding ? user.Modes + mode : user.Modes.Replace(mode.ToString(), "")));
+                channel.PutUser(MakeUser(user.Nick, adding ? user.Modes + mode : user.Modes.Replace(mode.ToString(), "")) with { IsAway = user.IsAway, Account = user.Account });
         }
 
         Event(channel, T("{0} setzt Modus {1}", m.Nick, string.Join(' ', m.Parameters.Skip(1))));
@@ -392,9 +409,11 @@ public sealed partial class IrcSession
         channel.PendingNames ??= [];
         foreach (var entry in names.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
-            var nick = entry.TrimStart([.. Features.PrefixSymbols]);
-            var modes = entry[..^nick.Length].Select(s => Features.PrefixModes[Features.PrefixSymbols.IndexOf(s)]);
-            channel.PendingNames.Add(MakeUser(nick, modes.ToList()));
+            var full = entry.TrimStart([.. Features.PrefixSymbols]);
+            var modes = entry[..^full.Length].Select(s => Features.PrefixModes[Features.PrefixSymbols.IndexOf(s)]);
+            var nick = full.Split('!', 2)[0]; // userhost-in-names hängt den Host an.
+            var known = channel.FindUser(nick);
+            channel.PendingNames.Add(MakeUser(nick, modes.ToList()) with { IsAway = known?.IsAway ?? false, Account = known?.Account });
         }
     }
 

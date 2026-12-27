@@ -24,10 +24,13 @@ public class SaslTests
     {
         var (session, sent) = Make(account: "konto");
         await session.RegisterAsync();
-        Assert.Equal(["CAP REQ :server-time", "CAP REQ :sasl"], sent[..2]);
-        Assert.StartsWith("NICK", sent[2]);
+        Assert.Equal("CAP LS 302", sent[0]);
+        Assert.StartsWith("NICK", sent[1]);
         sent.Clear();
-        await Receive(session, ":s CAP * ACK :sasl", "AUTHENTICATE +", ":s 900 anna a!b@c konto :ok", ":s 903 anna :ok", ":s 001 anna :Hi");
+        await Receive(session, ":s CAP * LS :sasl server-time");
+        Assert.Equal(["CAP REQ :sasl", "CAP REQ :server-time"], sent);
+        sent.Clear();
+        await Receive(session, ":s CAP * ACK :server-time", ":s CAP * ACK :sasl", "AUTHENTICATE +", ":s 900 anna a!b@c konto :ok", ":s 903 anna :ok", ":s 001 anna :Hi");
         Assert.Equal(["AUTHENTICATE PLAIN", "AUTHENTICATE " + Convert.ToBase64String(Encoding.UTF8.GetBytes("\0konto\0geheim")), "CAP END", "JOIN #a"], sent);
     });
 
@@ -42,6 +45,7 @@ public class SaslTests
             Outgoing = line => { sent.Add(line); return Task.CompletedTask; },
         };
         await session.RegisterAsync();
+        await Receive(session, ":s CAP * LS :sasl");
         Assert.Contains("CAP REQ :sasl", sent);
         sent.Clear();
         await Receive(session, ":s CAP * ACK :sasl", "AUTHENTICATE +");
@@ -55,7 +59,7 @@ public class SaslTests
     {
         var (session, sent) = Make();
         await session.RegisterAsync();
-        await Receive(session, answer, ":s 001 anna :Hi");
+        await Receive(session, ":s CAP * LS :sasl", answer, ":s 001 anna :Hi");
         Assert.Contains("PRIVMSG NickServ :IDENTIFY geheim", sent);
         Assert.DoesNotContain(session.Status.Lines, l => l.Kind == LineKind.Error);
     });
@@ -65,7 +69,7 @@ public class SaslTests
     {
         var (session, sent) = Make(withNickServ: false);
         await session.RegisterAsync();
-        await Receive(session, ":s CAP * NAK :sasl", ":s 001 anna :Hi");
+        await Receive(session, ":s CAP * LS :sasl", ":s CAP * NAK :sasl", ":s 001 anna :Hi");
         Assert.DoesNotContain(sent, l => l.Contains("geheim"));
         Assert.Contains(session.Status.Lines, l => l.Kind == LineKind.Error && l.Text.Contains("NickServ"));
 
@@ -80,7 +84,7 @@ public class SaslTests
     {
         var (session, sent) = Make();
         await session.RegisterAsync();
-        await Receive(session, ":s CAP * ACK :sasl", "AUTHENTICATE +", ":s 904 anna :SASL authentication failed", ":s 001 anna :Hi");
+        await Receive(session, ":s CAP * LS :sasl", ":s CAP * ACK :sasl", "AUTHENTICATE +", ":s 904 anna :SASL authentication failed", ":s 001 anna :Hi");
         Assert.Contains("CAP END", sent);
         Assert.Contains("JOIN #a", sent);
         Assert.DoesNotContain(sent, l => l.Contains("IDENTIFY"));
@@ -93,7 +97,7 @@ public class SaslTests
     {
         var (session, sent) = Make();
         await session.RegisterAsync();
-        await Receive(session, ":s CAP * ACK :sasl");
+        await Receive(session, ":s CAP * LS :sasl", ":s CAP * ACK :sasl");
         await UiThread.Until(() => sent.Contains("CAP END"));
         await Receive(session, ":s 906 anna :aborted", ":s 001 anna :Hi");
         Assert.Contains("PRIVMSG NickServ :IDENTIFY geheim", sent);
@@ -106,6 +110,7 @@ public class SaslTests
     {
         var (session, sent) = Make(password, useSasl: useSasl);
         await session.RegisterAsync();
+        await Receive(session, ":s CAP * LS :sasl");
         Assert.DoesNotContain("CAP REQ :sasl", sent);
     });
 
@@ -119,6 +124,7 @@ public class SaslTests
         await session.LogInAsync("geheim");
         Assert.Equal("PRIVMSG NickServ :IDENTIFY konto geheim", sent[^1]);
         await session.RegisterAsync();
+        await Receive(session, ":s CAP * LS :sasl");
         Assert.Contains("CAP REQ :sasl", sent);
     });
 
@@ -128,7 +134,7 @@ public class SaslTests
         // 6 Bytes für "\0anna\0" und 294 für das Passwort ergeben genau 400 Zeichen.
         var (session, sent) = Make(new string('x', 294));
         await session.RegisterAsync();
-        await Receive(session, ":s CAP * ACK :sasl", "AUTHENTICATE +");
+        await Receive(session, ":s CAP * LS :sasl", ":s CAP * ACK :sasl", "AUTHENTICATE +");
         Assert.Equal(412 + 1, sent[^2].Length);
         Assert.Equal("AUTHENTICATE +", sent[^1]);
     });

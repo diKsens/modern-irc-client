@@ -12,6 +12,7 @@ public sealed class IrcConnection : IAsyncDisposable
 {
     public const int MaxLineBytes = 510; // 512 abzüglich CR LF
     private const int MaxIncomingLine = 16 * 1024;
+    private const int MaxTagBytes = 8191; // IRCv3 message-tags, Server- und Client-Tags zusammen, wie ein Bouncer sie weiterreicht.
 
     // Flutschutz nach RFC 1459, Abschnitt 8.10: jede Zeile kostet 2 Sekunden, 10 Sekunden Vorsprung sind erlaubt.
     private static readonly TimeSpan LineCost = TimeSpan.FromSeconds(2);
@@ -113,7 +114,15 @@ public sealed class IrcConnection : IAsyncDisposable
         // Zeilenumbrüche würden sonst weitere IRC-Befehle einschleusen.
         if (line.AsSpan().IndexOfAny('\r', '\n', '\0') >= 0)
             throw new ArgumentException(T("Eine IRC-Zeile darf keine Zeilenumbrüche enthalten."));
-        if (Encoding.UTF8.GetByteCount(line) > MaxLineBytes)
+        // Tags zählen nicht zu den 512 Bytes.
+        var rest = line.AsSpan();
+        if (rest.StartsWith("@"))
+        {
+            var end = rest.IndexOf(' ') + 1;
+            if (end == 0 || Encoding.UTF8.GetByteCount(rest[..end]) > MaxTagBytes) throw new ArgumentException(T("Die Zeile ist zu lang (maximal 512 Bytes)."));
+            rest = rest[end..];
+        }
+        if (Encoding.UTF8.GetByteCount(rest) > MaxLineBytes)
             throw new ArgumentException(T("Die Zeile ist zu lang (maximal 512 Bytes)."));
     }
 

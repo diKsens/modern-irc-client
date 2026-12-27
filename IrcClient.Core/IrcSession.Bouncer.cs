@@ -1,12 +1,11 @@
 namespace IrcClient.Core;
 
 /// <summary>
-/// Nachgelieferte Nachrichten eines Bouncers wie ZNC oder soju. Ihre Zeit kommt über IRCv3 server-time, neben SASL die einzige Ausnahme von RFC 2812.
+/// Nachgelieferte Nachrichten eines Bouncers wie ZNC oder soju. Ihre Zeit kommt über IRCv3 server-time.
 /// Sie werden angezeigt, lösen aber nichts aus: keine Skripte, keine CTCP-Antworten, kein Schutz vor Flooding.
 /// </summary>
 public sealed partial class IrcSession
 {
-    private const string TimeCapability = "server-time";
     private const int ComparedLines = 500;
     /// <summary>So weit darf die Uhr des Rechners vorgehen, solange der Server seine eigene nicht genannt hat.</summary>
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(2);

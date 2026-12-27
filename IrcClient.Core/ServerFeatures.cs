@@ -13,6 +13,16 @@ public sealed class ServerFeatures
     /// <summary>Höchste Länge eines Topics, 0 wenn der Server keine nennt.</summary>
     public int TopicLength { get; private set; }
 
+    /// <summary>Höchstzahl der Einträge für MONITOR, null wenn der Server es nicht kann, 0 ohne Grenze.</summary>
+    public int? MonitorLimit { get; private set; }
+    /// <summary>Ob WHO mit Feldauswahl (WHOX) geht.</summary>
+    public bool HasWhoX { get; private set; }
+
+    private string[] _deniedTags = [];
+
+    /// <summary>Ob der Server ein Client-Tag weiterreicht (ISUPPORT CLIENTTAGDENY).</summary>
+    public bool AllowsClientTag(string name) => !_deniedTags.Contains(name) && (!_deniedTags.Contains("*") || _deniedTags.Contains("-" + name));
+
     private string[] _channelModes = ["beI", "kO", "l", "imnpstaqr"];
     private string _caseMapping = "rfc1459";
 
@@ -24,6 +34,9 @@ public sealed class ServerFeatures
             var value = parts.Length > 1 ? parts[1] : "";
             switch (parts[0])
             {
+                case "MONITOR": MonitorLimit = int.TryParse(value, out var limit) && limit > 0 ? limit : 0; break;
+                case "CLIENTTAGDENY": _deniedTags = value.Split(',', StringSplitOptions.RemoveEmptyEntries); break;
+                case "WHOX": HasWhoX = true; break;
                 case "NETWORK" when value.Length > 0: Network = value; break;
                 case "TOPICLEN" when int.TryParse(value, out var length) && length > 0: TopicLength = length; break;
                 case "CHANTYPES" when value.Length > 0: ChannelTypes = value; break;
