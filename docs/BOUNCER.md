@@ -56,7 +56,7 @@ Danach wie oben `modpython` und je Netz `modernirc` laden. Der Container nutzt d
 
 ## Eigenen Bouncer verwalten
 
-Beim [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer) öffnet ein Rechtsklick auf das Netz in der Seitenleiste „Bouncer verwalten …“:
+Unser eigener Bouncer, modern-irc-bouncer, ist in Arbeit und noch nicht veröffentlicht. Bei ihm öffnet ein Rechtsklick auf das Netz in der Seitenleiste „Bouncer verwalten …“:
 
 - **Netze:** hinzufügen, ändern, entfernen, neu verbinden, Ersatzserver, Channels, Auto-OP und Abwesenheit. Gespeicherte Passwörter werden nie angezeigt, nur ersetzt oder gelöscht.
 - **Geräte:** gekoppelte Geräte ansehen, sperren und Codes für neue erzeugen.
