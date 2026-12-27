@@ -42,7 +42,7 @@ public sealed partial class IrcSession
     private async Task OnCapabilityAsync(IrcMessage m)
     {
         ReadServerClock(m);
-        if (m.Prefix == ZncName) _isZnc = true;
+        if (m.Prefix is ZncName or CompatibleBouncer) _isZnc = true;
         if (m.Last.Trim() == TimeCapability)
         {
             // Mit SASL beendet erst die Anmeldung die Aushandlung.
