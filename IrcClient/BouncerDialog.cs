@@ -9,7 +9,7 @@ namespace IrcClient;
 /// <summary>
 /// Verwaltet den eigenen Bouncer: seine Netze, Geräte, Dateiannahme und Skripte. Jede Aktion geht sofort an den Bouncer.
 /// </summary>
-public sealed class BouncerDialog : ContentDialog
+public sealed class BouncerDialog : ContentDialog, ITallDialog
 {
     private readonly IrcSession _session;
     /// <summary>Legt ein neues Netz auch als Eintrag im Client an, null, wenn das bei dieser Anmeldung nicht geht.</summary>
@@ -90,9 +90,11 @@ public sealed class BouncerDialog : ContentDialog
         _scroller = new ScrollViewer
         {
             Content = new StackPanel { Padding = new(0, 0, 14, 0), Children = { _networkTab, _deviceTab, _fileTab, _scriptTab } },
-            Height = 440,
         };
-        var body = new StackPanel { Spacing = 8, Children = { new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = _tabs }, _picker, _error, _done, _scroller } };
+        var head = new StackPanel { Spacing = 8, Children = { new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = _tabs }, _picker, _error, _done } };
+        // Die Liste bekommt, was in der Höhe übrig ist, damit sie bis unten erreichbar bleibt.
+        var body = new Grid { RowSpacing = 8, RowDefinitions = { new() { Height = GridLength.Auto }, new() }, Children = { head, _scroller } };
+        Grid.SetRow(_scroller, 1);
         Content = body;
         _tabs.SelectedItem = _tabs.Items[0];
         Fill(null);

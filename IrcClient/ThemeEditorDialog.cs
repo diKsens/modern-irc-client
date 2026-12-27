@@ -6,7 +6,7 @@ using Windows.UI;
 namespace IrcClient;
 
 /// <summary>Farben und Schrift ändern und sofort sehen, ohne die JSON-Datei anzufassen.</summary>
-public sealed class ThemeEditorDialog : ContentDialog
+public sealed class ThemeEditorDialog : ContentDialog, ITallDialog
 {
     private readonly Action<ColorTheme> _apply;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(80) };
@@ -54,7 +54,7 @@ public sealed class ThemeEditorDialog : ContentDialog
 
         var options = new StackPanel { Spacing = 10, Padding = new(0, 0, 14, 0), Children = { basis, _name, _colors, _font, _size, _hint, folder } };
         var layout = new Grid { RowSpacing = 10, RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = GridLength.Auto }, new() } };
-        var scroll = new ScrollViewer { Content = options, MaxHeight = 380 };
+        var scroll = new ScrollViewer { Content = options };
         Grid.SetRow(_error, 1);
         Grid.SetRow(scroll, 2);
         layout.Children.Add(_sample);
