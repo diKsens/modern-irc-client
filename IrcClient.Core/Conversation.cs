@@ -15,6 +15,7 @@ public sealed class ChatLine(LineKind kind, string nick, string text, bool isMen
     private bool _isFirstUnread;
     private IReadOnlyList<Reaction> _reactions = [];
     private string _text = text;
+    private readonly string _initialText = text;
     private bool _showsDetails;
 
     public DateTime Time { get; init; } = DateTime.Now;
@@ -40,7 +41,7 @@ public sealed class ChatLine(LineKind kind, string nick, string text, bool isMen
         if (Presence is null && Retracted is null) return;
         _showsDetails = !_showsDetails;
         if (Presence is not null) UpdatePresence();
-        else Text = _showsDetails ? $"{text}: <{Retracted!.Nick}> {Retracted.Text}" : text;
+        else Text = _showsDetails ? $"{_initialText}: <{Retracted!.Nick}> {Retracted.Text}" : _initialText;
     }
 
     public bool HasDetails => Presence is not null || Retracted is not null;
