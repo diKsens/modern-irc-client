@@ -52,10 +52,12 @@ public sealed partial class IrcSession
 
     private async Task OnNumericAsync(IrcMessage m)
     {
+        NoteNumeric(m);
         if (await OnSaslReplyAsync(m)) return;
         switch (m.Command)
         {
             case "001": OnWelcome(m); break;
+            case "004": NoteServerSoftware(m[2]); goto default;
             case "005":
                 Features.Apply(m.Parameters.Skip(1).SkipLast(1));
                 if (Features.Network is { } network) Status.Name = network;

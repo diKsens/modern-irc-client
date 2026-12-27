@@ -101,6 +101,12 @@ In den Einstellungen stehen fertige Themes zur Wahl, darunter mIRC Klassik, Nord
 - Eingelesen wird beim nächsten Start, der bisherige Stand liegt danach im Ordner `sicherungen`. Download-Ordner, DCC-Angaben und Updatequelle bleiben die des jeweiligen Rechners.
 - Skripte aus einer fremden Sicherung können auf deine Dateien zugreifen, und Regeln können dein Passwort an andere schicken. Lies also nur eigene ein.
 
+## Fehlerbericht
+
+Wenn etwas nicht klappt: Einstellungen > Programm > **Fehlerbericht**. Du siehst den ganzen Bericht, bevor du ihn kopierst oder speicherst. Von selbst wird nichts gesendet.
+
+Drin stehen Version, System, die wichtigsten Schalter, Angaben zu den Verbindungen und die letzten Fehler. Nicht drin sind Chats, Nicks, Channelnamen, Passwörter und eigene Serveradressen. Nach einem unerwarteten Fehler zeigt der Client den Bericht beim nächsten Start einmal von selbst.
+
 ## Updates
 
 Die installierte Version sucht beim Start und alle sechs Stunden nach Updates, lädt sie im Hintergrund und installiert sie beim Neustart oder Beenden. In den Einstellungen lässt sich das abschalten. `UpdateSource` in der `settings.json` nimmt einen Ordner oder eine HTTPS-Adresse als andere Quelle.

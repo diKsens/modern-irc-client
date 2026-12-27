@@ -172,6 +172,7 @@ public sealed partial class MainPage : Page, IChatHost
             await ShowAsync(new ContentDialog { Title = T("Sicherung"), Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }, CloseButtonText = "OK" });
         if (PreviewView.Whitelist.Error is { Length: > 0 } problem)
             await ShowAsync(new ContentDialog { Title = T("Whitelist der Vorschau"), Content = new TextBlock { Text = T("Die Datei {0} ist nicht lesbar, deshalb lädt keine Vorschau von selbst. {1}", PreviewView.Whitelist.Path, problem), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true }, CloseButtonText = "OK" });
+        if (ProblemLog.TakeNewCrash(AppSettings.Folder)) await ShowProblemReportAsync(afterCrash: true);
         if (automatic.Count > 0) return;
         if (_settings.IsFirstStart) await ShowWelcomeAsync();
         else await ShowConnectDialogAsync();
@@ -271,6 +272,7 @@ public sealed partial class MainPage : Page, IChatHost
             ApplySettings();
         }
         if (dialog.WantsMyUploads) await ShowAsync(new MyUploadsDialog(UploadServers));
+        if (dialog.WantsProblemReport) await ShowProblemReportAsync();
         if (!dialog.WantsBackup) return;
         var backup = new BackupDialog();
         await ShowAsync(backup);

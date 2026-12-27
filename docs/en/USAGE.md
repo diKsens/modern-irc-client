@@ -103,6 +103,12 @@ The settings offer ready-made themes, among them mIRC Classic, Nord, Dracula and
 - A backup is read at the next start; the previous state is then kept in the folder `sicherungen`. Download folder, DCC settings and update source stay those of the computer.
 - Scripts from someone else's backup can access your files, and rules can send your password to others. Only restore your own.
 
+## Problem report
+
+If something goes wrong: Settings > Program > **Problem report**. You see the whole report before you copy or save it. Nothing is ever sent on its own.
+
+It contains the version, your system, the main switches, details about the connections and the latest errors. It does not contain chats, nicks, channel names, passwords or your own server addresses. After an unexpected error the client shows the report once at the next start.
+
 ## Updates
 
 The installed version looks for updates at start and every six hours, downloads them in the background and installs them on restart or exit. You can turn this off in the settings. `UpdateSource` in `settings.json` takes a folder or an HTTPS address as another source.
