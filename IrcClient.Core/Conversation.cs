@@ -29,6 +29,9 @@ public sealed class ChatLine(LineKind kind, string nick, string text, bool isMen
     /// <summary>Vom Bouncer nachgeliefert, deshalb ohne Benachrichtigung.</summary>
     public bool IsReplayed { get; init; }
 
+    /// <summary>Jemand hat das Topic geändert.</summary>
+    public bool IsTopic { get; init; }
+
     internal PresenceSummary? Presence { get; init; }
 
     /// <summary>Wechselt bei einer Zusammenfassung zwischen Kurzform und allen Einzelheiten.</summary>

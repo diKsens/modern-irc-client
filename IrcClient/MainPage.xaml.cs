@@ -257,6 +257,7 @@ public sealed partial class MainPage : Page, IChatHost
         });
         await ShowAsync(dialog);
         ApplySettings();
+        SyncSettings();
         if (dialog.WantsShortcuts)
         {
             await ShowAsync(new ShortcutsDialog(_settings));
@@ -405,6 +406,7 @@ public sealed partial class MainPage : Page, IChatHost
         try { session.Identity = _identity ??= SecureIdentity.Load(AppSettings.KeyPath); }
         catch (IOException ex) { session.Status.AddError(T("Verschlüsselte Chats gehen nicht: {0}", ex.Message)); }
         session.ConfirmScriptFile = (nick, file) => AskAsync(T("Ein Skript will eine Datei senden"), T("{0}\n\nEmpfänger: {1}. Erlaube das nur, wenn du es gerade selbst ausgelöst hast.", file, nick), T("Senden"), default);
+        session.SyncOffered += SyncSettings;
         session.ConfirmDccPeer = (transfer, address, ct) => AskAsync(T("Ist das {0}?", transfer.Nick),
             T("{0} meldet sich für {1}. Ob die Adresse zu {2} gehört, lässt sich nicht erkennen. Frag im Zweifel nach.", address, (transfer.IsChat ? T("den Direktchat") : transfer.FileName), transfer.Nick), T("Verbinden"), ct);
         session.SecureOffered += query =>
