@@ -104,11 +104,12 @@ public sealed partial class IrcSession
 
     /// <summary>
     /// Nachrichten an Dienste enthalten oft ein Passwort. Die Form nick@server gibt es nur für Dienste, Namen wie Q kennt der Client aus den Regeln.
+    /// Mit * beginnen die Befehlsziele eines Bouncers wie "*bouncer" oder "*status", ein Nick kann so nicht heißen.
     /// </summary>
     private bool IsService(string nick)
     {
         var name = nick.Split('@')[0];
-        return name.Length > 0 && (name.Length < nick.Length || name.EndsWith("Serv", StringComparison.OrdinalIgnoreCase)
+        return name.Length > 0 && (name[0] == '*' || name.Length < nick.Length || name.EndsWith("Serv", StringComparison.OrdinalIgnoreCase)
             || _options.Rules.Any(r => r.NeedsPassword && r.Target.Length > 0 && Features.Same(r.Target.Split('@')[0], name)));
     }
 }

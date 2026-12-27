@@ -75,4 +75,24 @@ public class BouncerAdminTests
         Assert.False(session.HasBouncerAdmin);
         await Assert.ThrowsAsync<IOException>(() => session.BouncerStateAsync());
     });
+
+    [Theory]
+    [InlineData("*bouncer")]
+    [InlineData("*status")]
+    public void Passwords_in_bouncer_commands_stay_hidden(string target) => UiThread.Run(async () =>
+    {
+        var (session, sent) = await Attached();
+        // Ohne offenes Fenster, als Notice und dann im Gesprächsfenster.
+        await session.ExecuteAsync(session.Status, $"/msg {target} set password geheim1");
+        await session.ExecuteAsync(session.Status, $"/notice {target} set password geheim2");
+        await session.ExecuteAsync(session.Status, $"/query {target} set password geheim3");
+        var query = session.Conversations.Single(c => c.Name == target);
+        await session.ExecuteAsync(query, "set serverpassword geheim4");
+        await session.ExecuteAsync(session.Status, $"/msg {target} set password geheim5");
+        // Manche Netze schicken Eigenes zurück.
+        await Receive(session, $":anna!a@h PRIVMSG {target} :set password geheim6");
+
+        Assert.Equal(5, sent.Count(l => l.Contains("password geheim", StringComparison.Ordinal)));
+        Assert.DoesNotContain(session.Conversations.SelectMany(c => c.Lines), l => l.Text.Contains("geheim", StringComparison.Ordinal));
+    });
 }
