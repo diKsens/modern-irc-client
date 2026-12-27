@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -13,6 +14,10 @@ public sealed class BouncerDialog : ContentDialog
     private readonly IrcSession _session;
     /// <summary>Legt ein neues Netz auch als Eintrag im Client an, null, wenn das bei dieser Anmeldung nicht geht.</summary>
     private readonly Action<string, string>? _addToClient;
+    /// <summary>Zieht die Einträge im Client nach, wenn ein Netz umbenannt (neuer Name) oder entfernt (null) wurde. Null, wenn das nicht geht.</summary>
+    private readonly Action<string, string?>? _moveInClient;
+    /// <summary>Über dieses Netz läuft die Verbindung, mit der hier verwaltet wird.</summary>
+    private readonly string? _own;
 
     private BouncerState _state = new([], []);
     /// <summary>Das gewählte Netz, null beim Anlegen eines neuen.</summary>
@@ -50,8 +55,9 @@ public sealed class BouncerDialog : ContentDialog
     private readonly TextBox _mask = new() { PlaceholderText = T("Nick, nick!nutzer@host oder account:name") };
     private readonly TextBox _scripts = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120 };
 
-    public BouncerDialog(IrcSession session, string? current, Action<string, string>? addToClient)
+    public BouncerDialog(IrcSession session, string? current, Action<string, string>? addToClient, Action<string, string?>? moveInClient)
     {
+        (_own, _moveInClient) = (current, moveInClient);
         _session = session;
         _addToClient = addToClient;
         Title = T("Bouncer verwalten");
@@ -109,8 +115,9 @@ public sealed class BouncerDialog : ContentDialog
         {
             var name = _network!.Name;
             await AskAsync("removeNetwork", ("network", name));
+            if (Moved(name, null)) return;
             await LoadAsync(null);
-            Done(T("{0} ist beim Bouncer entfernt. Den Eintrag im Client kannst du über „Netze“ löschen.", name));
+            Done(_moveInClient is null ? T("{0} ist beim Bouncer entfernt. Den Eintrag im Client kannst du über „Netze“ löschen.", name) : T("{0} ist entfernt.", name));
         });
 
         var add = new Button { Content = T("Beitreten") };
@@ -211,6 +218,7 @@ public sealed class BouncerDialog : ContentDialog
         _picker.Visibility = Ui.Show(tab != 1);
         _new.Visibility = Ui.Show(tab == 0);
         _error.Visibility = _done.Visibility = Visibility.Collapsed;
+        _scroller?.ChangeView(null, 0, null, disableAnimation: true);
     }
 
     /// <param name="select">Name des Netzes, das danach gewählt sein soll.</param>
@@ -343,10 +351,8 @@ public sealed class BouncerDialog : ContentDialog
         }
 
         var isNew = _network is null;
-        var request = new Dictionary<string, object?>
+        var form = new Dictionary<string, object?>
         {
-            ["op"] = isNew ? "addNetwork" : "setNetwork",
-            ["network"] = isNew ? name : _network!.Name,
             ["host"] = host, ["port"] = port, ["tls"] = _tls.IsChecked == true, ["fallbacks"] = fallbacks,
             ["nick"] = nick, ["realName"] = _realName.Text.Trim(), ["account"] = _account.Text.Trim(),
             ["autoOp"] = _autoOp.Text.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries),
@@ -354,7 +360,13 @@ public sealed class BouncerDialog : ContentDialog
             ["away"] = _away.SelectedIndex switch { 1 => _awayText.Text.Trim(), 2 => "", _ => null },
             ["keepNick"] = _keepNick.IsChecked == true,
         };
+        var request = new Dictionary<string, object?> { ["op"] = isNew ? "addNetwork" : "setNetwork", ["network"] = isNew ? name : _network!.Name };
+        // Nur Geändertes senden: Der Nick beim Bouncer kann gerade ein Ersatznick sein, und eine neue Adresse kostet die Passwörter.
+        var before = _network is { } old ? Settings(old) : [];
+        foreach (var (key, value) in form)
+            if (isNew || JsonSerializer.Serialize(value) != JsonSerializer.Serialize(before[key])) request[key] = value;
         if (!isNew && name != _network!.Name) request["newName"] = name;
+        var moved = !isNew && new[] { "host", "port", "tls", "fallbacks" }.Any(request.ContainsKey);
         // Ohne Angabe bleibt das gespeicherte Passwort, leer löscht es.
         if (_dropAccountPassword.IsChecked == true) request["accountPassword"] = "";
         else if (_accountPassword.Password.Length > 0) request["accountPassword"] = _accountPassword.Password;
@@ -362,15 +374,36 @@ public sealed class BouncerDialog : ContentDialog
         else if (_serverPassword.Password.Length > 0) request["serverPassword"] = _serverPassword.Password;
 
         var renamed = request.ContainsKey("newName");
+        var lost = moved && (_network!.HasAccountPassword && !request.ContainsKey("accountPassword") || _network.HasServerPassword && !request.ContainsKey("serverPassword"));
         await _session.AdminAsync(request);
         var addEntry = isNew && _addToClient is not null && _addEntry.IsChecked == true;
         if (addEntry) _addToClient!(name, nick);
+        if (renamed && Moved(_network!.Name, name)) return;
         await LoadAsync(name);
-        Done(renamed ? T("Gespeichert. Ändere im Client auch den Kontonamen dieses Netzes, er enthält den alten Namen.")
-            : isNew && !addEntry ? T("Angelegt. Lege im Client ein Netz mit dem Konto nutzer/{0} an.", name) : T("Gespeichert."));
+        var saved = renamed && _moveInClient is null ? T("Gespeichert. Ändere im Client auch den Kontonamen dieses Netzes, er enthält den alten Namen.")
+            : isNew && !addEntry ? T("Angelegt. Lege im Client ein Netz mit dem Konto nutzer/{0} an.", name) : T("Gespeichert.");
+        Done(lost ? saved + " " + T("Weil sich die Serveradresse geändert hat, hat der Bouncer die gespeicherten Passwörter gelöscht. Trag sie neu ein.") : saved);
     }
 
-    private Task<System.Text.Json.JsonElement> AskAsync(string op, params (string Key, object? Value)[] fields)
+    /// <returns>Ob sich der Dialog geschlossen hat, weil seine eigene Verbindung betroffen ist.</returns>
+    private bool Moved(string name, string? newName)
+    {
+        var isOwn = name.Equals(_own, StringComparison.OrdinalIgnoreCase);
+        // Erst schließen, damit das neue Verbinden fragen kann.
+        if (isOwn) Hide();
+        _moveInClient?.Invoke(name, newName);
+        return isOwn;
+    }
+
+    /// <summary>Die Felder des Formulars, wie sie beim Laden waren.</summary>
+    private static Dictionary<string, object?> Settings(BouncerNetwork n) => new()
+    {
+        ["host"] = n.Host, ["port"] = n.Port, ["tls"] = n.Tls, ["fallbacks"] = n.Fallbacks,
+        ["nick"] = n.Nick, ["realName"] = n.RealName, ["account"] = n.Account,
+        ["autoOp"] = n.AutoOp, ["opService"] = n.OpService, ["opText"] = n.OpText, ["away"] = n.Away, ["keepNick"] = n.KeepNick,
+    };
+
+    private Task<JsonElement> AskAsync(string op, params (string Key, object? Value)[] fields)
     {
         var request = new Dictionary<string, object?> { ["op"] = op };
         foreach (var (key, value) in fields) request[key] = value;

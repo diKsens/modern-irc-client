@@ -1045,7 +1045,33 @@ public sealed partial class MainPage : Page, IChatHost
             Connect(copy, copy.ToOptions(accountPassword: options.AccountPassword));
         };
         var suffix = login.Length > 0 ? login[(login.IndexOf('/') + 1)..] : null;
-        await ShowAsync(new BouncerDialog(session, suffix, add));
+        Action<string, string?>? move = login.Length == 0 ? null : (name, newName) =>
+            MoveBouncerEntries(network.Host, network.Port, login.Split('/')[0], name, newName);
+        await ShowAsync(new BouncerDialog(session, suffix, add, move));
+    }
+
+    /// <summary>Ein Netz wurde beim Bouncer umbenannt oder entfernt: Einträge und Verbindungen im Client ziehen nach.</summary>
+    private async void MoveBouncerEntries(string host, int port, string user, string name, string? newName)
+    {
+        var login = $"{user}/{name}".ToLowerInvariant();
+        bool Matches(NetworkSettings n) => n.Host == host && n.Port == port && NetworkSettings.BouncerLogin(n.Account) == login;
+
+        var entries = _settings.Networks.Where(Matches).ToList();
+        var connected = _networks.Where(s => Matches(s.Value.Network)).ToList();
+        foreach (var (session, _) in connected) await RemoveSessionAsync(session);
+        foreach (var entry in entries)
+        {
+            if (newName is null) _settings.Networks.Remove(entry);
+            else
+            {
+                entry.Account = $"{user}/{newName}";
+                if (entry.Name.StartsWith(name + " (", StringComparison.OrdinalIgnoreCase)) entry.Name = newName + entry.Name[name.Length..];
+            }
+        }
+        _settings.Save();
+        if (newName is null) return;
+        foreach (var (_, (entry, options)) in connected)
+            Connect(entry, entry.ToOptions(options.ServerPassword, options.AccountPassword) with { Account = $"{user}/{newName}" });
     }
 
     private async void EditNote(IrcSession session, string nick)

@@ -1214,5 +1214,7 @@
   "Bouncer verwalten …": "Manage bouncer …",
   "Der Bouncer antwortet nicht wie erwartet.": "The bouncer did not answer as expected.",
   "Das ist zu viel auf einmal.": "That is too much at once.",
-  "Der Bouncer antwortet nicht.": "The bouncer does not answer."
+  "Der Bouncer antwortet nicht.": "The bouncer does not answer.",
+  "Weil sich die Serveradresse geändert hat, hat der Bouncer die gespeicherten Passwörter gelöscht. Trag sie neu ein.": "Because the server address changed, the bouncer deleted the saved passwords. Enter them again.",
+  "{0} ist entfernt.": "{0} is removed."
 }
