@@ -36,6 +36,7 @@ public sealed partial class IrcSession
         if (_isOwnBouncer) text.Append(T(", kompatibler Bouncer"));
         else if (_isZnc) text.Append(", ZNC");
         if (_serverSoftware.Length > 0) text.Append(T(", Serverprogramm {0}", _serverSoftware));
+        if (_enabled.Count > 0) text.Append(T(", IRCv3: {0}", string.Join(' ', _enabled.Order(StringComparer.Ordinal))));
         var channels = Conversations.Where(c => c.Kind == ConversationKind.Channel).ToList();
         text.Append("\n  ").Append(T("Channels: {0}, private Chats: {1}, Nutzer in Channels: {2}, Zeilen im Speicher: {3}",
             channels.Count, Conversations.Count(c => c.Kind == ConversationKind.Query), channels.Sum(c => c.Users.Count), Conversations.Sum(c => c.Lines.Count)));

@@ -78,7 +78,7 @@ public class ConnectRuleTests
             Outgoing = line => { sent.Add(line); return Task.CompletedTask; },
         };
         await session.RegisterAsync();
-        await Receive(session, ":s CAP * ACK :sasl", "AUTHENTICATE +", ":s 903 anna :ok", ":s 001 anna :Hi");
+        await Receive(session, ":s CAP * LS :sasl", ":s CAP * ACK :sasl", "AUTHENTICATE +", ":s 903 anna :ok", ":s 001 anna :Hi");
         Assert.Contains("MODE anna +x", sent);
         Assert.DoesNotContain(sent, l => l.Contains("IDENTIFY"));
     });

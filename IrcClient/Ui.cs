@@ -139,6 +139,17 @@ public static class Ui
 
     public static string Note(string nick) => FindNote(nick);
 
+    public static double UserOpacity(bool isAway) => isAway ? 0.5 : 1;
+
+    /// <summary>Konto und Abwesenheit, sonst kein Hinweis.</summary>
+    public static string? UserTip(ChannelUser user)
+    {
+        var parts = new List<string>();
+        if (user.Account is { } account) parts.Add(T("Angemeldet als {0}", account));
+        if (user.IsAway) parts.Add(T("Abwesend"));
+        return parts.Count > 0 ? string.Join('\n', parts) : null;
+    }
+
     public static Visibility HasNote(string nick) => Show(Note(nick).Length > 0);
 
     public static string BadgeText(int unread) => unread > 99 ? "99+" : unread.ToString();

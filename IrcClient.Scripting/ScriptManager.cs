@@ -108,6 +108,9 @@ public sealed class ScriptManager(string folder, SynchronizationContext ui, Func
         Changed?.Invoke();
     }
 
+    /// <summary>Skripte laden in eigenen Threads. Vorher kennt der Client ihre Befehle und Ereignisse noch nicht.</summary>
+    public Task WhenLoadedAsync() => Task.WhenAll(_hosts.Select(h => h.Loaded));
+
     public void Attach(IrcSession session)
     {
         _sessions.Add(session);

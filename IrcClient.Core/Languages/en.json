@@ -280,7 +280,6 @@
   "Noch keine Lesezeichen. Fahr mit der Maus über eine Nachricht und klick auf den Stern.": "No bookmarks yet. Hover over a message and click the star.",
   "Noch nichts im Posteingang. Hier landen Erwähnungen und private Nachrichten.": "Your inbox is empty. Mentions and private messages show up here.",
   "1 neu": "1 new",
-  "{0} neu": "{0} new",
   "Der Verlauf rund um diese Nachricht ist nicht mehr gespeichert.": "The history around this message is no longer stored.",
   "Das Log lässt sich nicht lesen: {0}": "The log can't be read: {0}",
   "{0} in {1}, {2}. Esc führt zurück zu den Treffern.": "{0} in {1}, {2}. Esc returns to the results.",
@@ -1094,6 +1093,16 @@
   "DCC-Chat mit {0} ist offen. Er läuft über den Bouncer, zur Gegenseite unverschlüsselt.": "DCC chat with {0} is open. It runs through the bouncer and is unencrypted towards the other side.",
   "Die Verbindung zum Bouncer ist getrennt.": "The connection to the bouncer was lost.",
   "Die Verbindung von {0} gehört nicht erkennbar zu {1}.": "The connection from {0} does not recognizably belong to {1}.",
+  "Der Server bietet SASL {0} nicht an.": "The server does not offer SASL {0}.",
+  "Der Server verlangt Verschlüsselung, Neuaufbau mit TLS auf Port {0}.": "The server requires encryption, reconnecting with TLS on port {0}.",
+  "{0} hat {1} eingeladen": "{0} invited {1}",
+  "Anzeigen, wer gerade schreibt (IRCv3)": "Show who is typing (IRCv3)",
+  "Anderen zeigen, dass ich gerade schreibe (IRCv3)": "Let others see when I am typing (IRCv3)",
+  "{0} schreibt …": "{0} is typing …",
+  "{0} schreiben …": "{0} are typing …",
+  "Mehrere schreiben …": "Several people are typing …",
+  "Angemeldet als {0}": "Logged in as {0}",
+  "Abwesend": "Away",
   "Über den Bouncer laden, wenn er das anbietet": "Load through the bouncer when it offers this",
   "Der Abgleich ist fehlgeschlagen.": "Syncing failed.",
   "Einstellungen über den Bouncer abgleichen": "Sync settings through the bouncer",
@@ -1135,5 +1144,6 @@
   "Kein Netz verbunden.": "No network connected.",
   "Letzte Ereignisse (UTC)": "Latest events (UTC)",
   "Letzter unbehandelter Fehler": "Last unhandled error",
-  "Fehlerbericht …": "Problem report …"
+  "Fehlerbericht …": "Problem report …",
+  ", IRCv3: {0}": ", IRCv3: {0}"
 }

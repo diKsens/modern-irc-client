@@ -329,6 +329,9 @@ public sealed partial class MainPage : Page, IChatHost
         session.JoinParts = _settings.JoinParts;
         session.Keywords = Attention.ParseKeywords(_settings.Keywords);
         session.ShowReplies = _settings.ShowReplies;
+        session.ShowTyping = _settings.ShowTyping;
+        session.SendTyping = _settings.SendTyping;
+        session.StrictTransport = AppSettings.StrictTransport;
         session.AcceptSecureOffers = _settings.SecureOffers;
         session.Dcc = _settings.ToDccOptions();
     }

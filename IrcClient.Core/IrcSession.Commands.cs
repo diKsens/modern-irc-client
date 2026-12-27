@@ -260,9 +260,13 @@ public sealed partial class IrcSession
 
         var budget = TextBudget("PRIVMSG", conversation.Name) - (isAction ? 9 : 0);
         var isService = conversation.Kind == ConversationKind.Query && IsService(conversation.Name);
+        _typingSent = default; // Die Nachricht selbst beendet die Tipp-Anzeige.
+        var reply = isAction ? "" : ReplyPrefix(conversation, text);
         foreach (var part in IrcText.Split(text, budget))
         {
-            await SendAsync($"PRIVMSG {conversation.Name} :{(isAction ? $"\x01" + $"ACTION {part}\x01" : part)}");
+            var prefix = reply;
+            reply = "";
+            await SendAsync($"{prefix}PRIVMSG {conversation.Name} :{(isAction ? $"\x01" + $"ACTION {part}\x01" : part)}");
             if (!isService) conversation.Add(new(isAction ? LineKind.Action : LineKind.OwnMessage, Nick, part));
         }
         // Dahinter steht oft ein Passwort, das weder auf dem Bildschirm noch im Log stehen soll.

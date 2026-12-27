@@ -55,7 +55,9 @@ public class BouncerTests
         {
             var (session, sent) = Make();
             await session.RegisterAsync();
-            Assert.Equal("CAP REQ :server-time", sent[0]);
+            Assert.Equal("CAP LS 302", sent[0]);
+            await Receive(session, ":s CAP * LS :server-time");
+            Assert.Equal("CAP REQ :server-time", sent[^1]);
             await Receive(session, $":s CAP * {answer} :server-time");
             Assert.Equal("CAP END", sent[^1]);
         }

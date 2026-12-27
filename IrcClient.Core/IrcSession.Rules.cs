@@ -15,6 +15,7 @@ public sealed partial class IrcSession
         try
         {
             if (_sasl is not (SaslState.Succeeded or SaslState.Failed)) _sasl = SaslState.None;
+            _negotiating = false;
             if (_sasl == SaslState.None && !string.IsNullOrEmpty(_options.AccountPassword)) WarnWithoutLoginRule();
             if (!await RunRulesAsync(afterJoin: false, connection)) return;
 

@@ -109,6 +109,7 @@ public sealed partial class IrcSession : Observable
                     Note(T("Der Server hat die Verbindung beendet."));
                 }
             }
+            catch (TransportUpgrade) { }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
             catch (Exception ex) when (ex is IOException or SocketException or AuthenticationException
                                            or InvalidDataException or TimeoutException or ObjectDisposedException)
@@ -126,6 +127,11 @@ public sealed partial class IrcSession : Observable
             }
 
             if (_quitting || _stop.IsCancellationRequested) break;
+            if (_upgrading)
+            {
+                _upgrading = false;
+                continue;
+            }
 
             attempt = wasRegistered ? 1 : attempt + 1;
             var delay = Math.Min(5 << Math.Min(attempt - 1, 6), 300);
@@ -137,6 +143,7 @@ public sealed partial class IrcSession : Observable
 
     private async Task RunConnectionAsync(CancellationToken stop)
     {
+        ApplyStoredTransport();
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(stop);
         await using var connection = new IrcConnection();
         _connection = connection;
@@ -218,6 +225,9 @@ public sealed partial class IrcSession : Observable
         State = SessionState.Disconnected;
         _isonPending = 0;
         _online.Clear();
+        ResetMonitor();
+        ResetTagged();
+        _enabled.Clear();
         ForgetClients();
         ResetModeration();
         _askedIn.Clear();
@@ -306,6 +316,7 @@ public sealed partial class IrcSession : Observable
 
     private async Task SendAsync(string line, bool urgent = false)
     {
+        line = ExpectEcho(line);
         IrcConnection.Validate(line);
         if (Outgoing is not null) await Outgoing(line);
         else if (_connection is { } connection) await connection.SendAsync(line, urgent, _stop.Token);

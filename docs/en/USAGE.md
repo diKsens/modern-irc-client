@@ -17,6 +17,18 @@ Replies and reactions never send extra lines to classic clients. A reply is an o
 - A reply or a reaction shows that someone uses this client. A reaction never queries anyone with `CTCP VERSION`, because many classic clients display such a request. So people who have not sent either yet don't see other people's reactions. You can query someone at any time with "Query version" in their menu.
 - Both can be turned off in the settings.
 
+## IRCv3
+
+On connecting, the client asks the server what it supports and enables only that. Without IRCv3 everything stays plain RFC 2812.
+
+- **Replies and reactions:** replies from other IRCv3 clients show the quote, their reactions appear under the message. Your replies also carry the reply tag. Your reactions still go only to the person you react to.
+- **Typing indicator:** who is typing is shown above the input box. Others see that you are typing only after you enable it in the settings.
+- **User list:** people who are away are dimmed, hovering shows their account.
+- **Your own messages:** with `echo-message` they get the server's message ID, so others can reply and react to them.
+- **Friends:** if the server supports `MONITOR`, it reports right away who comes and goes.
+- **Enforced encryption (`sts`):** if a server requires TLS, the client reconnects encrypted and remembers it.
+- Also: SASL, `server-time`, bot labels, invitations of others, readable server replies (`FAIL`, `WARN`, `NOTE`).
+
 ## Several chats at once
 
 - Ctrl+click in the chat list, or the right-click menu, opens a chat next to the current one, up to four side by side. Each view has its own input box. The user list belongs to the view you are working in.
