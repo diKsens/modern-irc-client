@@ -14,7 +14,7 @@
 
 ## Client-Zertifikat
 
-Unter „Netze“ kannst du dich pro Netz mit einem eigenen Zertifikat ausweisen (CertFP, nur mit TLS). Der Client erzeugt es beim Einschalten und zeigt den Fingerabdruck, den du beim Server, bei NickServ oder beim Bouncer einträgst. Der Schlüssel liegt ohne Passwort im Ordner `zertifikate` des Clients und kommt nicht in Sicherungen. Auf einem neuen Rechner entsteht ein neues Zertifikat.
+Unter „Netze“ kannst du dich pro Netz mit einem eigenen Zertifikat ausweisen (CertFP, nur mit TLS). Der Client erzeugt es beim Einschalten und zeigt den Fingerabdruck, den du beim Server, bei NickServ oder beim Bouncer einträgst. Der Schlüssel liegt ohne Passwort im Ordner `zertifikate` des Clients und kommt nicht in Sicherungen. Auf einem neuen Rechner entsteht ein neues Zertifikat. Eine anderswo erzeugte PEM-Datei mit Zertifikat und Schlüssel übernimmst du mit „Zertifikat importieren“.
 
 Unterstützt dein Bouncer das Koppeln, genügt unter „Netze“ > „Mit Bouncer koppeln“ sein Einmal-Code. Der Client erzeugt das Zertifikat und legt die Netze an, ein Passwort braucht es nicht.
 
