@@ -17,6 +17,9 @@ public sealed partial class IrcSession
     /// <summary>So lange darf die Anmeldung dauern, danach geht es ohne SASL weiter.</summary>
     internal TimeSpan SaslWait { get; init; } = TimeSpan.FromSeconds(20);
 
+    /// <summary>Mit Client-Zertifikat und ohne Passwort weist das Zertifikat den Nutzer aus (SASL EXTERNAL).</summary>
+    private bool UsesExternal => _options.UseTls && _options.ClientCertificate.Length > 0 && string.IsNullOrEmpty(_options.AccountPassword);
+
     private string AccountName => _options.Account.Length > 0 ? _options.Account : _options.Nick;
 
     internal async Task RegisterAsync()
@@ -27,7 +30,7 @@ public sealed partial class IrcSession
         ResetPlayback();
         // Vor SASL, damit die Antwort sicher da ist, bevor CAP END die Aushandlung beendet.
         await SendAsync($"CAP REQ :{TimeCapability}", true);
-        if (_options.UseSasl && !string.IsNullOrEmpty(_options.AccountPassword))
+        if (_options.UseSasl && (!string.IsNullOrEmpty(_options.AccountPassword) || UsesExternal))
         {
             _sasl = SaslState.Requested;
             await SendAsync("CAP REQ :sasl", true);
@@ -39,7 +42,7 @@ public sealed partial class IrcSession
     private async Task OnCapabilityAsync(IrcMessage m)
     {
         ReadServerClock(m);
-        if (m.Prefix == ZncName) _isZnc = true;
+        if (m.Prefix is ZncName or CompatibleBouncer) _isZnc = true;
         if (m.Last.Trim() == TimeCapability)
         {
             // Mit SASL beendet erst die Anmeldung die Aushandlung.
@@ -51,7 +54,7 @@ public sealed partial class IrcSession
         {
             _sasl = SaslState.Running;
             _ = LimitSaslAsync(_connection);
-            await SendAsync("AUTHENTICATE PLAIN", true);
+            await SendAsync(UsesExternal ? "AUTHENTICATE EXTERNAL" : "AUTHENTICATE PLAIN", true);
         }
         else if (m[1].Equals("NAK", StringComparison.OrdinalIgnoreCase)) await EndSaslAsync(SaslState.None, T("Der Server bietet kein SASL an."));
     }
@@ -59,10 +62,12 @@ public sealed partial class IrcSession
     private async Task OnAuthenticateAsync(IrcMessage m)
     {
         if (_sasl != SaslState.Running || m[0] != "+") return;
-        var secret = Convert.ToBase64String(Encoding.UTF8.GetBytes($"\0{AccountName}\0{_options.AccountPassword}"));
+        // Bei EXTERNAL nennt der Client höchstens das Konto, "+" heißt: das zum Zertifikat gehörende.
+        var secret = !UsesExternal ? Convert.ToBase64String(Encoding.UTF8.GetBytes($"\0{AccountName}\0{_options.AccountPassword}"))
+            : _options.Account.Length > 0 ? Convert.ToBase64String(Encoding.UTF8.GetBytes(_options.Account)) : "+";
         for (var i = 0; i < secret.Length; i += SaslChunk) await SendAsync($"AUTHENTICATE {secret.Substring(i, Math.Min(SaslChunk, secret.Length - i))}", true);
         // Ein voller letzter Block hieße sonst, dass noch etwas folgt.
-        if (secret.Length % SaslChunk == 0) await SendAsync("AUTHENTICATE +", true);
+        if (secret != "+" && secret.Length % SaslChunk == 0) await SendAsync("AUTHENTICATE +", true);
     }
 
     /// <returns>Ob die Zeile zur Anmeldung gehört und damit erledigt ist.</returns>

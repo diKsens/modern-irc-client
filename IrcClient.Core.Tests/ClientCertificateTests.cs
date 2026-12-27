@@ -44,6 +44,51 @@ public class ClientCertificateTests
         finally { Directory.Delete(folder, true); }
     }
 
+    [Theory]
+    [InlineData(":b PAIRED anna libera anna_|:b PAIRED anna", true)]
+    [InlineData(":b 464 * :falsch", false)]
+    [InlineData(":b 421 * PAIR :Unknown command", false)]
+    public async Task Pairs_with_a_bouncer(string answer, bool works)
+    {
+        var folder = Directory.CreateTempSubdirectory("pair").FullName;
+        try
+        {
+            var path = Path.Combine(folder, "client.pem");
+            ClientCertificate.Create(path);
+            using var serverCertificate = ClientCertificate.Load(path);
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var server = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                using var tls = new SslStream(client.GetStream());
+                await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
+                {
+                    ServerCertificate = serverCertificate,
+                    ClientCertificateRequired = true,
+                    RemoteCertificateValidationCallback = (_, _, _, _) => true,
+                });
+                using var reader = new StreamReader(tls);
+                var sent = await reader.ReadLineAsync();
+                await tls.WriteAsync(System.Text.Encoding.UTF8.GetBytes(answer.Replace("|", "\r\n") + "\r\n"));
+                await tls.FlushAsync();
+                await reader.ReadLineAsync(); // Offen halten, bis der Client auflegt.
+                return sent;
+            });
+
+            var pairing = BouncerPairing.PairAsync("127.0.0.1", ((IPEndPoint)listener.LocalEndpoint).Port, " ABCDE-FGHJK ", path, "Laptop", (_, _, _, _) => true, CancellationToken.None);
+            if (works)
+            {
+                var result = await pairing;
+                Assert.Equal("anna", result.User);
+                Assert.Equal(new PairedNetwork("libera", "anna_"), result.Networks.Single());
+            }
+            else await Assert.ThrowsAsync<IOException>(() => pairing);
+            Assert.Equal("PAIR ABCDE-FGHJK :Laptop", await server.WaitAsync(TimeSpan.FromSeconds(10)));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
     [Fact]
     public void Missing_file_is_reported() => Assert.Throws<IOException>(() => ClientCertificate.Load("/gibt/es/nicht.pem"));
 }

@@ -9,6 +9,8 @@ public sealed partial class IrcSession
     private const string ReadModule = "*modernirc";
     /// <summary>Unter diesem Namen meldet sich ZNC bei der Aushandlung.</summary>
     private const string ZncName = "irc.znc.in";
+    /// <summary>Ein Bouncer, der dieselben Befehle wie das Modul selbst versteht.</summary>
+    private const string CompatibleBouncer = "modern-irc-bouncer";
 
     private bool _isZnc, _hasReadModule;
     /// <summary>Die Uhr des Bouncers minus die eigene.</summary>

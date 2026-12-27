@@ -16,6 +16,8 @@
 
 Under "Networks" you can identify with your own certificate per network (CertFP, TLS only). The client creates it when you turn it on and shows the fingerprint to register with the server, NickServ or your bouncer. The key is stored without a password in the client's `zertifikate` folder and is not part of backups. A new computer gets a new certificate.
 
+If your bouncer supports pairing, "Networks" > "Pair with a bouncer" and its one-time code are enough. The client creates the certificate and adds the networks, no password needed.
+
 ## Passwords
 
 - The client only saves passwords if you enable it for a network, and then in the system's password store: Credential Manager on Windows, the keyring on Linux (libsecret with GNOME Keyring or KWallet). They are never in the settings or in backups. Without such a store, saving is not available.
