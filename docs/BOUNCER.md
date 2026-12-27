@@ -53,3 +53,14 @@ docker compose up -d
 ```
 
 Danach wie oben `modpython` und je Netz `modernirc` laden. Der Container nutzt das Netzwerk des Rechners, damit ZNC dessen Adressen als Vhost verwenden kann (`/msg *status SetBindHost <Adresse>`).
+
+## Eigenen Bouncer verwalten
+
+Beim [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer) öffnet ein Rechtsklick auf das Netz in der Seitenleiste „Bouncer verwalten …“:
+
+- **Netze:** hinzufügen, ändern, entfernen, neu verbinden, Ersatzserver, Channels, Auto-OP und Abwesenheit. Gespeicherte Passwörter werden nie angezeigt, nur ersetzt oder gelöscht.
+- **Geräte:** gekoppelte Geräte ansehen, sperren und Codes für neue erzeugen.
+- **Dateien:** von wem der Bouncer Dateien annimmt, während kein Gerät verbunden ist.
+- **Skripte:** Stand der Skripte auf dem Bouncer und neu laden.
+
+Jedes angemeldete Gerät darf den Bouncer verwalten.

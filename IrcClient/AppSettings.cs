@@ -42,6 +42,16 @@ public sealed class NetworkSettings
     public static string? CheckNick(string nick) => nick.Length == 0 ? T("Gib einen Nick ein.") : nick.Any(char.IsWhiteSpace) || char.IsDigit(nick[0]) || nick[0] is '-' or ':' or '#'
         ? T("Der Nick darf keine Leerzeichen enthalten und nicht mit Ziffer, - : oder # beginnen.") : null;
 
+    /// <summary>
+    /// Bei einem Bouncer unterscheidet erst "nutzer/netz" die Einträge, die alle dieselbe Adresse haben.
+    /// </summary>
+    /// <returns>"nutzer/netz" aus Konto oder Serverpasswort, sonst leer.</returns>
+    public static string BouncerLogin(string account, string? serverPassword = null)
+    {
+        var login = account.Contains('/') ? account : serverPassword?.Split(':')[0] ?? "";
+        return login.Contains('/') ? login.Split('@')[0].ToLowerInvariant() : "";
+    }
+
     /// <summary>Kopiert über JSON, damit kein neues Feld vergessen wird.</summary>
     public NetworkSettings Copy() => JsonSerializer.Deserialize<NetworkSettings>(JsonSerializer.Serialize(this))!;
 

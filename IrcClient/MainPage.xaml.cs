@@ -211,7 +211,8 @@ public sealed partial class MainPage : Page, IChatHost
 
         // Der Dialog ersetzt die Einträge durch bearbeitete Kopien, laufende Sitzungen sollen sie weiter pflegen.
         foreach (var (session, (old, options)) in _networks.ToList())
-            if (_settings.Networks.FirstOrDefault(n => n.Host == old.Host && n.Port == old.Port) is { } current)
+            if (_settings.Networks.Where(n => n.Host == old.Host && n.Port == old.Port && NetworkSettings.BouncerLogin(n.Account) == NetworkSettings.BouncerLogin(old.Account))
+                    .OrderByDescending(n => n.Name == old.Name).FirstOrDefault() is { } current)
             {
                 _networks[session] = (current, options);
                 session.UpdateRules(current.Account, current.Rules ?? []);
@@ -231,7 +232,9 @@ public sealed partial class MainPage : Page, IChatHost
 
     private async void Connect(NetworkSettings network, IrcSessionOptions options)
     {
-        var existing = _sessions.FirstOrDefault(s => _networks[s].Network is { } n && n.Host == network.Host && n.Port == network.Port);
+        var login = NetworkSettings.BouncerLogin(options.Account, options.ServerPassword);
+        var existing = _sessions.FirstOrDefault(s => _networks[s] is var (n, o) && n.Host == network.Host && n.Port == network.Port
+            && NetworkSettings.BouncerLogin(o.Account, o.ServerPassword) == login);
         if (existing is { State: not SessionState.Disconnected })
         {
             Show(existing.Status);
@@ -923,6 +926,7 @@ public sealed partial class MainPage : Page, IChatHost
         switch (conversation.Kind)
         {
             case ConversationKind.Status:
+                if (session.HasBouncerAdmin) Ui.AddItem(menu, T("Bouncer verwalten …"), () => ManageBouncer(session));
                 if (session.State == SessionState.Disconnected && _networks[session] is var (network, options))
                     Ui.AddItem(menu, T("Neu verbinden"), () => Connect(network, options));
                 else Ui.AddItem(menu, T("Trennen"), async () => await session.QuitAsync());
@@ -1020,6 +1024,28 @@ public sealed partial class MainPage : Page, IChatHost
         if (dialog.Guard is not { } guard || !_networks.TryGetValue(channel.Session, out entry)) return;
         entry.Network.Guards[key] = guard;
         _settings.Save();
+    }
+
+    private async void ManageBouncer(IrcSession session)
+    {
+        if (!_networks.TryGetValue(session, out var entry)) return;
+        var (network, options) = entry;
+        var login = NetworkSettings.BouncerLogin(options.Account);
+        // Neue Einträge gehen nur, wenn dieser sich mit Zertifikat anmeldet, wie nach dem Koppeln. Sonst fehlte ihnen das Passwort.
+        Action<string, string>? add = login.Length == 0 || !network.UseCertificate ? null : (name, nick) =>
+        {
+            var copy = network.Copy();
+            copy.Name = $"{name} ({network.Host})";
+            copy.Nick = nick;
+            copy.Account = $"{login.Split('/')[0]}/{name}";
+            (copy.Channels, copy.PasswordId, copy.Friends, copy.Attention, copy.Notes, copy.Guards) = ("", "", [], [], [], []);
+            if (_settings.Networks.Any(n => n.Host == copy.Host && n.Port == copy.Port && NetworkSettings.BouncerLogin(n.Account) == NetworkSettings.BouncerLogin(copy.Account))) return;
+            _settings.Networks.Add(copy);
+            _settings.Save();
+            Connect(copy, copy.ToOptions(accountPassword: options.AccountPassword));
+        };
+        var suffix = login.Length > 0 ? login[(login.IndexOf('/') + 1)..] : null;
+        await ShowAsync(new BouncerDialog(session, suffix, add));
     }
 
     private async void EditNote(IrcSession session, string nick)
