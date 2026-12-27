@@ -62,6 +62,19 @@ TEXTS = {
         "znc_note": "Verschlüsselte Nachrichten und Nachrichten an Dienste wie NickServ werden nicht gespeichert. Wer den Server verwaltet, kann die Archive aller Nutzer lesen.",
         "znc_link": "Anleitung zur Einrichtung",
         "znc_doc": "docs/BOUNCER.md",
+        "own_title": "Unser eigener Bouncer ist in Arbeit",
+        "own_lead": "Er geht über ZNC hinaus, bringt moderne Funktionen mit und macht die Einrichtung einfacher. Er ist noch in einem frühen Stand und wird später veröffentlicht. Das ist schon gebaut:",
+        "own": [
+            ("Geräte einfach koppeln", "Ein Einmal-Code statt Passwort: Der Client legt sein Zertifikat an und richtet die Netze selbst ein. Verlorene Geräte sperrst du einzeln."),
+            ("Nichts verpassen", "Jedes Gerät bekommt nachgeliefert, was es verpasst hat, und was du gelesen hast, gilt überall als gelesen."),
+            ("Archiv mit Suche", "Nachrichten bleiben auf deinem Server und lassen sich durchsuchen. Du bestimmst, wie lange, und kannst Channels ausnehmen."),
+            ("Dateien trotz CGNAT", "DCC läuft über den Bouncer. Dateien von erlaubten Nicks nimmt er auch an, wenn du offline bist."),
+            ("Vorschau über den Bouncer", "Webseiten sehen für die Linkvorschau die Adresse deines Servers statt deiner. Abschaltbar."),
+            ("Einstellungen überall gleich", "Themes, Channel-Ordner, Lesezeichen, Kürzel und die Liste der Vorschau-Seiten lassen sich zwischen Geräten abgleichen."),
+            ("Läuft ohne dich weiter", "Er meldet dich abwesend, holt deinen Nick zurück, schützt Channels vor Fluten, meldet sich bei Diensten an und führt deine Skripte aus."),
+            ("Auch für andere Clients", "Er spricht IRCv3 mit dem Netz und deinen Geräten und funktioniert auch mit anderen IRC-Clients. Manche Funktionen gibt es nur mit unserem."),
+            ("Selbst betrieben", "Er läuft auf deinem eigenen Server, mit Docker oder ohne."),
+        ],
         "features_title": "Was drin ist",
         "features": [
             ("Netze und Anmeldung", "Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, NickServ, Q und eigene Befehle nach dem Verbinden."),
@@ -71,7 +84,7 @@ TEXTS = {
             ("Skripte", "Python, JavaScript und das mIRC-Format."),
             ("Aussehen", "Fertige Themes, ein Theme-Editor mit Live-Vorschau, modernes Layout oder kompakt wie mIRC. Deutsch und Englisch."),
             ("Klassisches IRC", "Farben und Formatierung, DCC für Dateien und Direktchat, Channel-Suche, Moderation mit Bannliste und Flood-Schutz."),
-            ("Bouncer", "Arbeitet mit ZNC. Ein eigenes Modul hält den Lesestand auf allen Geräten gleich."),
+            ("Bouncer", "Arbeitet mit ZNC. Ein eigenes Modul hält den Lesestand auf allen Geräten gleich. Ein eigener Bouncer ist in Arbeit."),
             ("Deine Daten", "Einstellungen, Logs und Notizen bleiben auf deinem Rechner. Sicherung als ZIP, ohne Passwörter."),
         ],
     },
@@ -120,6 +133,19 @@ TEXTS = {
         "znc_note": "Encrypted messages and messages to services such as NickServ are not stored. Whoever runs the server can read every user's archive.",
         "znc_link": "Setup guide",
         "znc_doc": "docs/en/BOUNCER.md",
+        "own_title": "A bouncer of our own is in the works",
+        "own_lead": "It goes beyond ZNC, brings modern features and makes setup easier. It is still at an early stage and will be released later. This is already built:",
+        "own": [
+            ("Easy device pairing", "A one-time code instead of a password: the client creates its certificate and sets up the networks itself. Lock out lost devices one by one."),
+            ("Miss nothing", "Each device receives what it missed, and what you have read counts as read everywhere."),
+            ("Searchable archive", "Messages stay on your server and can be searched. You decide for how long and can leave channels out."),
+            ("Files despite CGNAT", "DCC goes through the bouncer. It also accepts files from allowed nicks while you are offline."),
+            ("Previews through the bouncer", "For link previews, websites see your server's address instead of yours. Can be switched off."),
+            ("Same settings everywhere", "Themes, channel folders, bookmarks, shortcuts and the list of preview sites can be synced between devices."),
+            ("Carries on without you", "It marks you away, reclaims your nick, protects channels against floods, logs in to services and runs your scripts."),
+            ("Works with other clients", "It speaks IRCv3 to the network and your devices and works with other IRC clients too. Some features need ours."),
+            ("Self-hosted", "It runs on your own server, with or without Docker."),
+        ],
         "features_title": "What's inside",
         "features": [
             ("Networks and login", "Several networks at once, TLS, automatic reconnect, SASL, NickServ, Q and your own commands on connect."),
@@ -129,7 +155,7 @@ TEXTS = {
             ("Scripting", "Python, JavaScript and the mIRC format."),
             ("Looks", "Ready-made themes, a theme editor with live preview, a modern layout or compact like mIRC. German and English."),
             ("Classic IRC", "Colors and formatting, DCC for files and direct chat, channel search, moderation with ban list and flood protection."),
-            ("Bouncers", "Works with ZNC. A module of our own keeps your read position in sync across devices."),
+            ("Bouncers", "Works with ZNC. A module of our own keeps your read position in sync across devices. A bouncer of our own is in the works."),
             ("Your data", "Settings, logs and notes stay on your computer. Backup as a ZIP file, without passwords."),
         ],
     },
@@ -207,6 +233,7 @@ def home(lang, t):
     sections[0] += f'<div class="shots">\n{examples}</div>\n'
     sections = "".join(section + "</section>\n" for section in sections)
     znc = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["znc"])
+    own = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["own"])
     features = "".join(f"<div><dt>{e(h)}</dt><dd>{e(p)}</dd></div>\n" for h, p in t["features"])
     body = f"""<header class="wrap top">
 <span class="brand"><img src="img/icon.png" width="28" height="28" alt="">{e(NAME)}</span>
@@ -227,6 +254,12 @@ def home(lang, t):
 {znc}</dl>
 <p>{e(t['znc_note'])}</p>
 <p><a href="{REPO}/blob/main/{t['znc_doc']}">{e(t['znc_link'])}</a></p>
+</section>
+<section class="wrap">
+<h2>{e(t['own_title'])}</h2>
+<p>{e(t['own_lead'])}</p>
+<dl>
+{own}</dl>
 </section>
 <section class="wrap">
 <h2>{e(t['features_title'])}</h2>
