@@ -12,6 +12,10 @@
 - Verschlüsselte Nachrichten stehen ohne die passende Einstellung nicht im Log und nicht im Text von Benachrichtigungen, und Vorschauen laden nur auf Klick. Vor einem Lesezeichen fragt der Client nach, weil es lesbar gespeichert wird. Skripte sehen den lesbaren Text.
 - Verfahren: Noise_XX_25519_ChaChaPoly_SHA256 mit [Noise.NET](https://github.com/Metalnem/noise) und libsodium, jede Verbindung bekommt neue Schlüssel. Noise.NET ist seit 2018 unverändert, und eine unabhängige Prüfung dieses Clients gab es bisher nicht. Der eigene Schlüssel liegt in `schluessel.json` im Einstellungsordner.
 
+## Client-Zertifikat
+
+Unter „Netze“ kannst du dich pro Netz mit einem eigenen Zertifikat ausweisen (CertFP, nur mit TLS). Der Client erzeugt es beim Einschalten und zeigt den Fingerabdruck, den du beim Server, bei NickServ oder beim Bouncer einträgst. Der Schlüssel liegt ohne Passwort im Ordner `zertifikate` des Clients und kommt nicht in Sicherungen. Auf einem neuen Rechner entsteht ein neues Zertifikat.
+
 ## Passwörter
 
 - Der Client speichert Passwörter nur, wenn du es für ein Netz einschaltest, und dann im Passwortspeicher des Systems: unter Windows in der Anmeldeinformationsverwaltung, unter Linux im Schlüsselbund (libsecret mit GNOME Keyring oder KWallet). In den Einstellungen und in Sicherungen stehen sie nie. Gibt es keinen solchen Speicher, geht das Speichern nicht.
