@@ -17,6 +17,18 @@ Antworten und Reaktionen schicken klassischen Clients nie zusätzliche Zeilen. E
 - Wer diesen Client nutzt, verrät eine Antwort oder eine Reaktion. Eine Reaktion fragt niemanden per `CTCP VERSION` ab, denn viele klassische Clients zeigen so eine Anfrage an. Wer noch nichts davon geschickt hat, sieht fremde Reaktionen deshalb nicht. Selbst abfragen kannst du jederzeit über „Version abfragen“ im Menü einer Person.
 - In den Einstellungen lässt sich beides abschalten.
 
+## IRCv3
+
+Beim Verbinden fragt der Client den Server, was er kann, und schaltet nur das ein. Ohne IRCv3 bleibt alles bei RFC 2812.
+
+- **Antworten und Reaktionen:** Antworten anderer IRCv3-Clients zeigen das Zitat, ihre Reaktionen stehen unter der Nachricht. Deine Antwort trägt zusätzlich das Antwort-Tag. Deine Reaktionen gehen wie bisher nur an die angesprochene Person.
+- **Tipp-Anzeige:** Wer gerade schreibt, steht über dem Eingabefeld. Dass du schreibst, sehen andere erst, wenn du es in den Einstellungen einschaltest.
+- **Nutzerliste:** Abwesende sind blasser, beim Überfahren steht das Benutzerkonto.
+- **Eigene Nachrichten:** Mit `echo-message` bekommen sie die Kennung des Servers, so können andere auf sie antworten und reagieren.
+- **Freunde:** Kann der Server `MONITOR`, meldet er sofort, wer kommt und geht.
+- **Verschlüsselung erzwingen (`sts`):** Verlangt ein Server TLS, baut der Client neu verschlüsselt auf und merkt sich das.
+- Außerdem: SASL, `server-time`, Bot-Kennzeichen, Einladungen für andere, lesbare Server-Meldungen (`FAIL`, `WARN`, `NOTE`).
+
 ## Mehrere Chats gleichzeitig
 
 - Strg+Klick in der Chatliste oder der Rechtsklick öffnet einen Chat neben dem aktuellen, bis zu vier nebeneinander. Jede Ansicht hat ihr eigenes Eingabefeld. Die Nutzerliste gehört zur Ansicht, in der du gerade arbeitest.

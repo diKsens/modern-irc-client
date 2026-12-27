@@ -35,7 +35,7 @@ The installed client updates itself. You can turn that off in the settings.
 - All RFC 2812 commands except `SERVICE` (`/help`)
 - English and German user interface
 
-The client does not fully support IRCv3 yet, but we are working on it. SASL and `server-time` are the start.
+The client uses the finished IRCv3 extensions as far as the server offers them (details in the [usage guide](docs/en/USAGE.md#ircv3)). Drafts such as `chathistory` and `read-marker` are still missing. Servers without IRCv3 work as before.
 
 ## Documentation
 
