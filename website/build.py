@@ -78,7 +78,7 @@ TEXTS = {
         "features_title": "Was drin ist",
         "features": [
             ("Netze und Anmeldung", "Mehrere Netze gleichzeitig, TLS, automatischer Reconnect, SASL, NickServ, Q und eigene Befehle nach dem Verbinden."),
-            ("IRCv3", "Noch nicht vollständig unterstützt, wir arbeiten daran. SASL und server-time sind der Anfang."),
+            ("IRCv3", "Der Client nutzt die fertigen Erweiterungen, soweit der Server sie anbietet, etwa SASL, server-time, Tipp-Anzeige sowie Antworten und Reaktionen aus anderen Clients. Entwürfe wie chathistory und read-marker fehlen im Client noch."),
             ("Übersicht", "Posteingang für Erwähnungen, eigene Channel-Ordner, geteilte Ansicht, Lesezeichen, Notizen und zusammengefasste Joins und Parts."),
             ("Vorschau und Teilen", "Bilder, Videos, Links und Code direkt im Chat. Du bestimmst, welche Seiten von selbst laden. Uploads gehen auf einen Server deiner Wahl (ShareX-Dateien)."),
             ("Skripte", "Python, JavaScript und das mIRC-Format."),
@@ -149,7 +149,7 @@ TEXTS = {
         "features_title": "What's inside",
         "features": [
             ("Networks and login", "Several networks at once, TLS, automatic reconnect, SASL, NickServ, Q and your own commands on connect."),
-            ("IRCv3", "Not fully supported yet, we are working on it. SASL and server-time are the start."),
+            ("IRCv3", "The client uses the ratified extensions as far as the server offers them, such as SASL, server-time, typing notices, and replies and reactions from other clients. Drafts like chathistory and read-marker are still missing in the client."),
             ("Staying on top", "An inbox for mentions, your own channel folders, split view, bookmarks, notes and summarized joins and parts."),
             ("Previews and sharing", "Images, videos, links and code right in the chat. You decide which sites load on their own. Uploads go to a server of your choice (ShareX files)."),
             ("Scripting", "Python, JavaScript and the mIRC format."),
