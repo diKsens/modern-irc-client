@@ -22,7 +22,7 @@ public sealed partial class MainPage
             .AppendLine($"{T("Erstellt")}: {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC")
             .AppendLine($"System: {RuntimeInformation.OSDescription}, {RuntimeInformation.OSArchitecture}, {RuntimeInformation.FrameworkDescription}")
             .AppendLine(T("Prozessoren: {0}, Speicher des Clients: {1} MB", Environment.ProcessorCount, Environment.WorkingSet >> 20))
-            .AppendLine(T("Fenster: {0}, Sprache: {1}, Theme: {2}", size, Texts.Language, theme))
+            .AppendLine(T("Fenster: {0}, Sprache: {1}, Theme: {2}", size, Texts.Language, T(theme)))
             .AppendLine(T("Skripte: {0}, abgeschaltet: {1}", _scripts.Files().Count, s.DisabledScripts.Count))
             .AppendLine()
             .AppendLine($"{T("Einstellungen")}:")
