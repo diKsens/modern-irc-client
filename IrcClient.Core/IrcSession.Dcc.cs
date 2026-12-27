@@ -41,22 +41,27 @@ public sealed partial class IrcSession
         if (!file.Exists) throw new ArgumentException(T("Die Datei {0} gibt es nicht.", path));
         if (file.Length == 0) throw new ArgumentException(T("Die Datei ist leer."));
         var transfer = new DccTransfer(this, nick, false, false, file.Name, file.Length) { Path = path, Token = NewToken(), Port = Dcc.Port };
-        await OfferAsync(transfer, $"SEND \"{DccOffer.SafeFileName(file.Name)}\"", $" {file.Length}", async (client, progress) =>
+        await OfferAsync(transfer, $"SEND \"{DccOffer.SafeFileName(file.Name)}\"", $" {file.Length}", async (stream, progress) =>
         {
             await using var source = File.OpenRead(path);
             source.Position = transfer.StartAt;
-            await DccFile.SendAsync(client.GetStream(), source, progress, transfer.Cancellation);
+            await DccFile.SendAsync(stream, source, progress, transfer.Cancellation);
         });
     }
 
     public Task OfferChatAsync(string nick)
     {
         var transfer = new DccTransfer(this, nick, false, true, "", 0) { Token = NewToken() };
-        return OfferAsync(transfer, "CHAT chat", "", (client, _) => RunChatAsync(transfer, client));
+        return OfferAsync(transfer, "CHAT chat", "", (stream, _) => RunChatAsync(transfer, stream));
     }
 
-    private async Task OfferAsync(DccTransfer transfer, string kind, string size, Func<TcpClient, IProgress<long>, Task> run)
+    private async Task OfferAsync(DccTransfer transfer, string kind, string size, Func<Stream, IProgress<long>, Task> run)
     {
+        if (_hasRelay)
+        {
+            OfferOverRelay(transfer, run);
+            return;
+        }
         TcpListener? listener = null;
         try
         {
@@ -81,9 +86,9 @@ public sealed partial class IrcSession
         transfer.Status = T("Warte auf {0}", transfer.Nick);
         _ = RunDccAsync(transfer, async ct =>
         {
-            if (listener is not null) return await AcceptPeerAsync(transfer, listener, ct);
+            if (listener is not null) return (await AcceptPeerAsync(transfer, listener, ct)).GetStream();
             var answer = await transfer.Answer.Task.WaitAsync(ct);
-            return await ConnectAsync(answer.Address, answer.Port, ct);
+            return (await ConnectAsync(answer.Address, answer.Port, ct)).GetStream();
         }, run);
     }
 
@@ -133,6 +138,11 @@ public sealed partial class IrcSession
 
     internal async Task AcceptDccAsync(DccTransfer transfer)
     {
+        if (transfer is { State: DccState.Offered, RelayOffer: { } id })
+        {
+            await AcceptOverRelayAsync(transfer, id);
+            return;
+        }
         if (transfer is not { State: DccState.Offered, Offer: { } offer }) return;
         transfer.State = DccState.Waiting;
         transfer.Status = T("Verbinde …");
@@ -140,40 +150,30 @@ public sealed partial class IrcSession
         await RunDccAsync(transfer, async ct =>
         {
             if (!offer.IsChat) transfer.StartAt = await PrepareDownloadAsync(transfer, offer, ct);
-            if (!offer.IsPassive) return await ConnectAsync(offer.Address, offer.Port, ct);
+            if (!offer.IsPassive) return (await ConnectAsync(offer.Address, offer.Port, ct)).GetStream();
 
             using var listener = Listen(Dcc.Port);
             var port = ((IPEndPoint)listener.LocalEndpoint).Port;
             var address = DccOffer.FormatAddress(await OwnAddressAsync());
             var what = offer.IsChat ? $"CHAT chat {address} {port}" : $"SEND \"{offer.FileName}\" {address} {port} {offer.Size}";
             await SendCtcpAsync(transfer.Nick, $"DCC {what} {offer.Token}");
-            return await AcceptPeerAsync(transfer, listener, ct);
-        }, (client, progress) => offer.IsChat ? RunChatAsync(transfer, client) : DownloadAsync(transfer, offer, client, progress));
+            return (await AcceptPeerAsync(transfer, listener, ct)).GetStream();
+        }, (stream, progress) => offer.IsChat ? RunChatAsync(transfer, stream) : DownloadAsync(transfer, stream, progress));
     }
 
     /// <summary>Sucht den Rest eines abgebrochenen Downloads und fragt den Absender, ob er dort weitermacht.</summary>
     /// <returns>Die Stelle, ab der der Absender sendet.</returns>
     private async Task<long> PrepareDownloadAsync(DccTransfer transfer, DccOffer offer, CancellationToken ct)
     {
-        Directory.CreateDirectory(Dcc.DownloadFolder);
-        // Unter einem Zwischennamen speichern, damit halbe Dateien nicht wie fertige aussehen.
-        // Er hängt von Netz, Absender und Größe ab, damit nur zusammenpasst, was zusammengehört.
-        var origin = $"{_options.Host}\n{Features.Fold(transfer.Nick)}\n{offer.Size}";
-        var key = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(origin)))[..12];
-        var partial = Path.Combine(Dcc.DownloadFolder, $"{offer.FileName}.{key}.teil");
-        // Dieselbe Datei läuft schon: nicht in dieselbe Zwischendatei schreiben.
-        if (Transfers.Any(t => t != transfer && t.IsActive && t.PartialPath == partial)) partial = Path.Combine(Dcc.DownloadFolder, $"{offer.FileName}.{Guid.NewGuid():N}.teil");
-        transfer.PartialPath = partial;
-
-        var existing = new FileInfo(partial);
-        if (!existing.Exists || existing.Length == 0 || existing.Length >= offer.Size) return 0;
+        var length = PreparePartial(transfer);
+        if (length == 0) return 0;
 
         transfer.Status = T("Frage nach Fortsetzung …");
-        await SendCtcpAsync(transfer.Nick, $"DCC RESUME \"{offer.FileName}\" {offer.Port} {existing.Length} {offer.Token}".TrimEnd());
+        await SendCtcpAsync(transfer.Nick, $"DCC RESUME \"{offer.FileName}\" {offer.Port} {length} {offer.Token}".TrimEnd());
         try
         {
             var position = await transfer.ResumeAnswer.Task.WaitAsync(ResumeWait, ct);
-            return position <= existing.Length ? position : throw new IOException(T("Der Absender will an einer falschen Stelle fortsetzen."));
+            return position <= length ? position : throw new IOException(T("Der Absender will an einer falschen Stelle fortsetzen."));
         }
         catch (TimeoutException)
         {
@@ -182,7 +182,25 @@ public sealed partial class IrcSession
         }
     }
 
-    private async Task DownloadAsync(DccTransfer transfer, DccOffer offer, TcpClient client, IProgress<long> progress)
+    /// <summary>Legt die Zwischendatei eines Downloads fest.</summary>
+    /// <returns>Wie viel davon schon da ist und fortgesetzt werden kann.</returns>
+    private long PreparePartial(DccTransfer transfer)
+    {
+        Directory.CreateDirectory(Dcc.DownloadFolder);
+        // Unter einem Zwischennamen speichern, damit halbe Dateien nicht wie fertige aussehen.
+        // Er hängt von Netz, Absender und Größe ab, damit nur zusammenpasst, was zusammengehört.
+        var origin = $"{_options.Host}\n{Features.Fold(transfer.Nick)}\n{transfer.Size}";
+        var key = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(origin)))[..12];
+        var partial = Path.Combine(Dcc.DownloadFolder, $"{transfer.FileName}.{key}.teil");
+        // Dieselbe Datei läuft schon: nicht in dieselbe Zwischendatei schreiben.
+        if (Transfers.Any(t => t != transfer && t.IsActive && t.PartialPath == partial)) partial = Path.Combine(Dcc.DownloadFolder, $"{transfer.FileName}.{Guid.NewGuid():N}.teil");
+        transfer.PartialPath = partial;
+
+        var existing = new FileInfo(partial);
+        return existing.Exists && existing.Length < transfer.Size ? existing.Length : 0;
+    }
+
+    private async Task DownloadAsync(DccTransfer transfer, Stream stream, IProgress<long> progress)
     {
         var partial = transfer.PartialPath;
         using var receiving = CancellationTokenSource.CreateLinkedTokenSource(transfer.Cancellation);
@@ -194,10 +212,10 @@ public sealed partial class IrcSession
                 target.SetLength(transfer.StartAt);
                 target.Position = transfer.StartAt;
                 transfer.Position = transfer.StartAt;
-                await DccFile.ReceiveAsync(client.GetStream(), target, offer.Size, progress, receiving.Token);
+                await DccFile.ReceiveAsync(stream, target, transfer.Size, progress, receiving.Token);
             }
             MarkAsDownloaded(partial);
-            transfer.Path = MoveToFreeName(partial, Path.Combine(Dcc.DownloadFolder, offer.FileName));
+            transfer.Path = MoveToFreeName(partial, Path.Combine(Dcc.DownloadFolder, transfer.FileName));
         }
         catch
         {
@@ -222,20 +240,20 @@ public sealed partial class IrcSession
 
     // ---- Gemeinsam ----
 
-    private async Task RunDccAsync(DccTransfer transfer, Func<CancellationToken, Task<TcpClient>> connect, Func<TcpClient, IProgress<long>, Task> run)
+    private async Task RunDccAsync(DccTransfer transfer, Func<CancellationToken, Task<Stream>> connect, Func<Stream, IProgress<long>, Task> run)
     {
         try
         {
             using var wait = CancellationTokenSource.CreateLinkedTokenSource(transfer.Cancellation);
             wait.CancelAfter(DccWait);
-            TcpClient client;
-            try { client = await connect(wait.Token); }
+            Stream stream;
+            try { stream = await connect(wait.Token); }
             catch (OperationCanceledException) when (!transfer.Cancellation.IsCancellationRequested)
             {
                 throw new TimeoutException(T("{0} hat nicht reagiert.", transfer.Nick));
             }
 
-            using (client)
+            using (stream)
             {
                 transfer.State = DccState.Running;
                 transfer.Status = transfer.StartAt > 0 ? T("Läuft, fortgesetzt") : T("Läuft");
@@ -247,7 +265,7 @@ public sealed partial class IrcSession
                     last = Environment.TickCount64;
                     transfer.Position = position;
                 });
-                await run(client, progress);
+                await run(stream, progress);
             }
             FinishDcc(transfer, DccState.Done, transfer.IsChat ? T("Beendet") : transfer.IsIncoming ? T("Gespeichert als {0}", Path.GetFileName(transfer.Path)) : T("Gesendet"));
         }
@@ -271,14 +289,16 @@ public sealed partial class IrcSession
         if (!transfer.IsChat) Info(Status, T("DCC {0} {1}: {2}: {3}", (transfer.IsIncoming ? T("von") : T("an")), transfer.Nick, transfer.FileName, status));
     }
 
-    private async Task RunChatAsync(DccTransfer transfer, TcpClient client)
+    private async Task RunChatAsync(DccTransfer transfer, Stream stream)
     {
-        using var chat = new DccChat(client);
+        using var chat = new DccChat(stream);
         var name = "=" + transfer.Nick; // Wie in mIRC, kann mit keinem echten Nick verwechselt werden.
         var window = Conversations.FirstOrDefault(c => c.Kind == ConversationKind.DccChat && Features.Same(c.Name, name)) ?? Create(ConversationKind.DccChat, name);
         window.Chat?.Dispose();
         window.Chat = chat;
-        Info(window, T("DCC-Chat mit {0} ist offen. Die Verbindung läuft direkt und ist nicht verschlüsselt.", transfer.Nick));
+        Info(window, _hasRelay
+            ? T("DCC-Chat mit {0} ist offen. Er läuft über den Bouncer, zur Gegenseite unverschlüsselt.", transfer.Nick)
+            : T("DCC-Chat mit {0} ist offen. Die Verbindung läuft direkt und ist nicht verschlüsselt.", transfer.Nick));
         ActivationRequested?.Invoke(window);
         try
         {

@@ -1090,5 +1090,8 @@
   "Kürzel für {0}: {1}": "Shortcut for {0}: {1}",
   "Taste drücken …": "Press a key …",
   "{0} war belegt und ist jetzt frei bei: {1}": "{0} was taken and has been removed from: {1}",
-  "Ein Befehl hat noch kein Kürzel. Belege eins oder entferne die Zeile.": "A command has no shortcut yet. Assign one or remove the row."
+  "Ein Befehl hat noch kein Kürzel. Belege eins oder entferne die Zeile.": "A command has no shortcut yet. Assign one or remove the row.",
+  "DCC-Chat mit {0} ist offen. Er läuft über den Bouncer, zur Gegenseite unverschlüsselt.": "DCC chat with {0} is open. It runs through the bouncer and is unencrypted towards the other side.",
+  "Die Verbindung zum Bouncer ist getrennt.": "The connection to the bouncer was lost.",
+  "Die Verbindung von {0} gehört nicht erkennbar zu {1}.": "The connection from {0} does not recognizably belong to {1}."
 }
