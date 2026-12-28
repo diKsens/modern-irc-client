@@ -154,6 +154,42 @@ public sealed class LinkPreviewTests : IDisposable
         using (var relay = guarded.Relay(new(_base + "film.mp4"))) Assert.Equal(HttpStatusCode.BadGateway, (await http.GetAsync(relay.Address)).StatusCode);
     }
 
+    [Fact]
+    public async Task Https_over_an_encrypted_tunnel_is_still_encrypted_to_the_site()
+    {
+        using var key = System.Security.Cryptography.RSA.Create(2048);
+        using var own = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=localhost", key,
+                System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1)
+            .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+        // Windows kann mit dem flüchtigen Schlüssel kein TLS anbieten.
+        using var certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12(
+            own.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12), null);
+        using var bouncer = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        bouncer.Start();
+        var first = new TaskCompletionSource<int>();
+        var server = Task.Run(async () =>
+        {
+            using var peer = await bouncer.AcceptTcpClientAsync();
+            await using var tls = new System.Net.Security.SslStream(peer.GetStream());
+            await tls.AuthenticateAsServerAsync(certificate);
+            var one = new byte[1];
+            await tls.ReadExactlyAsync(one);
+            first.SetResult(one[0]);
+        });
+        using var loader = new LinkPreviewLoader(route: () => async (_, _, ct) =>
+        {
+            var tcp = new System.Net.Sockets.TcpClient();
+            await tcp.ConnectAsync((IPEndPoint)bouncer.LocalEndpoint, ct);
+            var tls = new System.Net.Security.SslStream(tcp.GetStream(), false, (_, _, _, _) => true);
+            await tls.AuthenticateAsClientAsync("localhost");
+            return tls;
+        });
+        var load = loader.LoadAsync(new Uri("https://example.org/seite"));
+        Assert.Equal(0x16, await first.Task.WaitAsync(TimeSpan.FromSeconds(10))); // TLS-Handshake, keine Anfrage im Klartext.
+        await server;
+        await load;
+    }
+
     [Theory]
     [InlineData("8.8.8.8", true)]
     [InlineData("10.1.2.3", false)]

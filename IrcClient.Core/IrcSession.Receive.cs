@@ -248,7 +248,8 @@ public sealed partial class IrcSession
             var conversation = isChannel ? Find(target) : Find(partner) ?? Create(ConversationKind.Query, partner);
             // An einen Dienst schreibt nur der Nutzer selbst, auch wenn er inzwischen anders heißt.
             if (!isChannel && !IsMe(target) && IsService(target)) content = Redact(content);
-            var mention = kind != LineKind.Notice && isChannel && !isOwn && IsMentioned(content);
+            // HistServ (Ergo) erzählt im Verlauf, wer kam und ging, auch mit dem eigenen Nick. Das ist keine Erwähnung.
+            var mention = kind != LineKind.Notice && isChannel && !isOwn && !Features.Same(nick, "HistServ") && IsMentioned(content);
             if (conversation is null) return;
             if (ShowReplies && Embedded.ParseReply(content) is not null) _usesThisClient.Add(Features.Fold(nick));
             var line = new ChatLine(isOwn && kind == LineKind.Message ? LineKind.OwnMessage : kind, nick, content, mention) { Time = time, IsReplayed = isReplayed, IsBot = m.Tags.ContainsKey("bot"), MessageId = m.Tag("msgid"), ServerTime = m.Time };

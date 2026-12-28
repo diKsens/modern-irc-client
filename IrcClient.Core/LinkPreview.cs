@@ -84,7 +84,7 @@ public sealed partial class LinkPreviewLoader : IDisposable
         handler.ConnectCallback = async (context, ct) =>
         {
             // Über den Bouncer: Er löst den Namen auf und prüft die Adresse. Schlägt das fehl, wird nicht direkt verbunden.
-            if (route?.Invoke() is { } tunnel) return await tunnel(context.DnsEndPoint.Host, context.DnsEndPoint.Port, ct);
+            if (route?.Invoke() is { } tunnel) return new TunnelStream(await tunnel(context.DnsEndPoint.Host, context.DnsEndPoint.Port, ct));
 
             var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, ct);
             var allowed = addresses.Where(a => allowPrivate || IsPublic(a)).ToArray();
@@ -104,6 +104,36 @@ public sealed partial class LinkPreviewLoader : IDisposable
         _http = new HttpClient(handler) { Timeout = Timeout };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; ModernIrcClient)");
         _http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("de,en;q=0.7");
+    }
+
+    /// <summary>
+    /// Verdeckt, dass die Leitung zum Bouncer selbst verschlüsselt ist. Bekommt <see cref="SocketsHttpHandler"/> einen
+    /// <see cref="System.Net.Security.SslStream"/>, hält er die Verbindung für schon gesichert und baut bei https kein
+    /// TLS zur Webseite mehr auf.
+    /// </summary>
+    private sealed class TunnelStream(Stream inner) : Stream
+    {
+        public override bool CanRead => inner.CanRead;
+        public override bool CanWrite => inner.CanWrite;
+        public override bool CanSeek => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default) => inner.ReadAsync(buffer, ct);
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => inner.ReadAsync(buffer, offset, count, ct);
+        public override void Write(byte[] buffer, int offset, int count) => inner.Write(buffer, offset, count);
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken ct = default) => inner.WriteAsync(buffer, ct);
+        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken ct) => inner.WriteAsync(buffer, offset, count, ct);
+        public override void Flush() => inner.Flush();
+        public override Task FlushAsync(CancellationToken ct) => inner.FlushAsync(ct);
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) inner.Dispose();
+            base.Dispose(disposing);
+        }
     }
 
     /// <summary>Der erste Link einer Nachricht, zu dem eine Vorschau sinnvoll ist.</summary>
