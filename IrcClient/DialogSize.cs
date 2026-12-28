@@ -1,3 +1,5 @@
+using Microsoft.UI.Xaml.Media;
+
 namespace IrcClient;
 
 /// <summary>Kurze Rückfragen und Eingaben, die nicht die Breite der anderen Fenster brauchen.</summary>
@@ -15,12 +17,16 @@ public static class DialogSize
 {
     public static double Width(double client) => Math.Max(client * 0.75, Math.Min(640, client - 24));
 
-    /// <summary>Höhe der Fenster mit Liste oder Editor: in großen Clients etwa drei Viertel, in niedrigen fast alles.</summary>
-    public static double TallHeight(double client) => Math.Max(160, Math.Max(client * 0.8 - 200, Math.Min(560, client - 230)));
+    /// <summary>
+    /// Höhe des Inhalts der Fenster mit Liste oder Editor. Mit Titel und Knöpfen (etwa 180) ist das Fenster in großen Clients
+    /// drei Viertel so hoch wie der Client, in niedrigen füllt es ihn fast.
+    /// </summary>
+    public static double TallHeight(double client) => Math.Max(160, Math.Max(client * 0.75 - 180, Math.Min(560, client - 230)));
 
     /// <summary>Vor dem Anzeigen aufrufen. Die Rückgabe nach dem Schließen ausführen.</summary>
     public static Action Apply(ContentDialog dialog, XamlRoot root)
     {
+        CompactButtons(dialog);
         if (dialog is ISmallDialog || dialog.Content is not FrameworkElement content || content is TextBlock) return () => { };
         dialog.Resources["ContentDialogMaxWidth"] = 10000d; // Die Breite gibt der Inhalt vor.
         dialog.Resources["ContentDialogMaxHeight"] = 10000d; // Sonst ist bei 756 Schluss, auch in hohen Fenstern.
@@ -37,6 +43,27 @@ public static class DialogSize
         Resize();
         root.Changed += OnChanged;
         return () => root.Changed -= OnChanged;
+    }
+
+    /// <summary>Die Knöpfe unten stehen rechts und sind nur so breit wie nötig, statt sich über die ganze Breite zu ziehen.</summary>
+    private static void CompactButtons(ContentDialog dialog) => dialog.Opened += (sender, _) =>
+    {
+        // Die Spalten der Knopfreihe teilen sich die Breite. Steht die Reihe rechts, sind sie so breit wie der längste Knopf.
+        if (Find(sender, "CommandSpace") is not { } row) return;
+        row.HorizontalAlignment = HorizontalAlignment.Right;
+        foreach (var name in (string[])["PrimaryButton", "SecondaryButton", "CloseButton"])
+            if (Find(row, name) is { } button) button.MinWidth = 130;
+    };
+
+    private static FrameworkElement? Find(DependencyObject parent, string name)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is FrameworkElement element && element.Name == name) return element;
+            if (Find(child, name) is { } found) return found;
+        }
+        return null;
     }
 
     /// <summary>Dieselbe Breite für Einblendungen, die keine Dialoge sind.</summary>
