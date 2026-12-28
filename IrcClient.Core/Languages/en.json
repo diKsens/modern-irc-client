@@ -485,7 +485,7 @@
   "Einmal-Code": "One-time code",
   "Koppeln": "Pair",
   "Gib Adresse, Port und Code ein.": "Enter address, port and code.",
-  "Beim Bouncer ist noch kein Netz eingerichtet.": "No network is set up on the bouncer yet.",
+  "Beim Bouncer ist noch kein Netz eingerichtet. Verbinde dich und lege es unter „Bouncer verwalten“ an.": "No network is set up on the bouncer yet. Connect and add it under “Manage bouncer”.",
   "Das Client-Zertifikat lässt sich nicht laden: {0}": "Could not load the client certificate: {0}",
   "Mit Client-Zertifikat ausweisen (CertFP, nur mit TLS)": "Identify with a client certificate (CertFP, TLS only)",
   "Fingerabdruck (SHA-256)": "Fingerprint (SHA-256)",

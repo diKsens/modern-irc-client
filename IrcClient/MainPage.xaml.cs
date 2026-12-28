@@ -1080,7 +1080,27 @@ public sealed partial class MainPage : Page, IChatHost
         var suffix = login.Length > 0 ? login[(login.IndexOf('/') + 1)..] : null;
         Action<string, string?>? move = login.Length == 0 ? null : (name, newName) =>
             MoveBouncerEntries(network.Host, network.Port, login.Split('/')[0], name, newName);
-        await ShowAsync(new BouncerDialog(session, suffix, add, move));
+        // Ein Eintrag ohne Netz im Konto (nach dem Koppeln vor dem ersten Netz) bekommt es dazu.
+        Action<string, string>? first = login.Length > 0 ? null : (name, nick) => EnterFirstNetwork(session, name, nick);
+        await ShowAsync(new BouncerDialog(session, suffix, add, move, first));
+    }
+
+    private async void EnterFirstNetwork(IrcSession session, string name, string nick)
+    {
+        if (!_networks.TryGetValue(session, out var connected)) return;
+        var (network, options) = connected;
+        var account = options.Account;
+        bool Matches(NetworkSettings n) => n.Host == network.Host && n.Port == network.Port && n.Account == network.Account;
+        await RemoveSessionAsync(session);
+        var entry = _settings.Networks.FirstOrDefault(Matches) ?? network;
+        // Meldet sich der Eintrag mit einem Serverpasswort an, findet der Bouncer das einzige Netz auch so.
+        if (account.Length > 0)
+        {
+            if (entry.Name == $"Bouncer ({entry.Host})") entry.Name = $"{name} ({entry.Host})";
+            (entry.Account, entry.Nick) = ($"{account}/{name}", nick);
+            _settings.Save();
+        }
+        Connect(entry, entry.ToOptions(options.ServerPassword, options.AccountPassword));
     }
 
     /// <summary>Ein Netz wurde beim Bouncer umbenannt oder entfernt: Einträge und Verbindungen im Client ziehen nach.</summary>

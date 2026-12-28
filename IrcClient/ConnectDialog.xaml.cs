@@ -182,10 +182,21 @@ public sealed partial class ConnectDialog : ContentDialog
                 _entries.Add(entry);
                 first ??= entry;
             }
+            // Noch ohne Netz: ein Eintrag nur mit dem Nutzer, das erste Netz entsteht dann unter „Bouncer verwalten“.
+            if (first is null)
+            {
+                first = MakeEntry(new NetworkSettings
+                {
+                    Name = $"Bouncer ({host})", Host = host, Port = port, UseTls = true,
+                    Nick = NetworkSettings.CheckNick(pairing.User) is null ? pairing.User : "user",
+                    Account = pairing.User, UseSasl = true, UseCertificate = true, Certificate = certificate, Rules = [],
+                });
+                _entries.Add(first);
+                ShowError(T("Beim Bouncer ist noch kein Netz eingerichtet. Verbinde dich und lege es unter „Bouncer verwalten“ an."));
+            }
             PairCodeBox.Text = "";
             PairFlyout.Hide();
-            if (first is not null) NetworksView.SelectedItem = first;
-            else ShowError(T("Beim Bouncer ist noch kein Netz eingerichtet."));
+            NetworksView.SelectedItem = first;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowPairError(ex.Message); }
         finally
