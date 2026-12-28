@@ -18,7 +18,7 @@ public sealed class NetworkEntry(NetworkSettings network) : Observable
     public bool SavesPasswords { get; set; } = network.PasswordId.Length > 0;
 }
 
-public sealed partial class ConnectDialog : ContentDialog, ITallDialog
+public sealed partial class ConnectDialog : ContentDialog, IPagedDialog
 {
     private readonly AppSettings _settings;
     private readonly ObservableCollection<NetworkEntry> _entries = [];
@@ -26,6 +26,12 @@ public sealed partial class ConnectDialog : ContentDialog, ITallDialog
     private readonly HashSet<NetworkEntry> _acceptsPlainPassword = [];
     private bool _acceptsLeftovers;
     private bool _isSaving;
+
+    /// <summary>Nur eine Seite: So wird das Fenster so hoch wie das Formular, nicht höher.</summary>
+    public IReadOnlyList<FrameworkElement> PageList => [(FrameworkElement)Content];
+
+    // Längere Teile des Formulars erreicht man mit der Bildlaufleiste.
+    public event Action? PagesChanged { add { } remove { } }
 
     public ConnectDialog(AppSettings settings)
     {

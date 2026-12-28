@@ -23,7 +23,26 @@
       <Button Grid.Column="1" Content="{local:T Text='Hinzufügen'}" Click="OnAdd" />
     </Grid>
     <Border Grid.Row="2" Style="{StaticResource Card}" Padding="4">
-    <ListView x:Name="EntriesView" SelectionMode="None">
+    <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <!-- Die Ränder rechts und links sind die der Zeilen darunter. -->
+    <Grid ColumnSpacing="8" Padding="16,4,12,4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="90" />
+        <ColumnDefinition Width="90" />
+        <ColumnDefinition Width="100" />
+        <ColumnDefinition Width="44" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{local:T Text='Seite'}" Style="{StaticResource CardTitle}" />
+      <TextBlock Grid.Column="1" Text="{local:T Text='Bilder'}" HorizontalAlignment="Center" Style="{StaticResource CardTitle}" />
+      <TextBlock Grid.Column="2" Text="{local:T Text='Videos'}" HorizontalAlignment="Center" Style="{StaticResource CardTitle}" />
+      <TextBlock Grid.Column="3" Text="{local:T Text='Webseiten'}" HorizontalAlignment="Center" Style="{StaticResource CardTitle}" />
+    </Grid>
+    <ListView Grid.Row="1" x:Name="EntriesView" SelectionMode="None">
       <ListView.ItemContainerStyle>
         <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -34,15 +53,15 @@
           <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="90" />
+              <ColumnDefinition Width="90" />
+              <ColumnDefinition Width="100" />
+              <ColumnDefinition Width="44" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="{x:Bind Host}" FontWeight="{x:Bind Weight}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Host}" />
-            <CheckBox Grid.Column="1" Content="{local:T Text='Bilder'}" MinWidth="76" IsChecked="{x:Bind Images, Mode=TwoWay}" />
-            <CheckBox Grid.Column="2" Content="{local:T Text='Videos'}" MinWidth="80" IsChecked="{x:Bind Videos, Mode=TwoWay}" />
-            <CheckBox Grid.Column="3" Content="{local:T Text='Webseiten'}" MinWidth="100" IsChecked="{x:Bind Pages, Mode=TwoWay}" />
+            <CheckBox Grid.Column="1" AutomationProperties.Name="{local:T Text='Bilder'}" MinWidth="0" HorizontalAlignment="Center" IsChecked="{x:Bind Images, Mode=TwoWay}" />
+            <CheckBox Grid.Column="2" AutomationProperties.Name="{local:T Text='Videos'}" MinWidth="0" HorizontalAlignment="Center" IsChecked="{x:Bind Videos, Mode=TwoWay}" />
+            <CheckBox Grid.Column="3" AutomationProperties.Name="{local:T Text='Webseiten'}" MinWidth="0" HorizontalAlignment="Center" IsChecked="{x:Bind Pages, Mode=TwoWay}" />
             <Button Grid.Column="4" Click="OnRemove" Padding="8,4" ToolTipService.ToolTip="{local:T Text='Entfernen'}" AutomationProperties.Name="{local:T Text='Entfernen'}">
               <SymbolIcon Symbol="Delete" />
             </Button>
@@ -50,6 +69,7 @@
         </DataTemplate>
       </ListView.ItemTemplate>
     </ListView>
+    </Grid>
     </Border>
     <ScrollViewer Grid.Row="3" MaxHeight="110">
       <TextBlock x:Name="Hint" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
