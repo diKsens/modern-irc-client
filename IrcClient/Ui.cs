@@ -202,7 +202,7 @@ public static class Ui
     /// <param name="types">Endungen mit Punkt oder * für alle.</param>
     public static async Task<string?> PickFileAsync(params string[] types)
     {
-        var picker = new Windows.Storage.Pickers.FileOpenPicker();
+        var picker = new Windows.Storage.Pickers.FileOpenPicker { CommitButtonText = T("Öffnen") };
         foreach (var type in types) picker.FileTypeFilter.Add(type);
         if (Application.Current is App { MainWindow: { } main }) WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(main));
         return (await picker.PickSingleFileAsync())?.Path;
