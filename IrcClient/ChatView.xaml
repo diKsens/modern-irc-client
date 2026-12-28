@@ -98,7 +98,7 @@
       </Grid.ColumnDefinitions>
       <ContentPresenter x:Name="StartPresenter" VerticalAlignment="Top" />
       <StackPanel x:Name="TitlePanel" Grid.Column="1" VerticalAlignment="Center">
-        <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="TitleText" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
         <TextBlock x:Name="TopicText" FontSize="13" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
       </StackPanel>
@@ -129,9 +129,11 @@
       </Grid>
     </Grid>
 
+    <Border Height="1" VerticalAlignment="Bottom" Margin="-12,0,-12,-5" Background="{x:Bind local:Ui.LineBrush}" />
+
     <!-- ItemsRepeater statt ListView: ListView.ScrollIntoView baut bei langen Verläufen alle Zeilen auf und friert ein. -->
     <Grid x:Name="ChatArea" Grid.Row="1" Background="Transparent" PointerExited="OnChatAreaExited">
-    <ScrollViewer x:Name="ChatScroller" ViewChanged="OnChatViewChanged" SizeChanged="OnChatSizeChanged">
+    <ScrollViewer x:Name="ChatScroller" VerticalAlignment="Bottom" ViewChanged="OnChatViewChanged" SizeChanged="OnChatSizeChanged">
       <ItemsRepeater x:Name="ChatList" SizeChanged="OnChatSizeChanged">
         <ItemsRepeater.Layout>
           <StackLayout Spacing="1" />
@@ -197,7 +199,7 @@
       <ContentPresenter x:Name="ExtraPresenter" />
     </StackPanel>
 
-    <Grid Grid.Row="3" ColumnSpacing="6" RowSpacing="4">
+    <Grid Grid.Row="3" ColumnSpacing="2" RowSpacing="4">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
@@ -228,14 +230,24 @@
         <TextBlock Text="{local:T Text='Vorschau'}" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <TextBlock x:Name="FormatPreview" Grid.Column="1" local:ChatText.Size="0" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
       </Grid>
+      <Border Grid.Row="2" Grid.ColumnSpan="4" CornerRadius="10" BorderThickness="1" BorderBrush="{x:Bind local:Ui.LineBrush}" Background="{ThemeResource LayerFillColorDefaultBrush}" />
       <TextBox x:Name="InputBox" Grid.Row="2" PlaceholderText="{local:T Text='Nachricht oder /help'}" PreviewKeyDown="OnInputKeyDown" TextChanged="OnInputChanged" BeforeTextChanging="OnBeforeInputChanging" IsEnabled="False"
                AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="150"
-               CornerRadius="8" Padding="12,8,12,8" />
-      <Button x:Name="ShareButton" Grid.Row="2" Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" Click="OnShareImage" Visibility="Collapsed"
+               CornerRadius="10" Padding="12,9,12,9" BorderThickness="0" Background="Transparent">
+        <TextBox.Resources>
+          <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+          <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
+          <Thickness x:Key="TextControlBorderThemeThickness">0</Thickness>
+          <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+        </TextBox.Resources>
+      </TextBox>
+      <Button x:Name="ShareButton" Margin="0,0,0,2" Grid.Row="2" Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" Click="OnShareImage" Visibility="Collapsed"
               ToolTipService.ToolTip="{local:T Text='Bild teilen (Strg+V fügt eins aus der Zwischenablage ein)'}" AutomationProperties.Name="{local:T Text='Bild teilen'}">
         <FontIcon Glyph="&#xE8B9;" FontSize="16" />
       </Button>
-      <Button x:Name="EmojiButton" Grid.Row="2" Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Emoji einfügen'}" AutomationProperties.Name="{local:T Text='Emoji einfügen'}">
+      <Button x:Name="EmojiButton" Margin="0,0,0,2" Grid.Row="2" Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Emoji einfügen'}" AutomationProperties.Name="{local:T Text='Emoji einfügen'}">
         <FontIcon Glyph="&#xE76E;" FontSize="16" />
         <Button.Flyout>
           <Flyout x:Name="EmojiFlyout" Placement="TopEdgeAlignedRight" Opened="OnEmojiOpened">
@@ -243,7 +255,7 @@
           </Flyout>
         </Button.Flyout>
       </Button>
-      <Button Grid.Row="2" Grid.Column="3" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Text formatieren'}" AutomationProperties.Name="{local:T Text='Text formatieren'}">
+      <Button Margin="0,0,4,2" Grid.Row="2" Grid.Column="3" VerticalAlignment="Bottom" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Text formatieren'}" AutomationProperties.Name="{local:T Text='Text formatieren'}">
         <FontIcon Glyph="&#xE8D2;" FontSize="16" />
         <Button.Flyout>
           <MenuFlyout x:Name="FormatMenu" />

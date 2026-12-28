@@ -36,6 +36,9 @@ public static class Ui
     /// <summary>Feine Trennlinie zwischen Ansichten.</summary>
     public static Brush LineBrush { get; } = new SolidColorBrush(ColorHelper.FromArgb(0x40, 0x80, 0x80, 0x80));
 
+    /// <summary>Grund der kleinen Schilder für Ränge in der Nutzerliste.</summary>
+    public static Brush ChipBrush { get; } = new SolidColorBrush(ColorHelper.FromArgb(0x30, 0x80, 0x80, 0x80));
+
     public static bool IsDown(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
 
     public static bool IsModifier(VirtualKey key) => key is VirtualKey.Control or VirtualKey.LeftControl or VirtualKey.RightControl
