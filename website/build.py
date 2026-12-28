@@ -41,9 +41,17 @@ TEXTS = {
                 ("chat-de", "Vorschau unter der Nachricht", "Ein Link auf ein Bild zeigt das Bild, ein Link auf Code die ersten Zeilen in Farbe."),
                 ("code-de", "Der ganze Code im Fenster", "Ein Klick auf die Karte öffnet den Text. Von dort kopierst du ihn oder öffnest ihn im Browser."),
             ]),
+            ("Teilen und gestalten", "Zeig anderen, was du siehst, und richte den Client so ein, wie er dir gefällt.", [
+                ("share-de", "Bilder und Code teilen", "Bild einfügen, prüfen, senden. Es geht an einen Server deiner Wahl, Aufnahmeort und Kameradaten werden vorher entfernt. Code geht genauso."),
+                ("theme-de", "Eigene Themes", "Farben im Editor ändern und sofort sehen, wie der Chat damit aussieht. Fertige Themes sind dabei."),
+            ]),
             ("Den Überblick behalten", "Auch mit vielen Channels in mehreren Netzen findest du schnell, was du suchst.", [
                 ("folders-de", "Eigene Ordner", "Sortiere Channels aus verschiedenen Netzen in Ordner und hefte wichtige Chats oben an."),
                 ("quick-de", "Alles über die Tastatur", "Strg+K springt zu Channels, Nutzern und Befehlen, Strg+F durchsucht den Verlauf. Jedes Tastenkürzel lässt sich neu belegen."),
+            ]),
+            ("Alles wiederfinden", "Was an dich ging und was geteilt wurde, ohne lange zu scrollen.", [
+                ("inbox-de", "Posteingang", "Alle Erwähnungen und privaten Nachrichten aus allen Netzen an einem Ort. Ein Klick springt zur Stelle."),
+                ("media-de", "Medienübersicht", "Alle Bilder, Videos, Links und Dateien eines Channels auf einen Blick."),
             ]),
             ("Verwalten ohne Befehle", "Was sonst Befehle braucht, geht im Fenster.", [
                 ("services-de", "NickServ, ChanServ und Q", "Anmelden, Op holen oder Rechte vergeben per Knopf. Die Antworten des Dienstes stehen im selben Fenster. Die Befehle richten sich nach Libera.Chat und Q, andere Netze weichen teils ab."),
@@ -116,9 +124,17 @@ TEXTS = {
                 ("chat-en", "Previews below the message", "A link to an image shows the image, a link to code shows the first lines in color."),
                 ("code-en", "The whole code in a window", "Click the card to open the text. Copy it from there or open it in your browser."),
             ]),
+            ("Share and style", "Show others what you see, and set up the client the way you like it.", [
+                ("share-en", "Share images and code", "Paste an image, check it, send it. It goes to a server of your choice, location and camera data are removed first. Code works the same way."),
+                ("theme-en", "Your own themes", "Change colors in the editor and see right away how the chat looks. Ready-made themes are included."),
+            ]),
             ("Stay on top of things", "Even with many channels on several networks you quickly find what you are looking for.", [
                 ("folders-en", "Your own folders", "Sort channels from different networks into folders and pin important chats to the top."),
                 ("quick-en", "Everything from the keyboard", "Ctrl+K jumps to channels, users and commands, Ctrl+F searches your history. Every shortcut can be changed."),
+            ]),
+            ("Find it again", "What was meant for you and what was shared, without endless scrolling.", [
+                ("inbox-en", "Inbox", "All mentions and private messages from all networks in one place. One click jumps to the spot."),
+                ("media-en", "Media overview", "All images, videos, links and files of a channel at a glance."),
             ]),
             ("Manage without commands", "What usually takes commands works in a window.", [
                 ("services-en", "NickServ, ChanServ and Q", "Log in, get op or grant access with a button. The service's replies appear in the same window. The commands follow Libera.Chat and Q, other networks differ in places."),
