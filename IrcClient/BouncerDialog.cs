@@ -18,6 +18,8 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
     private readonly Action<string, string?>? _moveInClient;
     /// <summary>Über dieses Netz läuft die Verbindung, mit der hier verwaltet wird.</summary>
     private readonly string? _own;
+    /// <summary>Für das erste Netz eines Nutzers: Der Bouncer trennt danach, die Verbindung im Client zieht in das Netz um.</summary>
+    private readonly Action<string, string>? _firstNetwork;
 
     private BouncerState _state = new([], []);
     /// <summary>Das gewählte Netz, null beim Anlegen eines neuen.</summary>
@@ -55,9 +57,10 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
     private readonly TextBox _mask = new() { PlaceholderText = T("Nick, nick!nutzer@host oder account:name") };
     private readonly TextBox _scripts = new() { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 120 };
 
-    public BouncerDialog(IrcSession session, string? current, Action<string, string>? addToClient, Action<string, string?>? moveInClient)
+    public BouncerDialog(IrcSession session, string? current, Action<string, string>? addToClient, Action<string, string?>? moveInClient,
+        Action<string, string>? firstNetwork = null)
     {
-        (_own, _moveInClient) = (current, moveInClient);
+        (_own, _moveInClient, _firstNetwork) = (current, moveInClient, firstNetwork);
         _session = session;
         _addToClient = addToClient;
         Title = T("Bouncer verwalten");
@@ -377,7 +380,14 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
 
         var renamed = request.ContainsKey("newName");
         var lost = moved && (_network!.HasAccountPassword && !request.ContainsKey("accountPassword") || _network.HasServerPassword && !request.ContainsKey("serverPassword"));
+        var isFirst = isNew && _state.Networks.Count == 0;
         await _session.AdminAsync(request);
+        if (isFirst && _firstNetwork is not null)
+        {
+            Hide();
+            _firstNetwork(name, nick);
+            return;
+        }
         var addEntry = isNew && _addToClient is not null && _addEntry.IsChecked == true;
         if (addEntry) _addToClient!(name, nick);
         if (renamed && Moved(_network!.Name, name)) return;
