@@ -18,7 +18,7 @@ public sealed class NetworkEntry(NetworkSettings network) : Observable
     public bool SavesPasswords { get; set; } = network.PasswordId.Length > 0;
 }
 
-public sealed partial class ConnectDialog : ContentDialog
+public sealed partial class ConnectDialog : ContentDialog, ITallDialog
 {
     private readonly AppSettings _settings;
     private readonly ObservableCollection<NetworkEntry> _entries = [];

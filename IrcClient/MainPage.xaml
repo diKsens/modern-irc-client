@@ -41,8 +41,8 @@
         <Button x:Name="ListButton" Grid.Column="2" Click="OnListClick" IsEnabled="False" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Channels des Netzes durchsuchen'}" AutomationProperties.Name="{local:T Text='Channels des Netzes durchsuchen'}">
           <FontIcon Glyph="&#xE8FD;" FontSize="16" />
         </Button>
-        <Button Grid.Column="3" Click="OnConnectClick" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Mit einem Netz verbinden'}" AutomationProperties.Name="{local:T Text='Mit einem Netz verbinden'}">
-          <FontIcon Glyph="&#xE710;" FontSize="16" />
+        <Button Grid.Column="3" Click="OnConnectClick" Style="{StaticResource IconButton}" ToolTipService.ToolTip="{local:T Text='Netze und Server'}" AutomationProperties.Name="{local:T Text='Netze und Server'}">
+          <FontIcon Glyph="&#xE774;" FontSize="16" />
         </Button>
       </Grid>
       <ScrollViewer Grid.Row="1" Padding="8,0,8,0">

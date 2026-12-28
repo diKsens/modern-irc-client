@@ -786,7 +786,7 @@ public sealed partial class MainPage : Page, IChatHost
 
         foreach (var (title, glyph, run) in new (string, string, Action)[]
         {
-            (T("Mit einem Netz verbinden"), "\uE710", () => OnConnectClick(this, new())),
+            (T("Mit einem Netz verbinden"), "\uE774", () => OnConnectClick(this, new())),
             (T("Channels des Netzes durchsuchen"), "\uE8FD", () => OnListClick(this, new())),
             (T("Posteingang"), "\uEA8F", () => OnInboxClick(this, new())),
             (T("Lesezeichen"), "\uE734", () => Quick.Open(QuickMode.Bookmarks)),
