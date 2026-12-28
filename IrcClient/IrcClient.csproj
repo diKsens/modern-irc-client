@@ -39,7 +39,8 @@
   </PropertyGroup>
 
   <!-- Im fertigen Build schon übersetzt, dann startet das Programm etwa doppelt so schnell. -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != ''">
+  <!-- SelfContained statt RuntimeIdentifier, denn beim Wiederherstellen der Pakete ist noch keine Plattform gewählt. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(SelfContained)' == 'true'">
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <!-- Die Skriptsprachen werden erst mit dem ersten Skript geladen. Vorab übersetzt würden sie nur den Download vergrößern. -->
