@@ -24,6 +24,7 @@ TEXTS = {
         "description": "IRC-Client nach RFC 2812 mit Antworten, Reaktionen, verschlüsselten Privatchats und Skripten.",
         "claim": "IRC, wie du es kennst. Nur bequemer.",
         "lead": "Ein moderner Client für Windows und Linux. Er spricht klassisches IRC nach RFC 2812 und funktioniert mit den Netzen und Bouncern, die du schon nutzt.",
+        "home": ("Unser Home-Channel ist", "auf Libera.Chat. Schau vorbei."),
         "status": "Privates Hobbyprojekt in Entwicklung, nicht kommerziell.",
         "windows": "Für Windows laden",
         "linux": "Für Linux laden",
@@ -107,6 +108,7 @@ TEXTS = {
         "description": "RFC 2812 IRC client with replies, reactions, encrypted private chats and scripting.",
         "claim": "The IRC you know. Just more comfortable.",
         "lead": "A modern client for Windows and Linux. It speaks classic IRC (RFC 2812) and works with the networks and bouncers you already use.",
+        "home": ("Our home channel is", "on Libera.Chat. Come say hi."),
         "status": "A private hobby project in development, non-commercial.",
         "windows": "Download for Windows",
         "linux": "Download for Linux",
@@ -268,6 +270,7 @@ def home(lang, t):
 <h1>{e(t['claim'])}</h1>
 <p class="lead">{e(t['lead'])}</p>
 {downloads(t)}
+<p>{e(t['home'][0])} <a href="https://web.libera.chat/#irc.wtf">#irc.wtf</a> {e(t['home'][1])}</p>
 <p class="status">{e(t['status'])}</p>
 {img(f'modern-{lang}', t['hero_alt'], t['close'], eager=True)}
 </section>
