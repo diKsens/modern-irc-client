@@ -27,6 +27,7 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
       <Border Grid.RowSpan="5" Background="{x:Bind local:Ui.PanelTint}" />
+      <Border Grid.RowSpan="5" Width="1" HorizontalAlignment="Right" Background="{x:Bind local:Ui.LineBrush}" />
       <Grid Padding="14,8,8,6">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
@@ -66,6 +67,8 @@
                       <ColumnDefinition Width="Auto" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
+                    <Border Width="3" Height="16" CornerRadius="1.5" Margin="-7,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind local:Ui.Show(Chat.IsSelected), Mode=OneWay}" />
                     <FontIcon Glyph="&#xE774;" FontSize="14" Visibility="{x:Bind local:Ui.IsServer(Chat.Kind)}" />
                     <TextBlock Text="{x:Bind local:Ui.ItemIcon(Chat.Kind, Chat.Name)}" FontSize="16" Opacity="0.6" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     <Border Width="20" Height="20" CornerRadius="10" Background="{x:Bind local:Ui.PersonBrush(Chat.Name)}" Visibility="{x:Bind local:Ui.IsPerson(Chat.Kind)}">
@@ -126,7 +129,8 @@
         <TextBlock x:Name="UpdateText" TextWrapping="Wrap" />
         <Button Content="{local:T Text='Neu starten'}" Click="OnInstallUpdate" HorizontalAlignment="Stretch" Style="{ThemeResource AccentButtonStyle}" />
       </StackPanel>
-      <Grid Grid.Row="4" Padding="12,8,8,8" ColumnSpacing="2">
+      <Border Grid.Row="4" Height="1" VerticalAlignment="Top" Background="{x:Bind local:Ui.LineBrush}" />
+      <Grid Grid.Row="4" Padding="12,10,8,10" ColumnSpacing="2">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
@@ -217,7 +221,8 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
       <Border Grid.RowSpan="2" Background="{x:Bind local:Ui.PanelTint}" />
-      <TextBlock x:Name="UserCountText" Margin="12,14,12,8" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+      <Border Grid.RowSpan="2" Width="1" HorizontalAlignment="Left" Background="{x:Bind local:Ui.LineBrush}" />
+      <TextBlock x:Name="UserCountText" Margin="12,14,12,8" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
       <ListView x:Name="UsersView" Grid.Row="1" SelectionMode="None">
         <ListView.ItemTemplate>
           <DataTemplate x:DataType="core:ChannelUser">
@@ -235,7 +240,9 @@
               <TextBlock Grid.Column="1" Text="{x:Bind Nick}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
                 <FontIcon Glyph="&#xE70B;" FontSize="12" Opacity="0.6" Visibility="{x:Bind local:Ui.HasNote(Nick)}" ToolTipService.ToolTip="{x:Bind local:Ui.Note(Nick)}" />
-                <TextBlock Text="{x:Bind Symbol}" FontWeight="Bold" Opacity="0.6" VerticalAlignment="Center" />
+                <Border MinWidth="20" Height="18" CornerRadius="4" Background="{x:Bind local:Ui.ChipBrush}" VerticalAlignment="Center" Visibility="{x:Bind local:Ui.ShowText(Symbol)}">
+                  <TextBlock Text="{x:Bind Symbol}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
               </StackPanel>
             </Grid>
           </DataTemplate>
