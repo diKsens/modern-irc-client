@@ -52,17 +52,66 @@ public sealed partial class SettingsDialog : ContentDialog, ITallDialog
         AddressBox.Text = settings.DccAddress;
     }
 
-    private void OnTabSelected(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    private FrameworkElement[] TabPages => [DesignTab, NotificationsTab, LogsTab, PreviewTab, FilesTab, ProgramTab];
+
+    private void OnTabSelected(object sender, SelectionChangedEventArgs e)
     {
-        FrameworkElement[] pages = [DesignTab, NotificationsTab, LogsTab, PreviewTab, FilesTab, ProgramTab];
-        var selected = sender.Items.IndexOf(sender.SelectedItem);
-        for (var i = 0; i < pages.Length; i++) pages[i].Visibility = Ui.Show(i == selected);
+        if (SearchBox.Text.Length > 0) SearchBox.Text = "";
+        else ShowPages();
+    }
+
+    /// <summary>Auch ein Klick auf den schon gewählten Reiter beendet die Suche.</summary>
+    private void OnTabClicked(object sender, ItemClickEventArgs e) => SearchBox.Text = "";
+
+    private void OnSearchChanged(object sender, TextChangedEventArgs e) => ShowPages();
+
+    /// <summary>Ohne Suche der gewählte Reiter, sonst aus allen Reitern die Abschnitte, in denen der Text vorkommt.</summary>
+    private void ShowPages()
+    {
+        var search = SearchBox.Text.Trim();
+        var found = false;
+        var pages = TabPages;
+        for (var i = 0; i < pages.Length; i++)
+        {
+            var tab = (ListViewItem)Tabs.Items[i];
+            var wholePage = search.Length == 0 || Contains(tab.Content, search);
+            var any = false;
+            foreach (var card in ((StackPanel)pages[i]).Children.OfType<Border>())
+            {
+                var match = wholePage || Contains(card.Child, search);
+                card.Visibility = Ui.Show(match);
+                any |= match;
+            }
+            pages[i].Visibility = Ui.Show(search.Length == 0 ? i == Tabs.SelectedIndex : any);
+            tab.Visibility = Ui.Show(search.Length == 0 || any);
+            found |= any;
+        }
+        NothingFound.Visibility = Ui.Show(!found);
         Scroller.ChangeView(null, 0, null, true);
+    }
+
+    /// <summary>Ob eine sichtbare Beschriftung in diesem Teil des Fensters den Text enthält.</summary>
+    private static bool Contains(object? part, string search)
+    {
+        if (part is UIElement { Visibility: Visibility.Collapsed }) return false;
+        return part switch
+        {
+            string text => text.Contains(search, StringComparison.CurrentCultureIgnoreCase),
+            TextBlock block => Contains(block.Text, search),
+            TextBox box => Contains(box.Header, search) || Contains(box.PlaceholderText, search),
+            ComboBox box => Contains(box.Header, search) || box.Items.Any(item => Contains(item is ComboBoxItem entry ? entry.Content : item, search)),
+            ToggleSwitch toggle => Contains(toggle.Header, search),
+            ContentControl control => Contains(control.Content, search),
+            Panel panel => panel.Children.Any(child => Contains(child, search)),
+            Border border => Contains(border.Child, search),
+            _ => false,
+        };
     }
 
     /// <summary>Zeigt den Tab, in dem eine Eingabe nicht passt, und dort den Hinweis.</summary>
     private void ShowProblem(int tab, TextBlock hint, string text)
     {
+        SearchBox.Text = "";
         Tabs.SelectedItem = Tabs.Items[tab];
         hint.Text = text;
         DispatcherQueue.TryEnqueue(() => hint.StartBringIntoView());

@@ -27,6 +27,10 @@ public static class DialogSize
     public static Action Apply(ContentDialog dialog, XamlRoot root)
     {
         CompactButtons(dialog);
+        // Der wichtigste Knopf ist in jedem Fenster farbig, auch wo Enter ihn nicht auslöst.
+        // Fenster, die mit "Schließen" vorbelegt sind, bleiben so, dort soll nichts zum Bestätigen locken.
+        if (dialog.PrimaryButtonText.Length > 0 && dialog.DefaultButton == ContentDialogButton.None)
+            dialog.PrimaryButtonStyle = (Style)Application.Current.Resources["AccentButtonStyle"];
         if (dialog is ISmallDialog || dialog.Content is not FrameworkElement content || content is TextBlock) return () => { };
         dialog.Resources["ContentDialogMaxWidth"] = 10000d; // Die Breite gibt der Inhalt vor.
         dialog.Resources["ContentDialogMaxHeight"] = 10000d; // Sonst ist bei 756 Schluss, auch in hohen Fenstern.

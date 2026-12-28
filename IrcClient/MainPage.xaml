@@ -224,7 +224,17 @@
       <Border Grid.RowSpan="2" Width="1" HorizontalAlignment="Left" Background="{x:Bind local:Ui.LineBrush}" />
       <TextBlock x:Name="UserCountText" Margin="12,14,12,8" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
       <ListView x:Name="UsersView" Grid.Row="1" SelectionMode="None">
-        <ListView.ItemTemplate>
+        <ListView.ItemTemplateSelector>
+          <local:UserTemplates>
+            <local:UserTemplates.Heading>
+              <DataTemplate x:DataType="core:UserHeading">
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+                  <TextBlock Text="{x:Bind Title}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                  <TextBlock Text="{x:Bind Count}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+              </DataTemplate>
+            </local:UserTemplates.Heading>
+            <local:UserTemplates.User>
           <DataTemplate x:DataType="core:ChannelUser">
             <Grid Background="Transparent" RightTapped="OnUserRightTapped" DoubleTapped="OnUserDoubleTapped" ColumnSpacing="8"
                   Opacity="{x:Bind local:Ui.UserOpacity(IsAway)}" ToolTipService.ToolTip="{x:Bind local:Ui.UserTip((core:ChannelUser))}">
@@ -246,7 +256,9 @@
               </StackPanel>
             </Grid>
           </DataTemplate>
-        </ListView.ItemTemplate>
+            </local:UserTemplates.User>
+          </local:UserTemplates>
+        </ListView.ItemTemplateSelector>
       </ListView>
     </Grid>
 
