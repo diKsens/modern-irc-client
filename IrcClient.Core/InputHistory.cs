@@ -22,6 +22,14 @@ public sealed class InputHistory
         _draft = "";
     }
 
+    /// <summary>Das Eingabefeld gehört jetzt zu einem anderen Chat: Geblätterte Stelle und gemerkter Text gelten nicht mehr.</summary>
+    public void Leave()
+    {
+        _position = _entries.Count;
+        _draft = "";
+        _matches = null;
+    }
+
     public string Previous(string current)
     {
         if (_position == _entries.Count) _draft = current;

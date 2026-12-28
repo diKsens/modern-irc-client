@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.System;
@@ -26,6 +27,10 @@ public sealed partial class ChatView : UserControl
     private const int LinesWithoutAsking = 5;
 
     private readonly InputHistory _history = new();
+
+    /// <summary>Angefangenes im Eingabefeld, das beim Chat bleibt, auch wenn ihn eine andere Ansicht zeigt.</summary>
+    private sealed record Draft(string Text, int Caret, ChatLine? ReplyTo);
+    private static readonly ConditionalWeakTable<Conversation, Draft> Drafts = [];
     private Conversation? _current;
     private bool _followEnd = true;
     private double _lastOffset;
@@ -102,9 +107,10 @@ public sealed partial class ChatView : UserControl
             _current.Session.PropertyChanged -= OnCurrentChanged;
             _current.IsVisible = false;
             _current.ClearUnreadMarker();
+            Drafts.AddOrUpdate(_current, new(InputBox.Text, InputBox.SelectionStart, _replyTo));
         }
         _current = conversation;
-        SetReply(null);
+        RestoreDraft();
         HideActions();
 
         _followEnd = true;
@@ -122,6 +128,17 @@ public sealed partial class ChatView : UserControl
         UpdateHeader();
         UpdateTyping();
         DispatcherQueue.TryEnqueue(ScrollToEnd);
+    }
+
+    /// <summary>Jeder Chat hat sein eigenes Eingabefeld, sonst ginge Angefangenes leicht an den falschen.</summary>
+    private void RestoreDraft()
+    {
+        var draft = _current is not null && Drafts.TryGetValue(_current, out var kept) ? kept : null;
+        _history.Leave();
+        HideSuggestions();
+        if (InputBox.Text != (draft?.Text ?? "")) SetInput(draft?.Text ?? "");
+        InputBox.SelectionStart = draft?.Caret ?? 0;
+        SetReply(draft?.ReplyTo);
     }
 
     /// <summary>Baut sichtbare Zeilen neu auf, nachdem sich Ansicht oder Vorschau geändert haben.</summary>
@@ -458,6 +475,7 @@ public sealed partial class ChatView : UserControl
                     var choice = await ConfirmLinesAsync(lines, current, CanShare && !text.StartsWith('/'));
                     if (choice == LinesChoice.Share) await ShareTextAsync();
                     if (choice != LinesChoice.Send) break;
+                    if (_current != current) break; // Der Text steht noch bei seinem Chat.
                 }
                 InputBox.Text = "";
                 _history.Add(text);
@@ -469,10 +487,17 @@ public sealed partial class ChatView : UserControl
                     message = Embedded.FormatReply(replyTo, (text.StartsWith("//") ? text[1..] : text).TrimStart());
                     SetReply(null);
                 }
-                if (!await current.Session.ExecuteAsync(current, message) && InputBox.Text.Length == 0)
+                if (await current.Session.ExecuteAsync(current, message)) break;
+                // Nicht gesendet: Der Text geht an seinen Chat zurück, auch wenn inzwischen ein anderer offen ist.
+                if (_current != current)
+                {
+                    if (!Drafts.TryGetValue(current, out var kept) || kept.Text.Length == 0)
+                        Drafts.AddOrUpdate(current, new(IrcText.ToInput(text), text.Length, message != text ? replyTo : null));
+                }
+                else if (InputBox.Text.Length == 0)
                 {
                     SetInput(text);
-                    if (message != text && _current == current) SetReply(replyTo);
+                    if (message != text) SetReply(replyTo);
                 }
                 break;
             case VirtualKey.Tab:
@@ -574,9 +599,10 @@ public sealed partial class ChatView : UserControl
             return;
         }
         UpdateFormatPreview();
-        if (InputBox.FocusState != FocusState.Unfocused && _current is { } typed) typed.Session.NotifyTyping(typed, InputBox.Text);
         var quiet = InputBox.Text == _quietText;
         _quietText = null;
+        // Ein vom Client gesetzter Text, etwa der Entwurf beim Chatwechsel, ist kein Tippen.
+        if (!quiet && InputBox.FocusState != FocusState.Unfocused && _current is { } typed) typed.Session.NotifyTyping(typed, InputBox.Text);
         _suggestions = quiet || !Host.Settings.Suggestions || _current is not { } current ? null : SuggestionList.For(InputBox.Text, InputBox.SelectionStart,
             () => current.Lines.Reverse().Where(l => l.Nick.Length > 0 && l.Kind is LineKind.Message or LineKind.Action).Take(200).Select(l => l.Nick)
                 .Where(n => current.Kind != ConversationKind.Channel || current.Users.Any(u => u.Nick == n)).Concat(current.Users.Select(u => u.Nick))
