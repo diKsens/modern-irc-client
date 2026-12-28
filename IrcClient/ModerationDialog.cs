@@ -4,8 +4,11 @@ using Microsoft.UI.Xaml.Automation;
 namespace IrcClient;
 
 /// <summary>Topic, Modi, Bannliste und automatischer Schutz eines Channels.</summary>
-public sealed class ModerationDialog : ContentDialog
+public sealed class ModerationDialog : ContentDialog, IPagedDialog
 {
+    private readonly SelectorBar _tabs = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly List<StackPanel> _pages = [];
+    private readonly ScrollViewer _scroller = new();
     private static readonly (char Mode, string Text)[] Flags =
     [
         ('t', T("Nur Operatoren ändern das Topic")), ('n', T("Keine Nachrichten von außerhalb")), ('m', T("Moderiert, nur mit Voice schreiben")),
@@ -40,9 +43,11 @@ public sealed class ModerationDialog : ContentDialog
         CloseButtonText = T("Schließen");
         DefaultButton = ContentDialogButton.None; // Enter soll im Bannfeld nichts anderes auslösen.
 
-        var page = new StackPanel { Spacing = 12, Padding = new(0, 0, 12, 0), MaxWidth = 760 };
-        if (!_isOperator) page.Children.Add(Hint(T("Du bist hier kein Operator. Modi und Banns kannst du deshalb nur ansehen.")));
-        page.Children.Add(_error);
+        var head = new StackPanel { Spacing = 8, MaxWidth = 760, Children = { _tabs } };
+        if (!_isOperator) head.Children.Add(Hint(T("Du bist hier kein Operator. Modi und Banns kannst du deshalb nur ansehen.")));
+        head.Children.Add(_error);
+        var body = new StackPanel { Padding = new(0, 0, 12, 0), MaxWidth = 760 };
+        var page = Page(T("Topic und Modi"));
 
         // Formatcodes stehen wie im Eingabefeld als Symbole da und bleiben so erhalten.
         _oldTopic = IrcText.ToInput(channel.Topic);
@@ -67,8 +72,9 @@ public sealed class ModerationDialog : ContentDialog
         _key.IsEnabled = _limit.IsEnabled = _newBan.IsEnabled = _isOperator;
         panel.Children.Add(Columns(_key, _limit));
 
+        page = Page(T("Bannliste"));
         panel = Section(T("Bannliste"));
-        panel.Children.Add(new ScrollViewer { Content = _bans, MaxHeight = 170 });
+        panel.Children.Add(new ScrollViewer { Content = _bans, MaxHeight = 280 });
         var add = new Button { Content = T("Bannen"), IsEnabled = _isOperator };
         add.Click += OnBan;
         panel.Children.Add(new Grid
@@ -78,6 +84,7 @@ public sealed class ModerationDialog : ContentDialog
         });
         Grid.SetColumn(add, 1);
 
+        page = Page(T("Schutz"));
         panel = Section(T("Automatischer Schutz"));
         panel.Children.Add(Hint(T("Läuft nur, solange der Client offen ist und du hier Operator bist. Wer selbst Op oder Voice hat, ist ausgenommen.")));
         _flood.IsChecked = guard.StopsFlood;
@@ -91,7 +98,12 @@ public sealed class ModerationDialog : ContentDialog
         panel.Children.Add(_waves);
         panel.Children.Add(Row(T("ab"), _joins, T("Beitritten in"), _joinSeconds, T("Sekunden, für"), _lockMinutes, T("Minuten")));
 
-        Content = new ScrollViewer { Content = page };
+        _scroller.Content = body;
+        var layout = new Grid { RowSpacing = 8, RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = new(1, GridUnitType.Star) } }, Children = { head, _scroller } };
+        Grid.SetRow(_scroller, 1);
+        Content = layout;
+        _tabs.SelectionChanged += (_, _) => ShowPage();
+        _tabs.SelectedItem = _tabs.Items[0];
         PrimaryButtonClick += OnApply;
         Opened += (_, _) => LoadBans();
 
@@ -101,6 +113,26 @@ public sealed class ModerationDialog : ContentDialog
             page.Children.Add(card);
             return (StackPanel)card.Child;
         }
+
+        StackPanel Page(string title)
+        {
+            var panel = new StackPanel { Spacing = 12, Visibility = Visibility.Collapsed };
+            _tabs.Items.Add(new SelectorBarItem { Text = title });
+            _pages.Add(panel);
+            body.Children.Add(panel);
+            return panel;
+        }
+    }
+
+    public IReadOnlyList<FrameworkElement> PageList => _pages;
+
+    public event Action? PagesChanged;
+
+    private void ShowPage()
+    {
+        var selected = _tabs.Items.IndexOf(_tabs.SelectedItem);
+        for (var i = 0; i < _pages.Count; i++) _pages[i].Visibility = Ui.Show(i == selected);
+        _scroller.ChangeView(null, 0, null, true);
     }
 
     /// <summary>Der Nutzer will zu den Diensten des Netzes, etwa um Op zu holen.</summary>
@@ -119,6 +151,7 @@ public sealed class ModerationDialog : ContentDialog
             _bans.Children.Clear();
             if (bans.Count == 0) _bans.Children.Add(Hint(T("Niemand ist gebannt.")));
             foreach (var ban in bans) _bans.Children.Add(BanRow(ban));
+            PagesChanged?.Invoke();
         }
         catch (IOException ex)
         {
@@ -161,12 +194,16 @@ public sealed class ModerationDialog : ContentDialog
     {
         var limit = 0;
         var numbers = new[] { (_floodLines, 2, 100), (_floodSeconds, 1, 300), (_banMinutes, 1, 1440), (_joins, 2, 500), (_joinSeconds, 1, 300), (_lockMinutes, 1, 1440) };
+        var isModeWrong = _limit.Text.Trim().Length > 0 && !(int.TryParse(_limit.Text.Trim(), out var given) && given > 0)
+            || _key.Text.Trim().Any(c => char.IsWhiteSpace(c) || c == ',');
         var error = _limit.Text.Trim().Length > 0 && !(int.TryParse(_limit.Text.Trim(), out limit) && limit > 0) ? T("Die Höchstzahl muss eine Zahl über 0 sein.")
             : _key.Text.Trim().Any(c => char.IsWhiteSpace(c) || c == ',') ? T("Der Schlüssel darf weder Leerzeichen noch Kommas enthalten.")
             : numbers.Any(n => !int.TryParse(n.Item1.Text.Trim(), out var value) || value < n.Item2 || value > n.Item3) ? T("Beim Schutz fehlt eine Zahl, oder sie ist zu groß oder zu klein.")
             : null;
         if (error is not null)
         {
+            // Zum Reiter mit der falschen Eingabe: Schlüssel und Höchstzahl stehen im ersten, die Zahlen des Schutzes im letzten.
+            _tabs.SelectedItem = _tabs.Items[isModeWrong ? 0 : 2];
             ShowError(error);
             args.Cancel = true;
             return;

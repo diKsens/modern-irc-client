@@ -9,7 +9,7 @@ namespace IrcClient;
 /// NickServ und ChanServ oder Q als Fenster. Jeder Knopf schickt genau einen Befehl, die Antworten stehen darunter.
 /// Von selbst wird nichts gesendet, damit die Anmeldung und das Auto-OP eines Bouncers ungestört bleiben.
 /// </summary>
-public sealed class ServicesDialog : ContentDialog, ITallDialog
+public sealed class ServicesDialog : ContentDialog, IPagedDialog
 {
     private const int ButtonsPerRow = 3;
     private const int MaxReplyLength = 20_000;
@@ -68,39 +68,51 @@ public sealed class ServicesDialog : ContentDialog, ITallDialog
             _newPassword = "";
         };
 
-        var note = new StackPanel { Spacing = 4, MaxWidth = 760 };
+        var note = new StackPanel { Spacing = 4 };
         if (!session.IsQuakeNet && session.Features.Network is not ("Libera.Chat" or "Libera"))
             note.Children.Add(Hint(T("Die Befehle entsprechen denen von Libera.Chat. Andere Netze weichen teils ab, die Antwort sagt dann, wie es dort geht.")));
         if (!session.OwnsAccountPassword)
             note.Children.Add(Hint(T("Der Bouncer meldet sich mit seinen eigenen Angaben an. Änderst du das Passwort, trag es auch beim Bouncer ein.")));
 
         _scroller.Content = new StackPanel { Padding = new(0, 0, 14, 0), MaxWidth = 760 };
+        // Die Hinweise laufen mit dem Inhalt mit, damit in niedrigen Fenstern Platz für die Befehle bleibt.
+        ((StackPanel)_scroller.Content).Children.Add(note);
+        note.Margin = new(0, 0, 0, note.Children.Count > 0 ? 8 : 0);
         foreach (var panel in _panels) ((StackPanel)_scroller.Content).Children.Add(panel);
 
         var own = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new() { Width = new(1, GridUnitType.Star) }, new() { Width = GridLength.Auto } }, Children = { _own, send } };
         Grid.SetColumn(send, 1);
-        var foot = new StackPanel { Spacing = 6, MaxWidth = 760, Children = { _error, _done, _remember, Sections.Card(T("Antworten"), _replies, own) } };
+        var answers = Sections.Card(T("Antworten"), _replies, own);
+        var foot = new StackPanel { Spacing = 6, MaxWidth = 746, Margin = new(0, 0, 14, 0), Children = { _error, _done, _remember, answers } };
         _body = new Grid
         {
             RowSpacing = 8,
-            RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = GridLength.Auto }, new() { Height = new(1, GridUnitType.Star) }, new() { Height = GridLength.Auto } },
-            Children = { _tabs, note, _scroller, foot },
+            RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = new(1, GridUnitType.Star) }, new() { Height = GridLength.Auto } },
+            Children = { _tabs, _scroller, foot },
         };
-        Grid.SetRow(note, 1);
-        Grid.SetRow(_scroller, 2);
-        Grid.SetRow(foot, 3);
+        Grid.SetRow(_scroller, 1);
+        Grid.SetRow(foot, 2);
         Content = _body;
 
         var first = startWith is null ? 0 : _pages.ToList().FindIndex(p => p.IsChannelPage);
         _tabs.SelectedItem = _tabs.Items[Math.Max(0, first)];
 
-        Opened += (_, _) => _session.ServiceReplied += OnReply;
+        Opened += (_, _) =>
+        {
+            // In niedrigen Fenstern nähme das Antwortfeld sonst den Befehlen den Platz weg.
+            var isLow = XamlRoot!.Size.Height < 800;
+            _replies.Height = isLow ? 52 : 110;
+            ((StackPanel)answers.Child).Children[0].Visibility = Ui.Show(!isLow);
+            _session.ServiceReplied += OnReply;
+        };
         Closed += (_, _) => _session.ServiceReplied -= OnReply;
     }
 
     private StackPanel Build(ServicePage page, string channel)
     {
         var panel = new StackPanel { Spacing = 12, Visibility = Visibility.Collapsed };
+        // Seltene Abschnitte und Knöpfe, sie erscheinen erst mit "Mehr".
+        var rare = new List<UIElement>();
         var shared = page.Shared.ToDictionary(f => f.Key, f => Input(f, channel));
         if (shared.Count > 0) panel.Children.Add(Sections.Card("", Columns(shared.Values)));
 
@@ -110,20 +122,53 @@ public sealed class ServicesDialog : ContentDialog, ITallDialog
             var card = Sections.Card(group.Title);
             var section = (StackPanel)card.Child;
             panel.Children.Add(card);
+            if (group.IsRare) rare.Add(card);
             if (group.Hint.Length > 0) section.Children.Add(Hint(group.Hint));
             foreach (var row in inputs.Values.Chunk(ButtonsPerRow)) section.Children.Add(Columns(row));
 
             var fields = page.Shared.Concat(group.Fields).ToList();
             var all = shared.Concat(inputs).ToDictionary();
-            var buttons = group.Actions.Select(action => (FrameworkElement)ActionButton(page, action, fields, all)).ToList();
-            // Gleich breit über den ganzen Abschnitt, ein einzelner Knopf bleibt so breit wie er ist.
-            var actions = Sections.Buttons([.. buttons]);
-            actions.Fill = buttons.Count > 1;
-            actions.Margin = new(0, 4, 0, 0);
-            section.Children.Add(actions);
+            // In einem seltenen Abschnitt steht alles beisammen, sonst kommen die seltenen Knöpfe in eine zweite Reihe.
+            var buttons = group.Actions.ToLookup(a => a.IsRare && !group.IsRare, action => (UIElement)ActionButton(page, action, fields, all));
+            foreach (var isRare in (bool[])[false, true])
+            {
+                if (!buttons[isRare].Any()) continue;
+                // Gleich breit über den ganzen Abschnitt, ein einzelner Knopf bleibt so breit wie er ist.
+                var actions = Sections.Buttons([.. buttons[isRare]]);
+                actions.Fill = actions.Children.Count > 1;
+                actions.Margin = new(0, isRare ? 0 : 4, 0, 0);
+                section.Children.Add(actions);
+                if (isRare) rare.Add(actions);
+            }
         }
+        if (rare.Count > 0) panel.Children.Add(MoreButton(rare));
         return panel;
     }
+
+    private Button MoreButton(List<UIElement> rare)
+    {
+        var button = new Button { HorizontalAlignment = HorizontalAlignment.Left };
+        var open = false;
+        void Show()
+        {
+            foreach (var part in rare) part.Visibility = Ui.Show(open);
+            var text = open ? T("Weniger") : T("Mehr");
+            button.Content = Sections.Label(open ? "\uE70E" : "\uE70D", text);
+            AutomationProperties.SetName(button, text);
+        }
+        button.Click += (_, _) =>
+        {
+            open = !open;
+            Show();
+            PagesChanged?.Invoke();
+        };
+        Show();
+        return button;
+    }
+
+    public IReadOnlyList<FrameworkElement> PageList => _panels;
+
+    public event Action? PagesChanged;
 
     private FrameworkElement Input(ServiceField field, string channel)
     {

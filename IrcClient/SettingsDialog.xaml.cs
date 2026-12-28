@@ -3,7 +3,7 @@ using System.Net.Sockets;
 
 namespace IrcClient;
 
-public sealed partial class SettingsDialog : ContentDialog, ITallDialog
+public sealed partial class SettingsDialog : ContentDialog, IPagedDialog
 {
     private readonly AppSettings _settings;
 
@@ -53,6 +53,11 @@ public sealed partial class SettingsDialog : ContentDialog, ITallDialog
     }
 
     private FrameworkElement[] TabPages => [DesignTab, NotificationsTab, LogsTab, PreviewTab, FilesTab, ProgramTab];
+
+    public IReadOnlyList<FrameworkElement> PageList => TabPages;
+
+    // Die Reiter ändern sich nach dem Öffnen nur um einzelne Hinweise, dafür reicht die Bildlaufleiste.
+    public event Action? PagesChanged { add { } remove { } }
 
     private void OnTabSelected(object sender, SelectionChangedEventArgs e)
     {

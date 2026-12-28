@@ -155,7 +155,7 @@
               <CheckBox x:Name="PreviewVideosBox" Content="{local:T Text='Videos'}" MinWidth="90" />
               <CheckBox x:Name="PreviewLinksBox" Content="{local:T Text='Webseiten'}" MinWidth="90" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="16">
+            <StackPanel Spacing="6">
               <CheckBox x:Name="PreviewTextsBox" Content="{local:T Text='Texte und Code'}" />
               <CheckBox x:Name="PreviewBouncerBox" Content="{local:T Text='Über den Bouncer laden, wenn er das anbietet'}" />
             </StackPanel>

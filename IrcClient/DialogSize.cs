@@ -9,6 +9,19 @@ public interface ISmallDialog;
 public interface ITallDialog;
 
 /// <summary>
+/// Fenster mit Reitern: so hoch wie der längste Reiter, höchstens so hoch wie ein <see cref="ITallDialog"/>.
+/// So bleibt wenig Inhalt ohne große Leerfläche, und beim Umschalten springt nichts.
+/// </summary>
+public interface IPagedDialog
+{
+    /// <summary>Die Seiten, von denen immer eine sichtbar ist.</summary>
+    IReadOnlyList<FrameworkElement> PageList { get; }
+
+    /// <summary>Melden, wenn eine Seite länger oder kürzer geworden ist.</summary>
+    event Action? PagesChanged;
+}
+
+/// <summary>
 /// Die gemeinsame Größe aller Fenster: drei Viertel der Clientbreite, in schmalen Clients fast die ganze.
 /// Gilt für jeden Dialog von selbst, außer er ist eine reine Textfrage oder ein <see cref="ISmallDialog"/>.
 /// Deshalb setzt kein Dialog die Breite seines Inhalts selbst.
@@ -40,13 +53,41 @@ public static class DialogSize
             // Rand des Dialogs links und rechts, oben und unten dazu Titel und Knöpfe.
             content.Width = Math.Max(0, Width(root.Size.Width) - 50);
             if (dialog is ITallDialog) content.Height = TallHeight(root.Size.Height);
+            if (dialog is IPagedDialog paged) content.Height = FitHeight(content, paged, TallHeight(root.Size.Height));
         }
 
         void OnChanged(XamlRoot sender, XamlRootChangedEventArgs args) => Resize();
 
         Resize();
         root.Changed += OnChanged;
-        return () => root.Changed -= OnChanged;
+        if (dialog is not IPagedDialog pages) return () => root.Changed -= OnChanged;
+        // Vor dem Öffnen haben die Bedienelemente noch keine Vorlage, erst danach stimmt die gemessene Höhe.
+        dialog.Opened += (_, _) => Resize();
+        pages.PagesChanged += Resize;
+        return () =>
+        {
+            root.Changed -= OnChanged;
+            pages.PagesChanged -= Resize;
+        };
+    }
+
+    /// <summary>Misst das Fenster mit jeder Seite einzeln. Darunter bleibt genug für Listen und Aufklappfelder.</summary>
+    private static double FitHeight(FrameworkElement content, IPagedDialog dialog, double max)
+    {
+        var pages = dialog.PageList;
+        var shown = pages.Select(p => p.Visibility).ToList();
+        content.Height = double.NaN;
+        var needed = 0d;
+        foreach (var page in pages)
+        {
+            foreach (var other in pages) other.Visibility = Ui.Show(other == page);
+            content.InvalidateMeasure();
+            content.Measure(new(content.Width, double.PositiveInfinity));
+            needed = Math.Max(needed, content.DesiredSize.Height);
+        }
+        for (var i = 0; i < pages.Count; i++) pages[i].Visibility = shown[i];
+        content.InvalidateMeasure();
+        return Math.Min(max, Math.Max(needed, 440));
     }
 
     /// <summary>Die Knöpfe unten stehen rechts und sind nur so breit wie nötig, statt sich über die ganze Breite zu ziehen.</summary>
