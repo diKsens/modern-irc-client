@@ -481,6 +481,7 @@
   "Der Code ist falsch oder abgelaufen.": "The code is wrong or has expired.",
   "Der Server kennt das Koppeln nicht.": "The server does not support pairing.",
   "Mit Bouncer koppeln": "Pair with a bouncer",
+  "Abgleich, Vorschau und DCC über den Bouncer gibt es nur, wenn du dich als „nutzer/netz“ anmeldest.": "Sync, previews and DCC through the bouncer only work when you log in as “user/network”.",
   "Adresse des Bouncers": "Bouncer address",
   "Einmal-Code": "One-time code",
   "Koppeln": "Pair",
