@@ -15,7 +15,8 @@ public static class Ui
     private static readonly Brush Transparent = new SolidColorBrush(Colors.Transparent);
     private static readonly Brush Neutral = new SolidColorBrush(ColorHelper.FromArgb(255, 0x80, 0x80, 0x80));
     private static readonly Brush Alert = new SolidColorBrush(ColorHelper.FromArgb(255, 0xC4, 0x2B, 0x1C));
-    private static readonly SolidColorBrush Mention = new(ThemeManager.ToColor(0xFFB000, 0x40));
+    private static readonly SolidColorBrush Mention = new(ThemeManager.ToColor(0xFFB000, 0x16));
+    private static readonly SolidColorBrush MentionEdge = new(ThemeManager.ToColor(0xFFB000));
 
     /// <summary>Liegt über dem Grund der Seitenleisten, weil Uno deren Pinsel in hellen Themes nicht umfärbt.</summary>
     public static SolidColorBrush PanelTint { get; } = new(Colors.Transparent);
@@ -25,7 +26,8 @@ public static class Ui
 
     public static void UseTheme(ColorTheme? theme)
     {
-        Mention.Color = ThemeManager.ToColor(theme?.Mention ?? 0xFFB000, 0x40);
+        Mention.Color = ThemeManager.ToColor(theme?.Mention ?? 0xFFB000, 0x16);
+        MentionEdge.Color = ThemeManager.ToColor(theme?.Mention ?? 0xFFB000);
         PanelTint.Color = theme is null ? Colors.Transparent : ThemeManager.ToColor(theme.Panel);
     }
 
@@ -121,6 +123,11 @@ public static class Ui
     public static Brush LineNickBrush(ChatLine line) => line.Nick.Length > 0 ? ChatText.NickBrush(line.Nick) : Neutral;
 
     public static Brush LineBackground(ChatLine line) => line.IsMention ? Mention : Transparent;
+
+    /// <summary>Farbstrich am linken Rand einer Erwähnung.</summary>
+    public static Brush MentionBrush => MentionEdge;
+
+    public static Visibility IsMention(ChatLine line) => Show(line.IsMention);
 
     public static Brush NickBrush(string nick) => ChatText.NickBrush(nick);
 

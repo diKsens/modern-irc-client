@@ -33,6 +33,7 @@ public sealed partial class MainPage : Page, IChatHost
     private readonly List<ChatWindow> _windows = [];
     private ChatView _active;
     private ObservableCollection<ChannelUser>? _users;
+    private UserGroups? _userGroups;
     private Conversation? _observed; // Der Chat, dessen Nutzerliste zu sehen ist.
     private bool _dialogOpen;
     private bool _quitting;
@@ -896,7 +897,9 @@ public sealed partial class MainPage : Page, IChatHost
         if (_users is not null) _users.CollectionChanged -= OnUsersChanged;
         _users = Current?.Kind == ConversationKind.Channel ? Current.Users : null;
         if (_users is not null) _users.CollectionChanged += OnUsersChanged;
-        UsersView.ItemsSource = _users;
+        _userGroups?.Dispose();
+        _userGroups = _users is null ? null : new(_users);
+        UsersView.ItemsSource = _userGroups;
         UsersButton.Visibility = Ui.Show(_users is not null);
         GalleryButton.Visibility = Ui.Show(_users is not null);
         UsersPane.Visibility = Ui.Show(_users is not null && !_settings.HideUsers);
@@ -1138,7 +1141,7 @@ public sealed partial class MainPage : Page, IChatHost
         else entry.Network.Notes[key] = note;
         _settings.Save();
         UsersView.ItemsSource = null; // Zeichnet die Notizsymbole neu.
-        UsersView.ItemsSource = _users;
+        UsersView.ItemsSource = _userGroups;
         foreach (var view in AllViews) view.UpdateHeader();
     }
 

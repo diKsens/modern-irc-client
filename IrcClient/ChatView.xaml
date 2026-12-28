@@ -31,6 +31,8 @@
             <ColumnDefinition Width="36" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
+          <!-- Der negative Rand hebt den Innenabstand der Zeile auf. -->
+          <Border Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-8,0,0,0" Background="{x:Bind local:Ui.MentionBrush}" Visibility="{x:Bind local:Ui.IsMention((core:ChatLine))}" />
           <TextBlock Text="{x:Bind local:Ui.Time(Time)}" FontSize="11" Margin="0,3,0,0" HorizontalAlignment="Right"
                      Opacity="{x:Bind local:Ui.SideTimeOpacity((core:ChatLine))}" Visibility="{x:Bind local:Ui.SideTime((core:ChatLine))}" />
           <Border Width="36" Height="36" CornerRadius="18" VerticalAlignment="Top" Margin="0,2,0,0"
@@ -63,6 +65,7 @@
           <ColumnDefinition Width="110" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+        <Border Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-4,0,0,0" Background="{x:Bind local:Ui.MentionBrush}" Visibility="{x:Bind local:Ui.IsMention((core:ChatLine))}" />
         <TextBlock Text="{x:Bind local:Ui.Time(Time)}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
         <TextBlock local:ChatText.Size="0" Grid.Column="1" Text="{x:Bind local:Ui.LineNick((core:ChatLine))}" FontWeight="SemiBold" HorizontalAlignment="Right"
                    Foreground="{x:Bind local:Ui.LineNickBrush((core:ChatLine))}" TextTrimming="CharacterEllipsis" />
