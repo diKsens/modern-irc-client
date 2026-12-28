@@ -38,6 +38,24 @@
     <VlcWindowsX64Enabled Condition="$(RuntimeIdentifier.StartsWith('linux'))">false</VlcWindowsX64Enabled>
   </PropertyGroup>
 
+  <!-- Im fertigen Build schon übersetzt, dann startet das Programm etwa doppelt so schnell. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != ''">
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+  <!-- Die Skriptsprachen werden erst mit dem ersten Skript geladen. Vorab übersetzt würden sie nur den Download vergrößern. -->
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="Acornima.dll;Jint.dll;IronPython.dll;IronPython.Modules.dll;IronPython.SQLite.dll;IronPython.Wpf.dll;Microsoft.Dynamic.dll;Microsoft.Scripting.dll;Microsoft.Scripting.Metadata.dll" />
+  </ItemGroup>
+
+  <!-- Nicht ausliefern: Fehlersuchdaten der Grafikbibliotheken (über 100 MB unter Windows) und die Teile von VLC,
+       die zum Senden, Umwandeln oder für Klangbilder da sind. Zum Abspielen braucht es sie nicht. -->
+  <Target Name="TrimPublishFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb'" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', 'libvlc.*plugins.(access_output|stream_out|mux|visualization|video_splitter|services_discovery).'))" />
+    </ItemGroup>
+  </Target>
+
   <!-- Aus den Releases dieses Repos holt der Client seine Updates. Der GitHub-Build setzt das eigene Repo ein. -->
   <PropertyGroup>
     <UpdateRepository Condition="'$(UpdateRepository)' == ''">https://github.com/diKsens/modern-irc-client</UpdateRepository>
