@@ -28,11 +28,11 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
 
     private readonly SelectorBar _tabs = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly ComboBox _networks = new() { Header = T("Netz"), HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly Button _new = new() { Content = T("Neues Netz"), VerticalAlignment = VerticalAlignment.Bottom };
+    private readonly Button _new = Sections.Button("\uE710", T("Neues Netz"));
     private readonly Grid _picker;
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Foreground = Ui.AlertBrush, IsTextSelectionEnabled = true };
     private readonly TextBlock _done = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
-    private readonly StackPanel _networkTab = new() { Spacing = 8 }, _deviceTab = new() { Spacing = 8 }, _fileTab = new() { Spacing = 8 }, _scriptTab = new() { Spacing = 8 };
+    private readonly StackPanel _networkTab = new() { Spacing = 12 }, _deviceTab = new() { Spacing = 12 }, _fileTab = new() { Spacing = 12 }, _scriptTab = new() { Spacing = 12 };
     private readonly ScrollViewer _scroller;
 
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, Opacity = 0.75 };
@@ -47,8 +47,10 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
     private readonly TextBox _awayText = new() { PlaceholderText = T("Abwesenheitstext") };
     private readonly CheckBox _keepNick = new() { Content = T("Eigenen Nick zurückholen, sobald er frei ist") };
     private readonly CheckBox _addEntry = new() { Content = T("Auch im Client als Netz anlegen und verbinden"), IsChecked = true };
-    private readonly Button _save = new() { Content = T("Speichern") }, _reconnect = new() { Content = T("Neu verbinden") }, _remove = new() { Content = T("Netz entfernen") };
-    private readonly StackPanel _channelPart = new() { Spacing = 8 }, _channels = new() { Spacing = 2 };
+    private readonly Button _save = new() { Content = T("Speichern"), Style = (Style)Application.Current.Resources["AccentButtonStyle"] },
+        _reconnect = Sections.Button("\uE72C", T("Neu verbinden")), _remove = Sections.Button("\uE74D", T("Netz entfernen"));
+    private readonly Border _channelPart = Sections.Card(T("Channels"));
+    private readonly StackPanel _channels = new() { Spacing = 2 };
     private readonly TextBox _channel = new() { PlaceholderText = "#channel" }, _key = new() { PlaceholderText = T("Schlüssel, falls nötig") };
 
     private readonly StackPanel _devices = new() { Spacing = 2 };
@@ -83,6 +85,7 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
             _tabs.SelectedItem = _tabs.Items[0];
             _name.Focus(FocusState.Programmatic);
         };
+        _new.VerticalAlignment = VerticalAlignment.Bottom;
         _picker = Stretched(_networks, _new);
 
         BuildNetworkTab();
@@ -92,9 +95,9 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
 
         _scroller = new ScrollViewer
         {
-            Content = new StackPanel { Padding = new(0, 0, 14, 0), Children = { _networkTab, _deviceTab, _fileTab, _scriptTab } },
+            Content = new StackPanel { Padding = new(0, 0, 14, 0), MaxWidth = 760, Children = { _networkTab, _deviceTab, _fileTab, _scriptTab } },
         };
-        var head = new StackPanel { Spacing = 8, Children = { new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = _tabs }, _picker, _error, _done } };
+        var head = new StackPanel { Spacing = 8, MaxWidth = 760, Children = { new Viewbox { StretchDirection = StretchDirection.DownOnly, Child = _tabs }, _picker, _error, _done } };
         // Die Liste bekommt, was in der Höhe übrig ist, damit sie bis unten erreichbar bleibt.
         var body = new Grid { RowSpacing = 8, RowDefinitions = { new() { Height = GridLength.Auto }, new() }, Children = { head, _scroller } };
         Grid.SetRow(_scroller, 1);
@@ -125,7 +128,7 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
             Done(_moveInClient is null ? T("{0} ist beim Bouncer entfernt. Den Eintrag im Client kannst du über „Netze“ löschen.", name) : T("{0} ist entfernt.", name));
         });
 
-        var add = new Button { Content = T("Beitreten") };
+        var add = Sections.Button("\uE710", T("Beitreten"));
         add.Click += async (_, _) =>
         {
             var channel = _channel.Text.Trim();
@@ -138,27 +141,28 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
                 await LoadAsync(_network.Name, keepForm: true);
             });
         };
-        var refresh = new Button { Content = T("Aktualisieren") };
+        var refresh = Sections.Button("\uE72C", T("Aktualisieren"));
         refresh.Click += async (_, _) => await RunAsync(() => LoadAsync(_network?.Name, keepForm: true));
         AutomationProperties.SetName(_channel, T("Channel"));
         AutomationProperties.SetName(_key, T("Schlüssel"));
-        _channelPart.Children.Add(Heading(T("Channels")));
-        _channelPart.Children.Add(_channels);
-        _channelPart.Children.Add(Stretched(Columns(_channel, _key), add));
-        _channelPart.Children.Add(refresh);
+        var channelRows = (StackPanel)_channelPart.Child;
+        channelRows.Children.Add(_channels);
+        channelRows.Children.Add(Stretched(Columns(_channel, _key), add));
+        channelRows.Children.Add(refresh);
 
         foreach (var child in new UIElement[]
         {
-            _status, _name, Columns(_host, _port), _tls, _fallbacks, Hint(T("Ein + vor dem Port heißt TLS. Die Ersatzserver kommen der Reihe nach dran, wenn der erste nicht antwortet.")),
-            Columns(_nick, _realName), Columns(_account, _accountPassword), _dropAccountPassword, _serverPassword, _dropServerPassword,
-            Heading(T("Operator und Abwesenheit")), _autoOp, Columns(_opService, _opText), _away, _awayText, _keepNick,
-            _addEntry, Columns(_save, _reconnect, _remove), _channelPart,
+            _status,
+            Sections.Card(T("Server"), _name, Columns(_host, _port), _tls, _fallbacks, Hint(T("Ein + vor dem Port heißt TLS. Die Ersatzserver kommen der Reihe nach dran, wenn der erste nicht antwortet."))),
+            Sections.Card(T("Anmeldung"), Columns(_nick, _realName), Columns(_account, _accountPassword), _dropAccountPassword, _serverPassword, _dropServerPassword),
+            Sections.Card(T("Operator und Abwesenheit"), _autoOp, Columns(_opService, _opText), _away, _awayText, _keepNick),
+            _addEntry, Sections.Buttons(_save, _reconnect, _remove), _channelPart,
         }) _networkTab.Children.Add(child);
     }
 
     private void BuildDeviceTab()
     {
-        var pair = new Button { Content = T("Code für ein neues Gerät erzeugen") };
+        var pair = Sections.Button("\uE8D7", T("Code für ein neues Gerät erzeugen"));
         pair.Click += async (_, _) => await RunAsync(async () =>
         {
             var answer = await AskAsync("pair");
@@ -167,12 +171,12 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
             Done(T("Der Code gilt einmal und 10 Minuten lang. Auf dem neuen Gerät: „Netze“, dann „Mit Bouncer koppeln“."));
         });
         AutomationProperties.SetName(_code, T("Einmal-Code"));
-        foreach (var child in new UIElement[] { Heading(T("Gekoppelte Geräte")), _devices, pair, _code }) _deviceTab.Children.Add(child);
+        _deviceTab.Children.Add(Sections.Card(T("Gekoppelte Geräte"), _devices, pair, _code));
     }
 
     private void BuildFileTab()
     {
-        var add = new Button { Content = T("Erlauben") };
+        var add = Sections.Button("\uE73E", T("Erlauben"));
         add.Click += async (_, _) =>
         {
             var mask = _mask.Text.Trim();
@@ -185,16 +189,14 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
             });
         };
         AutomationProperties.SetName(_mask, T("Absender"));
-        foreach (var child in new UIElement[]
-        {
-            Hint(T("Von diesen Absendern nimmt der Bouncer Dateien an, während kein Gerät verbunden ist. Gilt je Netz.")),
-            _accept, Stretched(_mask, add), Heading(T("Angenommene Dateien")), _files,
-        }) _fileTab.Children.Add(child);
+        _fileTab.Children.Add(Sections.Card(T("Absender"),
+            Hint(T("Von diesen Absendern nimmt der Bouncer Dateien an, während kein Gerät verbunden ist. Gilt je Netz.")), _accept, Stretched(_mask, add)));
+        _fileTab.Children.Add(Sections.Card(T("Angenommene Dateien"), _files));
     }
 
     private void BuildScriptTab()
     {
-        var reload = new Button { Content = T("Neu laden") };
+        var reload = Sections.Button("\uE72C", T("Neu laden"));
         reload.Click += async (_, _) =>
         {
             if (_network is null) return;
@@ -207,10 +209,8 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
             });
         };
         AutomationProperties.SetName(_scripts, T("Skripte"));
-        foreach (var child in new UIElement[]
-        {
-            Hint(T("Diese Skripte laufen auf dem Bouncer, auch wenn alle Geräte aus sind. Die Dateien legst du dort selbst ab.")), _scripts, reload,
-        }) _scriptTab.Children.Add(child);
+        _scriptTab.Children.Add(Sections.Card(T("Skripte"),
+            Hint(T("Diese Skripte laufen auf dem Bouncer, auch wenn alle Geräte aus sind. Die Dateien legst du dort selbst ab.")), _scripts, reload));
     }
 
     private void ShowTab()
@@ -462,8 +462,6 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
     }
 
     private static TextBox Field(string header, string placeholder = "") => new() { Header = header, PlaceholderText = placeholder };
-
-    private static TextBlock Heading(string text) => new() { Text = text, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new(0, 8, 0, 0) };
 
     private static TextBlock Hint(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, Opacity = 0.7, FontSize = 12 };
 

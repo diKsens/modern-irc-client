@@ -40,9 +40,9 @@ public sealed class ModerationDialog : ContentDialog
         CloseButtonText = T("Schließen");
         DefaultButton = ContentDialogButton.None; // Enter soll im Bannfeld nichts anderes auslösen.
 
-        var panel = new StackPanel { Spacing = 8, Padding = new(0, 0, 12, 0) };
-        if (!_isOperator) panel.Children.Add(Hint(T("Du bist hier kein Operator. Modi und Banns kannst du deshalb nur ansehen.")));
-        panel.Children.Add(_error);
+        var page = new StackPanel { Spacing = 12, Padding = new(0, 0, 12, 0), MaxWidth = 760 };
+        if (!_isOperator) page.Children.Add(Hint(T("Du bist hier kein Operator. Modi und Banns kannst du deshalb nur ansehen.")));
+        page.Children.Add(_error);
 
         // Formatcodes stehen wie im Eingabefeld als Symbole da und bleiben so erhalten.
         _oldTopic = IrcText.ToInput(channel.Topic);
@@ -51,11 +51,11 @@ public sealed class ModerationDialog : ContentDialog
         _topic.Text = _oldTopic;
         _topic.IsReadOnly = !mayTopic;
         AutomationProperties.SetName(_topic, "Topic");
-        panel.Children.Add(Heading("Topic"));
+        var panel = Section("Topic");
         panel.Children.Add(_topic);
         if (!mayTopic) panel.Children.Add(Hint(T("Hier dürfen nur Operatoren das Topic ändern.")));
 
-        panel.Children.Add(Heading(T("Modi")));
+        panel = Section(T("Modi"));
         foreach (var (mode, text) in Flags.Where(f => channel.Session.Features.HasChannelMode(f.Mode)))
         {
             var box = new CheckBox { Content = $"{text} (+{mode})", IsChecked = _modes.Flags.Contains(mode), IsEnabled = _isOperator };
@@ -67,7 +67,7 @@ public sealed class ModerationDialog : ContentDialog
         _key.IsEnabled = _limit.IsEnabled = _newBan.IsEnabled = _isOperator;
         panel.Children.Add(Columns(_key, _limit));
 
-        panel.Children.Add(Heading(T("Bannliste")));
+        panel = Section(T("Bannliste"));
         panel.Children.Add(new ScrollViewer { Content = _bans, MaxHeight = 170 });
         var add = new Button { Content = T("Bannen"), IsEnabled = _isOperator };
         add.Click += OnBan;
@@ -78,7 +78,7 @@ public sealed class ModerationDialog : ContentDialog
         });
         Grid.SetColumn(add, 1);
 
-        panel.Children.Add(Heading(T("Automatischer Schutz")));
+        panel = Section(T("Automatischer Schutz"));
         panel.Children.Add(Hint(T("Läuft nur, solange der Client offen ist und du hier Operator bist. Wer selbst Op oder Voice hat, ist ausgenommen.")));
         _flood.IsChecked = guard.StopsFlood;
         _floodBan.IsChecked = guard.BansFlooders;
@@ -91,9 +91,16 @@ public sealed class ModerationDialog : ContentDialog
         panel.Children.Add(_waves);
         panel.Children.Add(Row(T("ab"), _joins, T("Beitritten in"), _joinSeconds, T("Sekunden, für"), _lockMinutes, T("Minuten")));
 
-        Content = new ScrollViewer { Content = panel };
+        Content = new ScrollViewer { Content = page };
         PrimaryButtonClick += OnApply;
         Opened += (_, _) => LoadBans();
+
+        StackPanel Section(string title)
+        {
+            var card = Sections.Card(title);
+            page.Children.Add(card);
+            return (StackPanel)card.Child;
+        }
     }
 
     /// <summary>Der Nutzer will zu den Diensten des Netzes, etwa um Op zu holen.</summary>
@@ -205,8 +212,6 @@ public sealed class ModerationDialog : ContentDialog
     }
 
     private static TextBox Number() => new() { Width = 56, MinWidth = 0, MaxLength = 4 };
-
-    private static TextBlock Heading(string text) => new() { Text = text, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new(0, 8, 0, 0) };
 
     private static TextBlock Hint(string text) => new() { Text = text, FontSize = 12, Opacity = 0.75, TextWrapping = TextWrapping.Wrap };
 

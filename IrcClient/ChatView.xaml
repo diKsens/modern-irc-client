@@ -185,9 +185,9 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="{x:Bind Icon}" FontFamily="{x:Bind local:Ui.EmojiFont}" Margin="0,0,8,0" Visibility="{x:Bind local:Ui.ShowText(Icon)}" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="2" Margin="16,0,0,0" Text="{x:Bind Detail}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Bind Icon}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontFamily="{x:Bind local:Ui.EmojiFont}" Margin="0,0,8,0" Visibility="{x:Bind local:Ui.ShowText(Icon)}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{x:Bind Title}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Margin="16,0,0,0" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Text="{x:Bind Detail}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
             </Grid>
           </DataTemplate>
         </ListView.ItemTemplate>

@@ -19,24 +19,21 @@ public sealed class BackupDialog : ContentDialog
         _target.Text = Path.Combine(documents, $"modern-irc-client-{DateTime.Now:yyyy-MM-dd}.zip");
         _source.TextChanged += (_, _) => _apply.Visibility = Visibility.Collapsed;
 
-        var save = new Button { Content = T("Sichern") };
+        var save = Sections.Button("\uE74E", T("Sichern"));
         save.Click += OnSave;
-        var browse = new Button { Content = T("Durchsuchen") };
+        var browse = Sections.Button("\uE8B7", T("Durchsuchen"));
         browse.Click += OnBrowse;
-        var inspect = new Button { Content = T("Prüfen") };
+        var inspect = Sections.Button("\uE721", T("Prüfen"));
         inspect.Click += (_, _) => Inspect();
         _apply.Click += OnApply;
 
         Content = new StackPanel
         {
-            Spacing = 10,
+            Spacing = 12, MaxWidth = 760,
             Children =
             {
-                _target, save, _saved,
-                new Border { Height = 8 },
-                _source,
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { browse, inspect, _apply } },
-                new ScrollViewer { Content = _found, MaxHeight = 220 },
+                Sections.Card(T("Sichern"), _target, save, _saved),
+                Sections.Card(T("Einlesen"), _source, Sections.Buttons(browse, inspect, _apply), new ScrollViewer { Content = _found, MaxHeight = 220 }),
             },
         };
     }

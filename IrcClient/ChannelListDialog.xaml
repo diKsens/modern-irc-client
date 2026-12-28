@@ -14,7 +14,8 @@
     </Grid.RowDefinitions>
     <TextBox x:Name="FilterBox" PlaceholderText="{local:T Text='Name oder Topic'}" TextChanged="OnFilterChanged" />
     <TextBlock x:Name="CountText" Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-    <ListView x:Name="ChannelsView" Grid.Row="2" SelectionChanged="OnSelectionChanged" DoubleTapped="OnDoubleTapped">
+    <Border Grid.Row="2" Style="{StaticResource Card}" Padding="4">
+    <ListView x:Name="ChannelsView" SelectionChanged="OnSelectionChanged" DoubleTapped="OnDoubleTapped">
       <ListView.ItemTemplate>
         <DataTemplate x:DataType="core:ChannelListEntry">
           <Grid ColumnSpacing="12">
@@ -23,13 +24,14 @@
               <ColumnDefinition Width="56" />
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="1" Text="{x:Bind Users}" HorizontalAlignment="Right" />
+            <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Text="{x:Bind Users}" HorizontalAlignment="Right" />
             <TextBlock Grid.Column="2" Text="{x:Bind Topic}" TextTrimming="CharacterEllipsis"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
           </Grid>
         </DataTemplate>
       </ListView.ItemTemplate>
     </ListView>
+    </Border>
   </Grid>
 </ContentDialog>

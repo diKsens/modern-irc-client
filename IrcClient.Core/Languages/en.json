@@ -1375,5 +1375,15 @@
   "„{0}“ und „{1}“ sind nicht gleich.": "“{0}” and “{1}” do not match.",
   "Bitte ausfüllen: {0}": "Please fill in: {0}",
   "„{0}“ darf keine Steuerzeichen enthalten.": "“{0}” must not contain control characters.",
-  "„{0}“ darf keine Leerzeichen enthalten.": "“{0}” must not contain spaces."
+  "„{0}“ darf keine Leerzeichen enthalten.": "“{0}” must not contain spaces.",
+  "Einlesen": "Restore",
+  "Ziel": "Destination",
+  "Anmeldung": "Sign-in",
+  "Farben": "Colors",
+  "Schrift": "Font",
+  "Aussehen": "Appearance",
+  "Im Chat": "In chat",
+  "Ruhe": "Quiet",
+  "Verschlüsselte Chats": "Encrypted chats",
+  "Nick und Channels": "Nick and channels"
 }

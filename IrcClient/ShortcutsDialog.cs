@@ -22,13 +22,13 @@ public sealed class ShortcutsDialog : ContentDialog, ITallDialog
         PrimaryButtonText = T("Speichern");
         CloseButtonText = T("Abbrechen");
 
-        var add = new Button { Content = T("Kürzel für einen Befehl hinzufügen") };
+        var add = Sections.Button("\uE710", T("Kürzel für einen Befehl hinzufügen"));
         add.Click += (_, _) =>
         {
             _bindings.AddCommand();
             Fill();
         };
-        var reset = new Button { Content = T("Alle Vorgaben wiederherstellen") };
+        var reset = Sections.Button("\uE7A7", T("Alle Vorgaben wiederherstellen"));
         reset.Click += (_, _) =>
         {
             _bindings.ResetAll();
@@ -39,16 +39,16 @@ public sealed class ShortcutsDialog : ContentDialog, ITallDialog
 
         var list = new StackPanel
         {
-            Spacing = 4, Padding = new(0, 0, 14, 0),
+            Spacing = 12, Padding = new(0, 0, 14, 0),
             Children =
             {
-                _actions,
-                new TextBlock { Text = T("Eigene Befehle"), Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], Margin = new(0, 12, 0, 0) },
-                new TextBlock { Text = T("Zum Beispiel /join #linux, /away Pause oder ein Alias aus deinen Skripten. Wirkt im Chat, in dem du gerade tippst."), TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.75 },
-                _commands, add,
+                Sections.Card("", _actions),
+                Sections.Card(T("Eigene Befehle"),
+                    new TextBlock { Text = T("Zum Beispiel /join #linux, /away Pause oder ein Alias aus deinen Skripten. Wirkt im Chat, in dem du gerade tippst."), TextWrapping = TextWrapping.Wrap, FontSize = 12, Opacity = 0.75 },
+                    _commands, add),
             },
         };
-        var panel = new Grid { RowSpacing = 8 };
+        var panel = new Grid { RowSpacing = 8, MaxWidth = 760 };
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });
         panel.RowDefinitions.Add(new());
         panel.RowDefinitions.Add(new() { Height = GridLength.Auto });

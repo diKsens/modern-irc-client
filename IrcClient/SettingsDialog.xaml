@@ -22,7 +22,10 @@
     </Viewbox>
     <ScrollViewer x:Name="Scroller" Grid.Row="1">
       <Grid Padding="0,0,12,0">
-        <StackPanel x:Name="DesignTab" Spacing="10" MaxWidth="720">
+        <StackPanel x:Name="DesignTab" Spacing="12" MaxWidth="720">
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Aussehen'}" Style="{StaticResource CardTitle}" />
           <Grid ColumnSpacing="10">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
@@ -38,6 +41,11 @@
             <ComboBoxItem Content="{local:T Text='Modern mit Avataren'}" />
             <ComboBoxItem Content="{local:T Text='Kompakt wie mIRC'}" />
           </ComboBox>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Im Chat'}" Style="{StaticResource CardTitle}" />
           <ComboBox x:Name="JoinPartBox" Header="{local:T Text='Wer Channels betritt und verlässt'}" HorizontalAlignment="Stretch">
             <ComboBoxItem Content="{local:T Text='In einer Zeile zusammenfassen'}" />
             <ComboBoxItem Content="{local:T Text='Einzeln anzeigen'}" />
@@ -47,12 +55,27 @@
           <CheckBox x:Name="ShowTypingBox" Content="{local:T Text='Anzeigen, wer gerade schreibt (IRCv3)'}" />
           <CheckBox x:Name="SendTypingBox" Content="{local:T Text='Anderen zeigen, dass ich gerade schreibe (IRCv3)'}" />
           <CheckBox x:Name="SuggestionsBox" Content="{local:T Text='Beim Tippen Nicks, Channels, Befehle und Emojis vorschlagen'}" />
-          <Button Content="{local:T Text='Tastenkürzel …'}" Click="OnShortcuts" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+          <Button Click="OnShortcuts" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" AutomationProperties.Name="{local:T Text='Tastenkürzel …'}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE765;" FontSize="14" />
+              <TextBlock Text="{local:T Text='Tastenkürzel …'}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+            </StackPanel>
+          </Border>
         </StackPanel>
-        <StackPanel x:Name="NotificationsTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
+        <StackPanel x:Name="NotificationsTab" Spacing="12" MaxWidth="720" Visibility="Collapsed">
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Wann'}" Style="{StaticResource CardTitle}" />
           <CheckBox x:Name="NotificationsBox" Content="{local:T Text='Bei Erwähnungen und privaten Nachrichten benachrichtigen'}" />
           <CheckBox x:Name="SoundBox" Content="{local:T Text='Dabei einen Ton abspielen'}" />
           <TextBox x:Name="KeywordsBox" Header="{local:T Text='Stichwörter, die wie dein Nick zählen'}" PlaceholderText="{local:T Text='z. B. Uno, Release, Berlin'}" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Ruhe'}" Style="{StaticResource CardTitle}" />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <CheckBox x:Name="QuietBox" Content="{local:T Text='Ruhezeit von'}" MinWidth="0" />
             <TextBox x:Name="QuietFromBox" Width="70" AutomationProperties.Name="{local:T Text='Beginn der Ruhezeit'}" />
@@ -61,15 +84,33 @@
           </StackPanel>
           <TextBlock x:Name="AttentionHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                      Text="{local:T Text='Einzelne Chats schaltest du per Rechtsklick in der Chatliste stumm.'}" />
+            </StackPanel>
+          </Border>
         </StackPanel>
-        <StackPanel x:Name="LogsTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
-          <TextBlock Text="{local:T Text='Logs'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0" />
+        <StackPanel x:Name="LogsTab" Spacing="12" MaxWidth="720" Visibility="Collapsed">
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Logs'}" Style="{StaticResource CardTitle}" />
           <CheckBox x:Name="LoggingBox" Content="{local:T Text='Channels und private Chats als Textdatei speichern'}" />
           <CheckBox x:Name="LogEncryptedBox" Content="{local:T Text='Auch verschlüsselte Chats speichern, dort lesbar'}" />
+          <Button Click="OnOpenLogs" AutomationProperties.Name="{local:T Text='Log-Ordner öffnen'}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE8B7;" FontSize="14" />
+              <TextBlock Text="{local:T Text='Log-Ordner öffnen'}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Verschlüsselte Chats'}" Style="{StaticResource CardTitle}" />
           <CheckBox x:Name="SecureOffersBox" Content="{local:T Text='Andere dürfen verschlüsselte Chats anbieten'}" />
-          <Button Content="{local:T Text='Log-Ordner öffnen'}" Click="OnOpenLogs" />
+            </StackPanel>
+          </Border>
         </StackPanel>
-        <StackPanel x:Name="PreviewTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
+        <StackPanel x:Name="PreviewTab" Spacing="12" MaxWidth="720" Visibility="Collapsed">
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
           <ToggleSwitch x:Name="PreviewSwitch" Header="{local:T Text='Vorschau im Chat'}" OnContent="{local:T Text='Eingeschaltet'}" OffContent="{local:T Text='Ausgeschaltet'}" Toggled="OnPreviewToggled" />
           <StackPanel x:Name="PreviewOptions" Spacing="6">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -88,15 +129,40 @@
             </ComboBox>
             <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        Text="{local:T Text='Beim Laden sieht der Server hinter dem Link deine IP-Adresse.'}" />
-            <Button Content="{local:T Text='Whitelist bearbeiten …'}" Click="OnWhitelist" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+            <Button Click="OnWhitelist" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" AutomationProperties.Name="{local:T Text='Whitelist bearbeiten …'}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE8FD;" FontSize="14" />
+              <TextBlock Text="{local:T Text='Whitelist bearbeiten …'}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
           </StackPanel>
+            </StackPanel>
+          </Border>
         </StackPanel>
-        <StackPanel x:Name="FilesTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
-          <TextBlock Text="{local:T Text='Teilen als Link'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0" />
+        <StackPanel x:Name="FilesTab" Spacing="12" MaxWidth="720" Visibility="Collapsed">
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Teilen als Link'}" Style="{StaticResource CardTitle}" />
           <CheckBox x:Name="ShareUploadsBox" Content="{local:T Text='Bilder und lange Texte hochladen'}" />
-          <Button Content="{local:T Text='Upload-Server einrichten …'}" Click="OnUploadServers" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
-          <Button Content="{local:T Text='Meine Uploads …'}" Click="OnMyUploads" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
-          <TextBlock Text="{local:T Text='Dateien und Direktchat (DCC)'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+          <local:ButtonRow>
+            <Button Click="OnUploadServers" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" AutomationProperties.Name="{local:T Text='Upload-Server einrichten …'}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE713;" FontSize="14" />
+                <TextBlock Text="{local:T Text='Upload-Server einrichten …'}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Click="OnMyUploads" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" AutomationProperties.Name="{local:T Text='Meine Uploads …'}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE898;" FontSize="14" />
+                <TextBlock Text="{local:T Text='Meine Uploads …'}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </local:ButtonRow>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Dateien und Direktchat (DCC)'}" Style="{StaticResource CardTitle}" />
           <TextBox x:Name="DownloadBox" Header="{local:T Text='Empfangene Dateien speichern in'}" />
           <Grid ColumnSpacing="10">
             <Grid.ColumnDefinitions>
@@ -108,18 +174,40 @@
           </Grid>
           <TextBlock x:Name="DccHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                      Text="{local:T Text='Ohne Port wartet die Gegenseite auf die Verbindung. Klappt das nicht, gib im Router einen Port für diesen Rechner frei. Bei DCC erfährt die Gegenseite deine IP-Adresse.'}" />
+            </StackPanel>
+          </Border>
         </StackPanel>
-        <StackPanel x:Name="ProgramTab" Spacing="10" MaxWidth="720" Visibility="Collapsed">
-          <TextBlock x:Name="VersionText" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0" />
+        <StackPanel x:Name="ProgramTab" Spacing="12" MaxWidth="720" Visibility="Collapsed">
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+          <TextBlock x:Name="VersionText" Style="{StaticResource CardTitle}" />
           <CheckBox x:Name="UpdateBox" Content="{local:T Text='Updates automatisch laden'}" />
-          <Button x:Name="UpdateButton" Content="{local:T Text='Jetzt nach Updates suchen'}" Click="OnCheckUpdates" />
           <TextBlock x:Name="UpdateHint" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-          <Button Content="{local:T Text='Fehlerbericht …'}" Click="OnProblemReport" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
-          <TextBlock Text="{local:T Text='Sicherung'}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+          <local:ButtonRow>
+            <Button x:Name="UpdateButton" Content="{local:T Text='Jetzt nach Updates suchen'}" Click="OnCheckUpdates" />
+            <Button Click="OnProblemReport" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" AutomationProperties.Name="{local:T Text='Fehlerbericht …'}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xEBE8;" FontSize="14" />
+                <TextBlock Text="{local:T Text='Fehlerbericht …'}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </local:ButtonRow>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{local:T Text='Sicherung'}" Style="{StaticResource CardTitle}" />
           <CheckBox x:Name="SyncBox" Content="{local:T Text='Einstellungen über den Bouncer abgleichen'}" />
           <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                      Text="{local:T Text='Themes, Ordner, Lesezeichen, Kürzel und Whitelist. Was auf dem Bouncer liegt, hat beim ersten Mal Vorrang; dein Stand wird vorher gesichert.'}" />
-          <Button Content="{local:T Text='Sichern oder einlesen …'}" Click="OnBackup" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" />
+          <Button Click="OnBackup" ToolTipService.ToolTip="{local:T Text='Speichert zuerst diese Einstellungen'}" AutomationProperties.Name="{local:T Text='Sichern oder einlesen …'}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE74E;" FontSize="14" />
+              <TextBlock Text="{local:T Text='Sichern oder einlesen …'}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+            </StackPanel>
+          </Border>
         </StackPanel>
       </Grid>
     </ScrollViewer>

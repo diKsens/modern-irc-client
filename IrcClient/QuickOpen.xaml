@@ -14,12 +14,19 @@
           <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <TextBox x:Name="QueryBox" FontSize="15" CornerRadius="8" Padding="12,9" TextChanged="OnQueryChanged" PreviewKeyDown="OnKeyDown" />
-        <StackPanel x:Name="Tabs" Grid.Row="1" Orientation="Horizontal" Spacing="6">
+        <Grid x:Name="Tabs" Grid.Row="1" ColumnSpacing="6">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
           <ToggleButton x:Name="InboxTab" Content="{local:T Text='Posteingang'}" Click="OnInboxTab" />
-          <ToggleButton x:Name="BookmarksTab" Content="{local:T Text='Lesezeichen'}" Click="OnBookmarksTab" />
-          <Button x:Name="ReadButton" Content="{local:T Text='Alle gelesen'}" Click="OnReadAll" />
-          <Button x:Name="ClearButton" Content="{local:T Text='Liste leeren'}" Click="OnClear" />
-        </StackPanel>
+          <ToggleButton x:Name="BookmarksTab" Grid.Column="1" Content="{local:T Text='Lesezeichen'}" Click="OnBookmarksTab" />
+          <Button x:Name="ReadButton" Grid.Column="3" Content="{local:T Text='Alle gelesen'}" Click="OnReadAll" />
+          <Button x:Name="ClearButton" Grid.Column="4" Content="{local:T Text='Liste leeren'}" Click="OnClear" />
+        </Grid>
         <TextBlock x:Name="HintText" Grid.Row="2" FontSize="12" Margin="6,0" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <ListView x:Name="ResultsView" Grid.Row="3" MaxHeight="420" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnItemClick" IsTabStop="False">
           <ListView.ItemTemplate>
@@ -30,9 +37,9 @@
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <FontIcon Glyph="{x:Bind Glyph}" FontSize="14" Opacity="0.7" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{x:Bind Title}" FontWeight="{x:Bind Weight}" TextTrimming="CharacterEllipsis" TextWrapping="{x:Bind Wrapping}" MaxLines="3" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="2" Text="{x:Bind Detail}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
+                <FontIcon Foreground="{ThemeResource TextFillColorPrimaryBrush}" Glyph="{x:Bind Glyph}" FontSize="14" Opacity="0.7" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Text="{x:Bind Title}" FontWeight="{x:Bind Weight}" TextTrimming="CharacterEllipsis" TextWrapping="{x:Bind Wrapping}" MaxLines="3" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorPrimaryBrush}" Text="{x:Bind Detail}" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
               </Grid>
             </DataTemplate>
           </ListView.ItemTemplate>
