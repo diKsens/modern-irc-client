@@ -12,7 +12,13 @@ namespace IrcClient.Core;
 /// </summary>
 public sealed partial class IrcSession
 {
-    private bool _hasRelay, _hasTunnel;
+    private bool _hasRelay, _hasTunnel, _toldAboutLogin;
+
+    /// <summary>
+    /// Ob die Anmeldung die eines Bouncers ist ("nutzer/netz"). Dass ein Server sich als Bouncer vorstellt, reicht nicht:
+    /// Sonst bekäme jeder Server Einstellungen und Vorschauen und könnte Tastenkürzel unterschieben.
+    /// </summary>
+    private bool IsBouncerLogin => _options.Account.Contains('/') || _options.ServerPassword?.Split(':')[0].Contains('/') == true;
     private SynchronizationContext? _relayContext;
 
     /// <summary>Ob dieser Bouncer Vorschauen durchleiten kann. Bleibt nach einer Trennung wahr, damit dann nicht plötzlich direkt geladen wird.</summary>
@@ -30,7 +36,7 @@ public sealed partial class IrcSession
 
     private void ResetRelay()
     {
-        _hasRelay = _hasTunnel = OffersSync = false;
+        _hasRelay = _hasTunnel = OffersSync = _toldAboutLogin = false;
         foreach (var wait in _relayWaits.Values) wait.TrySetException(new IOException(T("Die Verbindung zum Bouncer ist getrennt.")));
         _relayWaits.Clear();
     }
@@ -38,6 +44,12 @@ public sealed partial class IrcSession
     private void OnRelay(string line)
     {
         var words = line.Split(' ', 6);
+        if (!IsBouncerLogin)
+        {
+            if (!_toldAboutLogin) Info(Status, T("Abgleich, Vorschau und DCC über den Bouncer gibt es nur, wenn du dich als „nutzer/netz“ anmeldest."));
+            _toldAboutLogin = true;
+            return;
+        }
         if (words is ["RELAY", "ON"]) _hasRelay = true;
         else if (words is ["SYNC", "ON"])
         {

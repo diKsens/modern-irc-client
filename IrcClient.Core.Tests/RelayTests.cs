@@ -24,10 +24,10 @@ public class RelayTests
         public override void SetLength(long value) => throw new NotSupportedException();
     }
 
-    private static async Task<(IrcSession Session, List<string> Sent)> Attached(FakeStream relay, string folder)
+    private static async Task<(IrcSession Session, List<string> Sent)> Attached(FakeStream relay, string folder, string account = "anna/test")
     {
         var sent = new List<string>();
-        var session = new IrcSession(new("irc.test", 6697, true, "anna"))
+        var session = new IrcSession(new("irc.test", 6697, true, "anna") { Account = account })
         {
             Outgoing = line => { sent.Add(line); return Task.CompletedTask; },
             RelayStream = _ => Task.FromResult<Stream>(relay),
@@ -106,6 +106,16 @@ public class RelayTests
         var buffer = new byte[7];
         await (await opening).ReadExactlyAsync(buffer);
         Assert.Equal("antwort", Encoding.ASCII.GetString(buffer));
+    });
+
+    [Fact]
+    public void A_server_that_only_claims_to_be_a_bouncer_gets_no_settings_and_previews() => UiThread.Run(async () =>
+    {
+        var (session, _) = await Attached(new FakeStream([]), Path.GetTempPath(), account: "anna");
+        await Receive(session, Module + "TUNNEL ON", Module + "SYNC ON", Module + "RELAY OFFER 4 bert!b@example.org SEND 5 gruss.txt");
+        Assert.False(session.OffersTunnel);
+        Assert.False(session.OffersSync);
+        Assert.Empty(session.Transfers);
     });
 
     [Fact]
