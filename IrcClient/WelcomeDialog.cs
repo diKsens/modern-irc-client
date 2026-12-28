@@ -37,13 +37,13 @@ public sealed class WelcomeDialog : ContentDialog
         {
             Content = new StackPanel
             {
-                Spacing = 12, Padding = new(0, 0, 12, 0),
+                Spacing = 12, Padding = new(0, 0, 12, 0), MaxWidth = 760,
                 Children =
                 {
                     new TextBlock { Text = T("IRC besteht aus Netzen, und in jedem gibt es Channels zu vielen Themen. Ein Konto brauchst du nicht."), TextWrapping = TextWrapping.Wrap },
-                    _nick, _error,
-                    Hint(T("Was du in Channels schreibst, können alle dort lesen. Viele Netze zeigen anderen auch deine IP-Adresse oder deinen Anbieter.")),
-                    _network, _description, _channels, _autoConnect,
+                    Sections.Card("", _nick, _error,
+                        Hint(T("Was du in Channels schreibst, können alle dort lesen. Viele Netze zeigen anderen auch deine IP-Adresse oder deinen Anbieter."))),
+                    Sections.Card("", _network, _description, _channels, _autoConnect),
                 },
             },
         };

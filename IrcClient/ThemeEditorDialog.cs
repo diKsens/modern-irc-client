@@ -46,14 +46,18 @@ public sealed class ThemeEditorDialog : ContentDialog, ITallDialog
         _font.SelectionChanged += (_, _) => Change(_draft with { Font = _font.SelectedIndex > 0 ? (string)_font.SelectedItem : "" });
         _size.ValueChanged += (_, e) => Change(_draft with { FontSize = (int)Math.Round(e.NewValue) });
 
-        var folder = new Button { Content = T("Theme-Ordner öffnen") };
+        var folder = Sections.Button("\uE8B7", T("Theme-Ordner öffnen"));
         folder.Click += (_, _) =>
         {
             if (!Ui.OpenFolder(AppSettings.ThemeFolder)) folder.Content = AppSettings.ThemeFolder;
         };
 
-        var options = new StackPanel { Spacing = 10, Padding = new(0, 0, 14, 0), Children = { basis, _name, _colors, _font, _size, _hint, folder } };
-        var layout = new Grid { RowSpacing = 10, RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = GridLength.Auto }, new() } };
+        var options = new StackPanel
+        {
+            Spacing = 12, Padding = new(0, 0, 14, 0),
+            Children = { Sections.Card("", basis, _name), Sections.Card(T("Farben"), _colors), Sections.Card(T("Schrift"), _font, _size, _hint), folder },
+        };
+        var layout = new Grid { MaxWidth = 760, RowSpacing = 10, RowDefinitions = { new() { Height = GridLength.Auto }, new() { Height = GridLength.Auto }, new() } };
         var scroll = new ScrollViewer { Content = options };
         Grid.SetRow(_error, 1);
         Grid.SetRow(scroll, 2);

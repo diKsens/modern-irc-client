@@ -51,7 +51,7 @@ public sealed class ServicesDialog : ContentDialog, ITallDialog
         }
         _tabs.SelectionChanged += (_, _) => ShowPage();
 
-        var send = new Button { Content = T("Senden") };
+        var send = Sections.Button("\uE724", T("Senden"));
         send.Click += async (_, _) => await SendOwnAsync();
         _own.KeyDown += async (_, e) =>
         {
@@ -68,18 +68,18 @@ public sealed class ServicesDialog : ContentDialog, ITallDialog
             _newPassword = "";
         };
 
-        var note = new StackPanel { Spacing = 4 };
+        var note = new StackPanel { Spacing = 4, MaxWidth = 760 };
         if (!session.IsQuakeNet && session.Features.Network is not ("Libera.Chat" or "Libera"))
             note.Children.Add(Hint(T("Die Befehle entsprechen denen von Libera.Chat. Andere Netze weichen teils ab, die Antwort sagt dann, wie es dort geht.")));
         if (!session.OwnsAccountPassword)
             note.Children.Add(Hint(T("Der Bouncer meldet sich mit seinen eigenen Angaben an. Änderst du das Passwort, trag es auch beim Bouncer ein.")));
 
-        _scroller.Content = new StackPanel { Padding = new(0, 0, 14, 0) };
+        _scroller.Content = new StackPanel { Padding = new(0, 0, 14, 0), MaxWidth = 760 };
         foreach (var panel in _panels) ((StackPanel)_scroller.Content).Children.Add(panel);
 
         var own = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new() { Width = new(1, GridUnitType.Star) }, new() { Width = GridLength.Auto } }, Children = { _own, send } };
         Grid.SetColumn(send, 1);
-        var foot = new StackPanel { Spacing = 6, Children = { _error, _done, _remember, _replies, own } };
+        var foot = new StackPanel { Spacing = 6, MaxWidth = 760, Children = { _error, _done, _remember, Sections.Card(T("Antworten"), _replies, own) } };
         _body = new Grid
         {
             RowSpacing = 8,
@@ -100,21 +100,27 @@ public sealed class ServicesDialog : ContentDialog, ITallDialog
 
     private StackPanel Build(ServicePage page, string channel)
     {
-        var panel = new StackPanel { Spacing = 8, Visibility = Visibility.Collapsed };
+        var panel = new StackPanel { Spacing = 12, Visibility = Visibility.Collapsed };
         var shared = page.Shared.ToDictionary(f => f.Key, f => Input(f, channel));
-        if (shared.Count > 0) panel.Children.Add(Columns(shared.Values));
+        if (shared.Count > 0) panel.Children.Add(Sections.Card("", Columns(shared.Values)));
 
         foreach (var group in page.Groups)
         {
             var inputs = group.Fields.ToDictionary(f => f.Key, f => Input(f, channel));
-            panel.Children.Add(new TextBlock { Text = group.Title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new(0, 10, 0, 0) });
-            if (group.Hint.Length > 0) panel.Children.Add(Hint(group.Hint));
-            foreach (var row in inputs.Values.Chunk(ButtonsPerRow)) panel.Children.Add(Columns(row));
+            var card = Sections.Card(group.Title);
+            var section = (StackPanel)card.Child;
+            panel.Children.Add(card);
+            if (group.Hint.Length > 0) section.Children.Add(Hint(group.Hint));
+            foreach (var row in inputs.Values.Chunk(ButtonsPerRow)) section.Children.Add(Columns(row));
 
             var fields = page.Shared.Concat(group.Fields).ToList();
             var all = shared.Concat(inputs).ToDictionary();
             var buttons = group.Actions.Select(action => (FrameworkElement)ActionButton(page, action, fields, all)).ToList();
-            foreach (var row in buttons.Chunk(ButtonsPerRow)) panel.Children.Add(Columns(row));
+            // Gleich breit über den ganzen Abschnitt, ein einzelner Knopf bleibt so breit wie er ist.
+            var actions = Sections.Buttons([.. buttons]);
+            actions.Fill = buttons.Count > 1;
+            actions.Margin = new(0, 4, 0, 0);
+            section.Children.Add(actions);
         }
         return panel;
     }

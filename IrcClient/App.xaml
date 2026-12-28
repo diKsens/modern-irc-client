@@ -9,6 +9,27 @@
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
       </ResourceDictionary.MergedDictionaries>
 
+      <!-- Abschnitte der Fenster. Durchscheinendes Grau passt zu jedem Theme. -->
+      <SolidColorBrush x:Key="CardFillBrush" Color="#0A808080" />
+      <SolidColorBrush x:Key="CardBorderBrush" Color="#38808080" />
+      <Style x:Key="Card" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="14,12,14,14" />
+        <Setter Property="Background" Value="{StaticResource CardFillBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+      </Style>
+      <Style x:Key="CardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+
+      <!-- Ausgewählte Einträge in Listen sind ruhig grau wie in der Chatliste, kein Block in der Akzentfarbe. -->
+      <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">True</x:Boolean>
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#38808080" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#48808080" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#30808080" />
+
       <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />

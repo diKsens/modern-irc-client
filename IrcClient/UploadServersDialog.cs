@@ -7,9 +7,9 @@ public sealed class UploadServersDialog : ContentDialog
     private readonly AppSettings _settings;
     private readonly ComboBox _images = Choice(T("Bilder hochladen zu"));
     private readonly ComboBox _texts = Choice(T("Texte hochladen zu"));
-    private readonly ComboBox _installed = Choice(T("Eingerichtete Server"));
-    private readonly Button _remove = new() { Content = T("Entfernen"), VerticalAlignment = VerticalAlignment.Bottom };
-    private readonly TextBox _path = new() { Header = T("Server hinzufügen"), PlaceholderText = T("Pfad zur .sxcu-Datei") };
+    private readonly ComboBox _installed = Choice("");
+    private readonly Button _remove = Sections.Button("\uE74D", T("Entfernen"));
+    private readonly TextBox _path = new() { PlaceholderText = T("Pfad zur .sxcu-Datei") };
     private readonly TextBlock _hint = Hint("");
     private IReadOnlyList<(string Id, UploadServer Server)> _all = [];
     private bool _loading;
@@ -24,28 +24,28 @@ public sealed class UploadServersDialog : ContentDialog
         _images.SelectionChanged += (_, _) => Select(_images);
         _texts.SelectionChanged += (_, _) => Select(_texts);
         _remove.Click += OnRemove;
-        var browse = new Button { Content = T("Durchsuchen") };
+        var browse = Sections.Button("\uE8B7", T("Durchsuchen"));
         browse.Click += OnBrowse;
-        var add = new Button { Content = T("Hinzufügen") };
+        var add = Sections.Button("\uE710", T("Hinzufügen"));
         add.Click += (_, _) => Add();
-        var dpaste = new Button { Content = T("dpaste.com für Texte") };
+        var dpaste = Sections.Button("\uE71B", T("dpaste.com für Texte"));
         ToolTipService.SetToolTip(dpaste, T("Öffentlicher Dienst ohne Konto, Texte verfallen nach 30 Tagen"));
         dpaste.Click += (_, _) => AddDpaste();
 
         var installed = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new() { Width = new(1, GridUnitType.Star) }, new() { Width = GridLength.Auto } }, Children = { _installed, _remove } };
         Grid.SetColumn(_remove, 1);
+        _remove.VerticalAlignment = VerticalAlignment.Bottom;
         Content = new ScrollViewer
         {
             Content = new StackPanel
             {
-                Spacing = 10, Padding = new(0, 0, 12, 0),
+                Spacing = 12, Padding = new(0, 0, 12, 0), MaxWidth = 760,
                 Children =
                 {
-                    _images, _texts, _path,
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { browse, add, dpaste } },
-                    _hint,
-                    Hint(T("Zipline, XBackBone und viele andere Server erzeugen eine .sxcu-Datei für das Programm ShareX. Sie enthält oft einen Schlüssel, nimm also nur eigene.")),
-                    installed,
+                    Sections.Card(T("Ziel"), _images, _texts),
+                    Sections.Card(T("Server hinzufügen"), _path, Sections.Buttons(browse, add, dpaste), _hint,
+                        Hint(T("Zipline, XBackBone und viele andere Server erzeugen eine .sxcu-Datei für das Programm ShareX. Sie enthält oft einen Schlüssel, nimm also nur eigene."))),
+                    Sections.Card(T("Eingerichtete Server"), installed),
                 },
             },
         };

@@ -18,11 +18,11 @@ public sealed class ProblemReportDialog : ContentDialog
         Title = T("Fehlerbericht");
         CloseButtonText = T("Schließen");
 
-        var copy = new Button { Content = T("Kopieren") };
+        var copy = Sections.Button("\uE8C8", T("Kopieren"));
         copy.Click += OnCopy;
-        var save = new Button { Content = T("Als Datei speichern") };
+        var save = Sections.Button("\uE74E", T("Als Datei speichern"));
         save.Click += OnSave;
-        var issue = new Button { Content = T("Meldung auf GitHub öffnen") };
+        var issue = Sections.Button("\uE8A7", T("Meldung auf GitHub öffnen"));
         issue.Click += OnIssue;
 
         var intro = T("Der Bericht enthält keine Chats, Nicks, Channelnamen oder Passwörter. Gesendet wird nichts: Du entscheidest, ob und wem du ihn gibst. Meldungen auf GitHub sind öffentlich.");
@@ -30,7 +30,7 @@ public sealed class ProblemReportDialog : ContentDialog
 
         Content = new StackPanel
         {
-            Spacing = 10,
+            Spacing = 10, MaxWidth = 760,
             Children =
             {
                 Hint(intro),
@@ -40,8 +40,7 @@ public sealed class ProblemReportDialog : ContentDialog
                     AcceptsReturn = true, Text = report, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, IsSpellCheckEnabled = false,
                     FontFamily = new FontFamily("Consolas, monospace"), FontSize = 12, Height = 260,
                 },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { copy, save } },
-                issue,
+                Sections.Buttons(copy, save, issue),
                 _status,
             },
         };
