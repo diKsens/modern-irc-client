@@ -344,11 +344,28 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
     internal static ChatLine Retraction(ChatLine line, string notice) =>
         new(LineKind.Event, "", notice) { Time = line.Time, MessageId = line.MessageId, ServerTime = line.ServerTime, IsReplayed = line.IsReplayed, Retracted = line };
 
-    internal ChannelUser? FindUser(string nick) => Users.FirstOrDefault(u => Session.Features.Same(u.Nick, nick));
+    internal ChannelUser? FindUser(string nick) => IndexOfUser(nick) is var i and >= 0 ? Users[i] : null;
 
-    internal void PutUser(ChannelUser user)
+    /// <summary>
+    /// Die Liste ist nach Rang und Name sortiert, deshalb reicht je Rang eine Halbierungssuche.
+    /// Alles der Reihe nach zu durchsuchen friert die Oberfläche bei Netsplits in großen Channels ein.
+    /// </summary>
+    private int IndexOfUser(string nick)
     {
-        RemoveUser(user.Nick);
+        var modes = Session.Features.PrefixModes;
+        // Zuerst die ohne Rang, das sind die meisten.
+        for (var rank = modes.Length; rank >= 0; rank--)
+        {
+            var wanted = new ChannelUser(nick, rank == modes.Length ? "" : modes[rank].ToString(), "");
+            var index = Position(wanted);
+            if (index < Users.Count && Session.Features.Same(Users[index].Nick, nick)) return index;
+        }
+        return -1;
+    }
+
+    /// <summary>Die erste Stelle, an der der Nutzer stehen kann.</summary>
+    private int Position(ChannelUser user)
+    {
         var low = 0;
         var high = Users.Count;
         while (low < high)
@@ -357,8 +374,20 @@ public sealed class Conversation(IrcSession session, ConversationKind kind, stri
             if (Session.CompareUsers(Users[middle], user) < 0) low = middle + 1;
             else high = middle;
         }
-        Users.Insert(low, user);
+        return low;
     }
 
-    internal bool RemoveUser(string nick) => FindUser(nick) is { } user && Users.Remove(user);
+    internal void PutUser(ChannelUser user)
+    {
+        RemoveUser(user.Nick);
+        Users.Insert(Position(user), user);
+    }
+
+    internal bool RemoveUser(string nick)
+    {
+        var index = IndexOfUser(nick);
+        if (index < 0) return false;
+        Users.RemoveAt(index);
+        return true;
+    }
 }
