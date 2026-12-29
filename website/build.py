@@ -56,7 +56,7 @@ TEXTS = {
             ]),
             ("Verwalten ohne Befehle", "Was sonst Befehle braucht, geht im Fenster.", [
                 ("services-de", "NickServ, ChanServ und Q", "Anmelden, Op holen oder Rechte vergeben per Knopf. Die Antworten des Dienstes stehen im selben Fenster. Die Befehle richten sich nach Libera.Chat und Q, andere Netze weichen teils ab."),
-                ("manage-de", "Bouncer verwalten", "Netze, Geräte, Dateiannahme und Skripte unseres eigenen Bouncers, der noch in Arbeit ist, stellst du direkt im Client ein."),
+                ("manage-de", "Bouncer verwalten", "Netze, Geräte, Dateiannahme und Skripte unseres eigenen Bouncers stellst du direkt im Client ein."),
             ]),
         ],
         "classic": [
@@ -75,8 +75,10 @@ TEXTS = {
         "znc_note": "Verschlüsselte Nachrichten und Nachrichten an Dienste wie NickServ werden nicht gespeichert. Wer den Server verwaltet, kann die Archive aller Nutzer lesen.",
         "znc_link": "Anleitung zur Einrichtung",
         "znc_doc": "docs/BOUNCER.md",
-        "own_title": "Unser eigener Bouncer ist in Arbeit",
-        "own_lead": "Er geht über ZNC hinaus, bringt moderne Funktionen mit und macht die Einrichtung einfacher. Er ist noch in einem frühen Stand und wird später veröffentlicht. Das ist schon gebaut:",
+        "own_title": "Unser eigener Bouncer",
+        "own_lead": "Er geht über ZNC hinaus, bringt moderne Funktionen mit und macht die Einrichtung einfacher. Er ist Open Source, noch in einem frühen Stand, und du baust ihn selbst aus dem Quellcode. Das kann er:",
+        "own_link": "Quellcode auf GitHub",
+        "own_doc": ("Anleitung", "https://github.com/diKsens/modern-irc-bouncer/blob/main/README.de.md"),
         "own": [
             ("Geräte einfach koppeln", "Ein Einmal-Code statt Passwort: Der Client legt sein Zertifikat an und richtet die Netze selbst ein. Verlorene Geräte sperrst du einzeln."),
             ("Nichts verpassen", "Jedes Gerät bekommt nachgeliefert, was es verpasst hat, und was du gelesen hast, gilt überall als gelesen."),
@@ -86,7 +88,7 @@ TEXTS = {
             ("Einstellungen überall gleich", "Themes, Channel-Ordner, Lesezeichen, Kürzel und die Liste der Vorschau-Seiten lassen sich zwischen Geräten abgleichen."),
             ("Läuft ohne dich weiter", "Er meldet dich abwesend, holt deinen Nick zurück, schützt Channels vor Fluten, meldet sich bei Diensten an und führt deine Skripte aus."),
             ("Auch für andere Clients", "Er spricht IRCv3 mit dem Netz und deinen Geräten und funktioniert auch mit anderen IRC-Clients. Manche Funktionen gibt es nur mit unserem."),
-            ("Selbst betrieben", "Er läuft auf deinem eigenen Server, mit Docker oder ohne."),
+            ("Selbst betrieben und verwaltet", "Er läuft auf deinem Server, mit Docker oder ohne. Auf der Kommandozeile: Überblick, Nutzer, Netze, Skripte, Sicherung und Wiederherstellung."),
         ],
         "features_title": "Was drin ist",
         "features": [
@@ -97,7 +99,7 @@ TEXTS = {
             ("Skripte", "Python, JavaScript und das mIRC-Format."),
             ("Aussehen", "Fertige Themes, ein Theme-Editor mit Live-Vorschau, modernes Layout oder kompakt wie mIRC. Deutsch und Englisch."),
             ("Klassisches IRC", "Farben und Formatierung, DCC für Dateien und Direktchat, Channel-Suche, Moderation mit Bannliste und Flood-Schutz."),
-            ("Bouncer", "Arbeitet mit ZNC. Ein eigenes Modul hält den Lesestand auf allen Geräten gleich. Ein eigener Bouncer ist in Arbeit."),
+            ("Bouncer", "Arbeitet mit ZNC. Ein eigenes Modul hält den Lesestand auf allen Geräten gleich. Dazu gibt es unseren eigenen Bouncer."),
             ("Deine Daten", "Einstellungen, Logs und Notizen bleiben auf deinem Rechner. Sicherung als ZIP, ohne Passwörter."),
         ],
     },
@@ -140,7 +142,7 @@ TEXTS = {
             ]),
             ("Manage without commands", "What usually takes commands works in a window.", [
                 ("services-en", "NickServ, ChanServ and Q", "Log in, get op or grant access with a button. The service's replies appear in the same window. The commands follow Libera.Chat and Q, other networks differ in places."),
-                ("manage-en", "Manage the bouncer", "Set up networks, devices, file acceptance and scripts of our own bouncer, which is still in the works, right in the client."),
+                ("manage-en", "Manage the bouncer", "Set up networks, devices, file acceptance and scripts of our own bouncer right in the client."),
             ]),
         ],
         "classic": [
@@ -159,8 +161,10 @@ TEXTS = {
         "znc_note": "Encrypted messages and messages to services such as NickServ are not stored. Whoever runs the server can read every user's archive.",
         "znc_link": "Setup guide",
         "znc_doc": "docs/en/BOUNCER.md",
-        "own_title": "A bouncer of our own is in the works",
-        "own_lead": "It goes beyond ZNC, brings modern features and makes setup easier. It is still at an early stage and will be released later. This is already built:",
+        "own_title": "Our own bouncer",
+        "own_lead": "It goes beyond ZNC, brings modern features and makes setup easier. It is open source, still at an early stage, and you build it yourself from the source. This is what it does:",
+        "own_link": "Source code on GitHub",
+        "own_doc": ("Setup guide", "https://github.com/diKsens/modern-irc-bouncer#readme"),
         "own": [
             ("Easy device pairing", "A one-time code instead of a password: the client creates its certificate and sets up the networks itself. Lock out lost devices one by one."),
             ("Miss nothing", "Each device receives what it missed, and what you have read counts as read everywhere."),
@@ -170,7 +174,7 @@ TEXTS = {
             ("Same settings everywhere", "Themes, channel folders, bookmarks, shortcuts and the list of preview sites can be synced between devices."),
             ("Carries on without you", "It marks you away, reclaims your nick, protects channels against floods, logs in to services and runs your scripts."),
             ("Works with other clients", "It speaks IRCv3 to the network and your devices and works with other IRC clients too. Some features need ours."),
-            ("Self-hosted", "It runs on your own server, with or without Docker."),
+            ("Self-hosted and managed", "It runs on your server, with or without Docker. On the command line: overview, users, networks, scripts, backup and restore."),
         ],
         "features_title": "What's inside",
         "features": [
@@ -181,7 +185,7 @@ TEXTS = {
             ("Scripting", "Python, JavaScript and the mIRC format."),
             ("Looks", "Ready-made themes, a theme editor with live preview, a modern layout or compact like mIRC. German and English."),
             ("Classic IRC", "Colors and formatting, DCC for files and direct chat, channel search, moderation with ban list and flood protection."),
-            ("Bouncers", "Works with ZNC. A module of our own keeps your read position in sync across devices. A bouncer of our own is in the works."),
+            ("Bouncers", "Works with ZNC. A module of our own keeps your read position in sync across devices. There is also our own bouncer."),
             ("Your data", "Settings, logs and notes stay on your computer. Backup as a ZIP file, without passwords."),
         ],
     },
@@ -287,6 +291,7 @@ def home(lang, t):
 <p>{e(t['own_lead'])}</p>
 <dl>
 {own}</dl>
+<p class="links"><a href="https://github.com/diKsens/modern-irc-bouncer">{e(t['own_link'])}</a> <a href="{t['own_doc'][1]}">{e(t['own_doc'][0])}</a></p>
 </section>
 <section class="wrap">
 <h2>{e(t['features_title'])}</h2>

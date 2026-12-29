@@ -56,7 +56,7 @@ Then load `modpython` and, per network, `modernirc` as above. The container uses
 
 ## Manage your own bouncer
 
-Our own bouncer, modern-irc-bouncer, is in the works and not released yet. With it, right-click the network in the sidebar and choose "Manage bouncer …":
+Our own bouncer, [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer#readme), is still at an early stage. With it, right-click the network in the sidebar and choose "Manage bouncer …":
 
 - **Networks:** add, change, remove, reconnect, fallback servers, channels, auto-op and away. Saved passwords are never shown, only replaced or deleted.
 - **Devices:** see paired devices, revoke them and create codes for new ones.
