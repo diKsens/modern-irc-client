@@ -38,7 +38,8 @@ public sealed record BouncerNetwork
     public List<BouncerFile> Files { get; init; } = [];
 }
 
-public sealed record BouncerState(List<BouncerNetwork> Networks, List<BouncerDevice> Devices);
+/// <param name="ManageScripts">Ob der Nutzer Skripte hochladen und ändern darf. Null bei einem Bouncer, der das noch nicht kann.</param>
+public sealed record BouncerState(List<BouncerNetwork> Networks, List<BouncerDevice> Devices, bool? ManageScripts = null);
 
 /// <summary>
 /// Verwaltung des eigenen Bouncers. Fragen und Antworten sind JSON in privaten Nachrichten an "*modernirc",
@@ -48,7 +49,9 @@ public sealed partial class IrcSession
 {
     private const int AdminChunk = 350;
     private const int MaxAdminRequest = 16 * 1024;
-    private const int MaxAdminAnswer = 1024 * 1024;
+    /// <summary>Ein ganzes Skript mit 100 000 Zeichen, im schlimmsten Fall jedes als \u….</summary>
+    private const int MaxAdminScript = 6 * 100_000 + MaxAdminRequest;
+    private const int MaxAdminAnswer = 2 * 1024 * 1024;
 
     private static readonly JsonSerializerOptions AdminJson = new(JsonSerializerDefaults.Web);
 
@@ -87,7 +90,7 @@ public sealed partial class IrcSession
         if (!HasBouncerAdmin || !_registered) throw new IOException(T("Die Verbindung zum Bouncer ist getrennt."));
         // Der Standard schreibt alles außer ASCII als \u…, so lässt sich überall trennen.
         var json = JsonSerializer.Serialize(request, AdminJson);
-        if (json.Length > MaxAdminRequest) throw new IOException(T("Das ist zu viel auf einmal."));
+        if (json.Length > (request.GetValueOrDefault("op") is "writeScript" ? MaxAdminScript : MaxAdminRequest)) throw new IOException(T("Das ist zu viel auf einmal."));
 
         var id = ++_lastAdminRequest;
         var pending = _adminRequests[id] = new();

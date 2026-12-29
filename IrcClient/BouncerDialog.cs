@@ -9,7 +9,7 @@ namespace IrcClient;
 /// <summary>
 /// Verwaltet den eigenen Bouncer: seine Netze, Geräte, Dateiannahme und Skripte. Jede Aktion geht sofort an den Bouncer.
 /// </summary>
-public sealed class BouncerDialog : ContentDialog, ITallDialog
+public sealed partial class BouncerDialog : ContentDialog, ITallDialog
 {
     private readonly IrcSession _session;
     /// <summary>Legt ein neues Netz auch als Eintrag im Client an, null, wenn das bei dieser Anmeldung nicht geht.</summary>
@@ -74,10 +74,20 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
         _networks.SelectionChanged += (_, _) =>
         {
             if (_filling || _networks.SelectedIndex < 0) return;
+            if (KeepsScript())
+            {
+                _filling = true;
+                _networks.SelectedIndex = _state.Networks.FindIndex(n => n.Name == _network?.Name);
+                _filling = false;
+                return;
+            }
             Fill(_state.Networks[_networks.SelectedIndex]);
+            _ = RunAsync(() => LoadScriptsAsync());
         };
         _new.Click += (_, _) =>
         {
+            if (KeepsScript()) return;
+            CloseEditor();
             _filling = true;
             _networks.SelectedIndex = -1;
             _filling = false;
@@ -121,6 +131,7 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
         });
         Confirm(_remove, T("Netz samt Einstellungen beim Bouncer entfernen"), async () =>
         {
+            if (KeepsScript()) return;
             var name = _network!.Name;
             await AskAsync("removeNetwork", ("network", name));
             if (Moved(name, null)) return;
@@ -194,25 +205,6 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
         _fileTab.Children.Add(Sections.Card(T("Angenommene Dateien"), _files));
     }
 
-    private void BuildScriptTab()
-    {
-        var reload = Sections.Button("\uE72C", T("Neu laden"));
-        reload.Click += async (_, _) =>
-        {
-            if (_network is null) return;
-            await RunAsync(async () =>
-            {
-                await AskAsync("reloadScripts", ("network", _network.Name));
-                // Die Skripte laden im Hintergrund.
-                await Task.Delay(1000);
-                await LoadAsync(_network.Name, keepForm: true);
-            });
-        };
-        AutomationProperties.SetName(_scripts, T("Skripte"));
-        _scriptTab.Children.Add(Sections.Card(T("Skripte"),
-            Hint(T("Diese Skripte laufen auf dem Bouncer, auch wenn alle Geräte aus sind. Die Dateien legst du dort selbst ab.")), _scripts, reload));
-    }
-
     private void ShowTab()
     {
         var tab = _tabs.SelectedItem is { } item ? _tabs.Items.IndexOf(item) : 0;
@@ -246,6 +238,7 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
             _network = chosen;
             FillLists();
         }
+        await LoadScriptsAsync();
     }
 
     private void Fill(BouncerNetwork? network)
@@ -332,10 +325,12 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
             _files.Children.Add(Line(T("{0} von {1}, {2} Bytes", file.Name, file.Sender.Split('!')[0], file.Size)));
 
         _scripts.Text = network is null ? "" : network.Scripts.Count > 0 ? string.Join('\n', network.Scripts) : T("Keine Skripte geladen.");
+        ShowScripts();
     }
 
     private async Task SaveAsync()
     {
+        if (KeepsScript()) return;
         var name = _name.Text.Trim();
         var host = _host.Text.Trim();
         var nick = _nick.Text.Trim();
@@ -432,14 +427,28 @@ public sealed class BouncerDialog : ContentDialog, ITallDialog
         try { await action(); }
         catch (IOException ex)
         {
-            _error.Text = ex.Message;
-            _error.Visibility = Visibility.Visible;
+            ShowError(ex.Message);
         }
         finally
         {
             _busy = false;
             _scroller.IsEnabled = _picker.IsHitTestVisible = true;
         }
+    }
+
+    private void ShowError(string text)
+    {
+        _done.Visibility = Visibility.Collapsed;
+        _error.Text = text;
+        _error.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Ob ein ungespeichertes Skript verloren ginge, dann gibt es einen Hinweis.</summary>
+    private bool KeepsScript()
+    {
+        if (!ScriptDirty) return false;
+        ShowError(T("Bitte erst das Skript speichern. Mit \"Schließen\" verwirfst du die Änderungen."));
+        return true;
     }
 
     private void Done(string text)

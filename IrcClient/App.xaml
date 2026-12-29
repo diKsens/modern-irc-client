@@ -12,6 +12,11 @@
       <!-- Abschnitte der Fenster. Durchscheinendes Grau passt zu jedem Theme. -->
       <SolidColorBrush x:Key="CardFillBrush" Color="#0A808080" />
       <SolidColorBrush x:Key="CardBorderBrush" Color="#38808080" />
+      <!-- Zeile in Listen, die im Code gebaut werden: auch gewählt gut lesbar. -->
+      <DataTemplate x:Key="ListTextTemplate">
+        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+      </DataTemplate>
+
       <Style x:Key="Card" TargetType="Border">
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="BorderThickness" Value="1" />

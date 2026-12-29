@@ -61,6 +61,6 @@ Unser eigener Bouncer, modern-irc-bouncer, ist in Arbeit und noch nicht veröffe
 - **Netze:** hinzufügen, ändern, entfernen, neu verbinden, Ersatzserver, Channels, Auto-OP und Abwesenheit. Gespeicherte Passwörter werden nie angezeigt, nur ersetzt oder gelöscht.
 - **Geräte:** gekoppelte Geräte ansehen, sperren und Codes für neue erzeugen.
 - **Dateien:** von wem der Bouncer Dateien annimmt, während kein Gerät verbunden ist.
-- **Skripte:** Stand der Skripte auf dem Bouncer und neu laden.
+- **Skripte:** Skripte des Netzes starten, anhalten und neu laden. Wer auf dem Server dafür freigeschaltet ist (`modern-irc-bouncer scripts bouncer.json <nutzer> on`), kann sie auch hochladen (eine Datei vom Rechner oder eines der eigenen Skripte), neu anlegen, bearbeiten und löschen. Die Freigabe ist ab Werk aus, weil Skripte mit den Rechten des Bouncers laufen. Neue Skripte bleiben angehalten, bis du sie startest.
 
 Jedes angemeldete Gerät darf den Bouncer verwalten.

@@ -61,6 +61,6 @@ Our own bouncer, modern-irc-bouncer, is in the works and not released yet. With 
 - **Networks:** add, change, remove, reconnect, fallback servers, channels, auto-op and away. Saved passwords are never shown, only replaced or deleted.
 - **Devices:** see paired devices, revoke them and create codes for new ones.
 - **Files:** whose files the bouncer accepts while no device is connected.
-- **Scripts:** state of the scripts on the bouncer, and reload.
+- **Scripts:** start, stop and reload the scripts of the network. Users enabled for it on the server (`modern-irc-bouncer scripts bouncer.json <user> on`) can also upload (a file from the computer or one of their own scripts), create, edit and delete them. This is off by default because scripts run with the bouncer's rights. New scripts stay stopped until you start them.
 
 Every logged-in device may manage the bouncer.

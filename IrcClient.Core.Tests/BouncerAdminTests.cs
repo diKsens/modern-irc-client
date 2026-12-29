@@ -95,4 +95,17 @@ public class BouncerAdminTests
         Assert.Equal(5, sent.Count(l => l.Contains("password geheim", StringComparison.Ordinal)));
         Assert.DoesNotContain(session.Conversations.SelectMany(c => c.Lines), l => l.Text.Contains("geheim", StringComparison.Ordinal));
     });
+
+    [Fact]
+    public void A_script_may_be_longer_than_other_requests() => UiThread.Run(async () =>
+    {
+        var (session, sent) = await Attached(Module + "ADMIN ON 1");
+        var text = new string('ä', 20_000);
+        await Assert.ThrowsAsync<IOException>(() => session.AdminAsync(new() { ["op"] = "join", ["channel"] = text }));
+
+        var saved = session.AdminAsync(new() { ["op"] = "writeScript", ["text"] = text });
+        Assert.Equal(text, JsonDocument.Parse(Request(sent)).RootElement.GetProperty("text").GetString());
+        await Receive(session, Module + """ADMIN 1 0 {"ok":true}""");
+        await saved;
+    });
 }
