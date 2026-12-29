@@ -99,7 +99,7 @@ TEXTS = {
             ("Skripte", "Python, JavaScript und das mIRC-Format."),
             ("Aussehen", "Fertige Themes, ein Theme-Editor mit Live-Vorschau, modernes Layout oder kompakt wie mIRC. Deutsch und Englisch."),
             ("Klassisches IRC", "Farben und Formatierung, DCC für Dateien und Direktchat, Channel-Suche, Moderation mit Bannliste und Flood-Schutz."),
-            ("Bouncer", "Arbeitet mit ZNC. Ein eigenes Modul hält den Lesestand auf allen Geräten gleich. Dazu gibt es unseren eigenen Bouncer."),
+            ("Bouncer", "Unser eigener Bouncer, oder ZNC: Dafür hält ein eigenes Modul den Lesestand auf allen Geräten gleich."),
             ("Deine Daten", "Einstellungen, Logs und Notizen bleiben auf deinem Rechner. Sicherung als ZIP, ohne Passwörter."),
         ],
     },
@@ -185,7 +185,7 @@ TEXTS = {
             ("Scripting", "Python, JavaScript and the mIRC format."),
             ("Looks", "Ready-made themes, a theme editor with live preview, a modern layout or compact like mIRC. German and English."),
             ("Classic IRC", "Colors and formatting, DCC for files and direct chat, channel search, moderation with ban list and flood protection."),
-            ("Bouncers", "Works with ZNC. A module of our own keeps your read position in sync across devices. There is also our own bouncer."),
+            ("Bouncers", "Our own bouncer, or ZNC: for ZNC, a module of our own keeps your read position in sync across devices."),
             ("Your data", "Settings, logs and notes stay on your computer. Backup as a ZIP file, without passwords."),
         ],
     },
@@ -279,19 +279,19 @@ def home(lang, t):
 {img(f'modern-{lang}', t['hero_alt'], t['close'], eager=True)}
 </section>
 {sections}<section class="wrap">
+<h2>{e(t['own_title'])}</h2>
+<p>{e(t['own_lead'])}</p>
+<dl>
+{own}</dl>
+<p class="links"><a href="https://github.com/diKsens/modern-irc-bouncer">{e(t['own_link'])}</a> <a href="{t['own_doc'][1]}">{e(t['own_doc'][0])}</a></p>
+</section>
+<section class="wrap">
 <h2>{e(t['znc_title'])}</h2>
 <p>{e(t['znc_lead'])}</p>
 <dl>
 {znc}</dl>
 <p>{e(t['znc_note'])}</p>
 <p><a href="{REPO}/blob/main/{t['znc_doc']}">{e(t['znc_link'])}</a></p>
-</section>
-<section class="wrap">
-<h2>{e(t['own_title'])}</h2>
-<p>{e(t['own_lead'])}</p>
-<dl>
-{own}</dl>
-<p class="links"><a href="https://github.com/diKsens/modern-irc-bouncer">{e(t['own_link'])}</a> <a href="{t['own_doc'][1]}">{e(t['own_doc'][0])}</a></p>
 </section>
 <section class="wrap">
 <h2>{e(t['features_title'])}</h2>

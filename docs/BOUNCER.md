@@ -1,8 +1,23 @@
-# Bouncer (ZNC, soju)
+# Bouncer (modern-irc-bouncer, ZNC, soju)
 
 [English](en/BOUNCER.md) · [Zurück zur Übersicht](../README.de.md)
 
-Ein Bouncer bleibt für dich mit dem Netz verbunden und liefert beim nächsten Verbinden nach, was du verpasst hast. Pro Netz legst du einen Servereintrag an, mit Adresse und Port des Bouncers:
+Ein Bouncer bleibt für dich mit dem Netz verbunden und liefert beim nächsten Verbinden nach, was du verpasst hast.
+
+## Unser eigener Bouncer
+
+Unser eigener Bouncer, [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer/blob/main/README.de.md), ist noch in einem frühen Stand. Bei ihm öffnet ein Rechtsklick auf das Netz in der Seitenleiste „Bouncer verwalten …“:
+
+- **Netze:** hinzufügen, ändern, entfernen, neu verbinden, Ersatzserver, Channels, Auto-OP und Abwesenheit. Gespeicherte Passwörter werden nie angezeigt, nur ersetzt oder gelöscht.
+- **Geräte:** gekoppelte Geräte ansehen, sperren und Codes für neue erzeugen.
+- **Dateien:** von wem der Bouncer Dateien annimmt, während kein Gerät verbunden ist.
+- **Skripte:** Skripte des Netzes starten, anhalten und neu laden. Wer auf dem Server dafür freigeschaltet ist (`modern-irc-bouncer scripts bouncer.json <nutzer> on`), kann sie auch hochladen (eine Datei vom Rechner oder eines der eigenen Skripte), neu anlegen, bearbeiten und löschen. Die Freigabe ist ab Werk aus, weil Skripte mit den Rechten des Bouncers laufen. Neue Skripte bleiben angehalten, bis du sie startest.
+
+Jedes angemeldete Gerät darf den Bouncer verwalten.
+
+## ZNC und soju
+
+Pro Netz legst du einen Servereintrag an, mit Adresse und Port des Bouncers:
 
 - **ZNC:** bei „Serverpasswort“ `benutzer/netz:passwort`.
 - **soju:** bei „Konto“ `benutzer/netz@gerät`, dazu das Kontopasswort (SASL).
@@ -53,14 +68,3 @@ docker compose up -d
 ```
 
 Danach wie oben `modpython` und je Netz `modernirc` laden. Der Container nutzt das Netzwerk des Rechners, damit ZNC dessen Adressen als Vhost verwenden kann (`/msg *status SetBindHost <Adresse>`).
-
-## Eigenen Bouncer verwalten
-
-Unser eigener Bouncer, [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer/blob/main/README.de.md), ist noch in einem frühen Stand. Bei ihm öffnet ein Rechtsklick auf das Netz in der Seitenleiste „Bouncer verwalten …“:
-
-- **Netze:** hinzufügen, ändern, entfernen, neu verbinden, Ersatzserver, Channels, Auto-OP und Abwesenheit. Gespeicherte Passwörter werden nie angezeigt, nur ersetzt oder gelöscht.
-- **Geräte:** gekoppelte Geräte ansehen, sperren und Codes für neue erzeugen.
-- **Dateien:** von wem der Bouncer Dateien annimmt, während kein Gerät verbunden ist.
-- **Skripte:** Skripte des Netzes starten, anhalten und neu laden. Wer auf dem Server dafür freigeschaltet ist (`modern-irc-bouncer scripts bouncer.json <nutzer> on`), kann sie auch hochladen (eine Datei vom Rechner oder eines der eigenen Skripte), neu anlegen, bearbeiten und löschen. Die Freigabe ist ab Werk aus, weil Skripte mit den Rechten des Bouncers laufen. Neue Skripte bleiben angehalten, bis du sie startest.
-
-Jedes angemeldete Gerät darf den Bouncer verwalten.

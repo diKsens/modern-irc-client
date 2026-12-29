@@ -1,8 +1,23 @@
-# Bouncer (ZNC, soju)
+# Bouncer (modern-irc-bouncer, ZNC, soju)
 
 [Deutsch](../BOUNCER.md) · [Back to overview](../../README.md)
 
-A bouncer stays connected to the network for you and delivers what you missed when you connect again. Create one server entry per network, with the bouncer's address and port:
+A bouncer stays connected to the network for you and delivers what you missed when you connect again.
+
+## Our own bouncer
+
+Our own bouncer, [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer#readme), is still at an early stage. With it, right-click the network in the sidebar and choose "Manage bouncer …":
+
+- **Networks:** add, change, remove, reconnect, fallback servers, channels, auto-op and away. Saved passwords are never shown, only replaced or deleted.
+- **Devices:** see paired devices, revoke them and create codes for new ones.
+- **Files:** whose files the bouncer accepts while no device is connected.
+- **Scripts:** start, stop and reload the scripts of the network. Users enabled for it on the server (`modern-irc-bouncer scripts bouncer.json <user> on`) can also upload (a file from the computer or one of their own scripts), create, edit and delete them. This is off by default because scripts run with the bouncer's rights. New scripts stay stopped until you start them.
+
+Every logged-in device may manage the bouncer.
+
+## ZNC and soju
+
+Create one server entry per network, with the bouncer's address and port:
 
 - **ZNC:** `user/network:password` as "Server password".
 - **soju:** `user/network@device` as "Account", plus the account password (SASL).
@@ -53,14 +68,3 @@ docker compose up -d
 ```
 
 Then load `modpython` and, per network, `modernirc` as above. The container uses the host's network so that ZNC can use its addresses as vhost (`/msg *status SetBindHost <address>`).
-
-## Manage your own bouncer
-
-Our own bouncer, [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer#readme), is still at an early stage. With it, right-click the network in the sidebar and choose "Manage bouncer …":
-
-- **Networks:** add, change, remove, reconnect, fallback servers, channels, auto-op and away. Saved passwords are never shown, only replaced or deleted.
-- **Devices:** see paired devices, revoke them and create codes for new ones.
-- **Files:** whose files the bouncer accepts while no device is connected.
-- **Scripts:** start, stop and reload the scripts of the network. Users enabled for it on the server (`modern-irc-bouncer scripts bouncer.json <user> on`) can also upload (a file from the computer or one of their own scripts), create, edit and delete them. This is off by default because scripts run with the bouncer's rights. New scripts stay stopped until you start them.
-
-Every logged-in device may manage the bouncer.
