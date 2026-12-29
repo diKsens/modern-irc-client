@@ -30,7 +30,7 @@ Der installierte Client aktualisiert sich selbst. Das lässt sich in den Einstel
 - Dateiübertragung und Direktchat per DCC
 - Channel-Moderation mit Bannliste und Flood-Schutz
 - Skripte in Python, JavaScript und im mIRC-Format
-- Bouncer-Unterstützung (ZNC, soju)
+- Bouncer-Unterstützung (modern-irc-bouncer, ZNC, soju)
 - Schnellzugriff mit Strg+K, Suche im Verlauf mit Strg+F, frei belegbare Tastenkürzel
 - Alle Befehle aus RFC 2812 außer `SERVICE` (`/help`)
 - Oberfläche auf Deutsch und Englisch
@@ -45,11 +45,11 @@ Die fertigen IRCv3-Erweiterungen nutzt der Client, soweit der Server sie anbiete
 | [Sicherheit](docs/SICHERHEIT.md) | Verschlüsselte Chats, Passwörter, Anmelderegeln |
 | [Teilen](docs/TEILEN.md) | Bilder und Texte hochladen |
 | [Skripte](docs/SKRIPTE.md) | Schnittstelle und Beispiele |
-| [Bouncer](docs/BOUNCER.md) | ZNC und soju, gemeinsamer Lesestand, Langzeitarchiv |
+| [Bouncer](docs/BOUNCER.md) | modern-irc-bouncer, ZNC und soju |
 
-## Bouncer (ZNC, soju)
+## Bouncer (modern-irc-bouncer, ZNC, soju)
 
-Der Client arbeitet mit einem Bouncer zusammen. Ein optionales ZNC-Modul gleicht den Lesestand zwischen Geräten ab und führt ein durchsuchbares Archiv. Siehe [Bouncer-Anleitung](docs/BOUNCER.md).
+Der Client arbeitet mit unserem eigenen Bouncer [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer/blob/main/README.de.md) (früher Stand), mit ZNC und mit soju. Ein optionales ZNC-Modul gleicht den Lesestand zwischen Geräten ab und führt ein durchsuchbares Archiv. Siehe [Bouncer-Anleitung](docs/BOUNCER.md).
 
 ## Selbst bauen
 

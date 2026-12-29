@@ -30,7 +30,7 @@ The installed client updates itself. You can turn that off in the settings.
 - DCC file transfer and chat
 - Channel moderation with a ban list and flood protection
 - Scripts in Python, JavaScript and mIRC format
-- Bouncer support (ZNC, soju)
+- Bouncer support (modern-irc-bouncer, ZNC, soju)
 - Quick access with Ctrl+K, search through the history with Ctrl+F, freely assignable keyboard shortcuts
 - All RFC 2812 commands except `SERVICE` (`/help`)
 - English and German user interface
@@ -45,11 +45,11 @@ The client uses the finished IRCv3 extensions as far as the server offers them (
 | [Security](docs/en/SECURITY.md) | Encrypted chats, passwords, login rules |
 | [Sharing](docs/en/SHARING.md) | Uploading images and texts |
 | [Scripting](docs/en/SCRIPTING.md) | Script API and examples |
-| [Bouncer](docs/en/BOUNCER.md) | ZNC and soju, shared read state, long-term archive |
+| [Bouncer](docs/en/BOUNCER.md) | modern-irc-bouncer, ZNC and soju |
 
-## Bouncer (ZNC, soju)
+## Bouncer (modern-irc-bouncer, ZNC, soju)
 
-The client works with a bouncer. An optional ZNC module shares the read state between devices and keeps a searchable archive. See the [bouncer guide](docs/en/BOUNCER.md).
+The client works with our own bouncer [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer#readme) (early stage), with ZNC and with soju. An optional ZNC module shares the read state between devices and keeps a searchable archive. See the [bouncer guide](docs/en/BOUNCER.md).
 
 ## Building from source
 
