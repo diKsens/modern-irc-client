@@ -6,6 +6,7 @@
     See https://aka.platform.uno/using-uno-sdk#implicit-packages for more information regarding the Implicit Packages.
   -->
   <ItemGroup>
+    <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
     <PackageVersion Include="IronPython" Version="3.4.2" />
     <PackageVersion Include="IronPython.StdLib" Version="3.4.2" />
     <PackageVersion Include="Jint" Version="4.18.2" />
