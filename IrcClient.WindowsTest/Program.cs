@@ -1,21 +1,15 @@
-using System.Diagnostics;
-using FlaUI.Core.AutomationElements;
-using FlaUI.UIA3;
+using IrcClient.WindowsTest;
 
-var process = Process.Start(new ProcessStartInfo(Path.GetFullPath(args[0])) { UseShellExecute = false })!;
-using var automation = new UIA3Automation();
-try
-{
-    Thread.Sleep(10000);
-    var app = FlaUI.Core.Application.Attach(process);
-    var window = app.GetMainWindow(automation, TimeSpan.FromSeconds(20))!;
-    Dump(window, 0);
-}
-finally { process.Kill(); }
+// Aufruf: <IrcClient.exe> <Ordner mit den gebauten Testservern> <Ordner für Protokoll und Bildschirmfotos>
+var (client, built, output) = (Path.GetFullPath(args[0]), Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
+var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModernIrcClient");
+// Der Test richtet den Client neu ein. Auf einem Rechner mit echten Einstellungen darf er nie laufen.
+if (Environment.GetEnvironmentVariable("CI") is null) { Console.Error.WriteLine("Nur im Build ausführen."); return 2; }
+if (Directory.Exists(data)) Directory.Delete(data, true);
 
-static void Dump(AutomationElement element, int depth)
-{
-    var p = element.Properties;
-    Console.WriteLine($"{new string(' ', depth * 2)}{p.ControlType.ValueOrDefault} name='{p.Name.ValueOrDefault}' id='{p.AutomationId.ValueOrDefault}' class='{p.ClassName.ValueOrDefault}' {element.BoundingRectangle}");
-    foreach (var child in element.FindAllChildren()) Dump(child, depth + 1);
-}
+var work = Path.Combine(Path.GetTempPath(), "modern-irc-test-" + Guid.NewGuid().ToString("N"));
+using var servers = new Servers(built, work, output);
+using var app = new App(client);
+using var scenario = new Scenario(app, servers, data, output);
+var failed = scenario.Run();
+return failed == 0 ? 0 : 1;

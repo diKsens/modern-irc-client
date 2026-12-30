@@ -8,6 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="ergo.yaml" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="FlaUI.UIA3" />
   </ItemGroup>
 </Project>
