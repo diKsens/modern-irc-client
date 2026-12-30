@@ -38,11 +38,21 @@ public sealed class IrcConnection : IAsyncDisposable
     /// <summary>Wird gerufen, sobald die TCP-Verbindung steht, noch vor TLS, mit eigener und fremder Adresse.</summary>
     public Action<System.Net.IPEndPoint, System.Net.IPEndPoint>? SocketConnected { get; set; }
 
+    /// <summary>Schränkt ein, zu welchen Adressen verbunden werden darf, null für alle.</summary>
+    public Func<System.Net.IPAddress, bool>? AllowAddress { get; set; }
+
     private Stream Stream => _stream ?? throw new InvalidOperationException(T("Nicht verbunden."));
 
     public async Task ConnectAsync(string host, int port, bool useTls, CancellationToken ct, X509Certificate2? certificate = null)
     {
-        await _tcp.ConnectAsync(host, port, ct);
+        if (AllowAddress is { } allowed)
+        {
+            // Erst nach der Namensauflösung prüfen, sonst käme man über einen fremden Namen doch dorthin.
+            var addresses = (await System.Net.Dns.GetHostAddressesAsync(host, ct)).Where(allowed).ToArray();
+            if (addresses.Length == 0) throw new IOException(T("Die Adresse {0} ist nicht erlaubt.", host));
+            await _tcp.ConnectAsync(addresses, port, ct);
+        }
+        else await _tcp.ConnectAsync(host, port, ct);
         _tcp.NoDelay = true;
         if (SocketConnected is { } connected && _tcp.Client is { LocalEndPoint: System.Net.IPEndPoint local, RemoteEndPoint: System.Net.IPEndPoint remote }) connected(local, remote);
         _stream = _tcp.GetStream();
