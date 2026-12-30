@@ -82,6 +82,13 @@ jobs:
           grep -q "BENCH am ende: rest=0px" bench.log
           grep -q "BENCH benachrichtigung: True" bench.log
           test -f publish/libvlc/win-x64/libvlc.dll
+      - name: Start und Scroll-Messung unter Linux
+        if: runner.os == 'Linux'
+        timeout-minutes: 3
+        run: |
+          sudo apt-get install -y xvfb
+          HOME="$(mktemp -d)" xvfb-run -a -s "-screen 0 1920x1080x24" ./publish/IrcClient --bench | tee bench.log
+          grep -q "BENCH am ende: rest=0px" bench.log
       - name: Installer bauen
         if: github.event_name != 'pull_request'
         shell: bash

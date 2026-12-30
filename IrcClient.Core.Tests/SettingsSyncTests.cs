@@ -38,4 +38,40 @@ public class SettingsSyncTests
         Assert.DoesNotContain("\"Data\":\"", sent);
         Directory.Delete(folder, true);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public async Task New_commands_need_consent(bool? answer)
+    {
+        var folder = Directory.CreateTempSubdirectory().FullName;
+        var mine = JsonSerializer.SerializeToUtf8Bytes(new { Keys = new { }, Commands = new[] { new { Keys = "Ctrl+J", Command = "/away" } } });
+        var theirs = JsonSerializer.SerializeToUtf8Bytes(new { Keys = new { }, Commands = new[] { new { Keys = "Ctrl+J", Command = "/away\n/dcc send x y" } } });
+        var sync = new SettingsSync(folder);
+        IReadOnlyList<string> shown = [];
+        var requests = new List<string>();
+        Task<byte[]> Exchange(byte[] request)
+        {
+            requests.Add(Encoding.UTF8.GetString(request));
+            return Answer(new Dictionary<string, object> { [SyncReview.Shortcuts] = new { Version = 2, Data = theirs } });
+        }
+        var extra = new Dictionary<string, byte[]> { [SyncReview.Shortcuts] = mine };
+
+        var changed = await sync.RunAsync(extra, Exchange, lines => { shown = lines; return Task.FromResult(answer); });
+
+        Assert.Equal(["Ctrl+J: /away ⏎ /dcc send x y"], shown);
+        Assert.Equal(answer == true, changed.ContainsKey(SyncReview.Shortcuts));
+        await sync.RunAsync(extra, Exchange);
+        // Nach einer Antwort gilt die neue Version als gesehen, ohne Antwort bleibt alles offen.
+        Assert.Equal(answer != null, requests[^1].Contains("\"Base\":2,\"Data\":\""));
+        Directory.Delete(folder, true);
+    }
+
+    [Fact]
+    public void New_whitelist_hosts_are_listed()
+    {
+        var additions = SyncReview.Additions(PreviewWhitelist.FileName, null, Encoding.UTF8.GetBytes("whitelist:\n  - github.com\n  - tracker.example.org\n"));
+        Assert.Contains("tracker.example.org", Assert.Single(additions));
+    }
 }

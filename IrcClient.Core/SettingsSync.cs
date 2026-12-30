@@ -21,8 +21,13 @@ public sealed class SettingsSync(string folder)
     /// <summary>Gleicht einmal ab.</summary>
     /// <param name="extra">Einträge, die nicht als Datei vorliegen, zum Beispiel Ordner und Tastenkürzel.</param>
     /// <param name="exchange">Schickt die Anfrage zum Bouncer und liefert seine Antwort.</param>
+    /// <param name="confirm">
+    /// Fragt den Nutzer, bevor neue Befehle auf Tasten oder neue Seiten der Whitelist übernommen werden. Ja übernimmt, nein behält
+    /// den Stand hier, null heißt, dass gerade nicht gefragt werden konnte. Ohne Frage wird nichts davon übernommen.
+    /// </param>
     /// <returns>Was sich hier geändert hat. Dateien sind dann schon geschrieben, die übrigen Einträge übernimmt die Oberfläche.</returns>
-    public async Task<IReadOnlyDictionary<string, byte[]>> RunAsync(IReadOnlyDictionary<string, byte[]> extra, Func<byte[], Task<byte[]>> exchange)
+    public async Task<IReadOnlyDictionary<string, byte[]>> RunAsync(IReadOnlyDictionary<string, byte[]> extra, Func<byte[], Task<byte[]>> exchange,
+        Func<IReadOnlyList<string>, Task<bool?>>? confirm = null)
     {
         var state = Load();
         var local = Collect(extra);
@@ -33,6 +38,19 @@ public sealed class SettingsSync(string folder)
         });
         var answer = JsonSerializer.Deserialize<Dictionary<string, Synced>>(await exchange(JsonSerializer.SerializeToUtf8Bytes(request)))
             ?? throw new IOException(T("Der Abgleich ist fehlgeschlagen."));
+
+        // Wer am Bouncer angemeldet ist, soll den anderen Geräten nicht unbemerkt etwas unterschieben können.
+        var risky = answer.Where(e => e.Value.Data is { Length: <= MaxFileSize } && (IsFile(e.Key) || extra.ContainsKey(e.Key)))
+            .Select(e => (e.Key, Lines: SyncReview.Additions(e.Key, local.GetValueOrDefault(e.Key), e.Value.Data!)))
+            .Where(e => e.Lines.Count > 0).ToList();
+        var accepted = risky.Count == 0 ? true : confirm is null ? null : await confirm([.. risky.SelectMany(e => e.Lines)]);
+        if (accepted != true)
+            foreach (var (name, _) in risky)
+            {
+                // Abgelehnt: Der Stand gilt als gesehen, beim nächsten Mal ersetzt der hiesige den beim Bouncer.
+                if (accepted == false) state[name] = new(answer[name].Version, Hash(answer[name].Data!));
+                answer.Remove(name);
+            }
 
         var changed = new Dictionary<string, byte[]>();
         var backedUp = false;

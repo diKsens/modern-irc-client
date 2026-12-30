@@ -1421,5 +1421,11 @@
   "Hochladen und Bearbeiten ist für dich nicht freigeschaltet, weil Skripte mit den Rechten des Bouncers laufen. Auf dem Server geht das mit: modern-irc-bouncer scripts bouncer.json <nutzer> on": "Uploading and editing is not enabled for you, because scripts run with the bouncer's rights. Enable it on the server with: modern-irc-bouncer scripts bouncer.json <user> on",
   "Anhalten": "Stop",
   "Starten": "Start",
-  "Läuft es auch hier im Client, schalte es unter „Skripte“ aus, sonst antworten beide.": "If it also runs here in the client, switch it off under “Scripts”, or both will answer."
+  "Läuft es auch hier im Client, schalte es unter „Skripte“ aus, sonst antworten beide.": "If it also runs here in the client, switch it off under “Scripts”, or both will answer.",
+  "Vorschau ohne Nachfrage: {0}": "Preview without asking: {0}",
+  "Die Adresse {0} ist nicht erlaubt.": "The address {0} is not allowed.",
+  "Über den Bouncer kommen neue Befehle auf Tasten oder neue Seiten für die Vorschau. Übernimm sie nur, wenn du sie selbst auf einem anderen Gerät angelegt hast.": "The bouncer brings new commands on keys or new sites for previews. Only apply them if you added them yourself on another device.",
+  "Neues aus dem Abgleich": "New from sync",
+  "Meinen Stand behalten": "Keep mine",
+  "Später": "Later"
 }
