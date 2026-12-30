@@ -42,7 +42,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"ubuntu-latest","rid":"linux-x64","channel":"linux","exe":"IrcClient","icon":"icon.png"}]' || '[{"os":"windows-latest","rid":"win-x64","channel":"win","exe":"IrcClient.exe","icon":"icon.ico"},{"os":"ubuntu-latest","rid":"linux-x64","channel":"linux","exe":"IrcClient","icon":"icon.png"}]') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       CHANNEL: ${{ matrix.channel }}
     steps:
@@ -118,6 +118,40 @@ jobs:
           name: Bildschirmfoto
           path: windows.png
           retention-days: 3
+      # Klickt die Checkliste durch, gegen Ergo und den Bouncer auf demselben Rechner. Schlägt ein Punkt fehl, gibt es kein Release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: runner.os == 'Windows'
+        with:
+          repository: diKsens/modern-irc-bouncer
+          submodules: true
+          path: bouncer
+          persist-credentials: false
+      - name: Testserver bauen
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          # Außerhalb des Arbeitsordners, sonst gelten für den Bouncer die Paketvorgaben des Clients.
+          Move-Item bouncer "$env:RUNNER_TEMP\bouncer"
+          ./IrcClient.WindowsTest/setup.ps1 -Bouncer "$env:RUNNER_TEMP\bouncer" -Out "$env:RUNNER_TEMP\server"
+      - name: Windows-Test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          dotnet run --project IrcClient.WindowsTest -c Release -- publish/IrcClient.exe "$env:RUNNER_TEMP\server" test-ergebnis
+      - name: Windows-Test auswerten
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: ./IrcClient.WindowsTest/diagnose.ps1 -Folder test-ergebnis
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && runner.os == 'Windows'
+        with:
+          name: Windows-Test
+          path: test-ergebnis
+          retention-days: 3
+          if-no-files-found: ignore
       # Installer für Menschen, Pakete und Verzeichnis für den Client. Das Release bleibt ein Entwurf, bis beide Plattformen fertig sind.
       - name: Veröffentlichen
         if: env.PUBLISH == 'true'
