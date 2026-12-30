@@ -38,6 +38,19 @@ jobs:
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
           dotnet run --project IrcClient.WindowsTest -c Release -- publish/IrcClient.exe "$env:RUNNER_TEMP\server" test-ergebnis
+      - name: Diagnose ins Protokoll
+        if: failure()
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem test-ergebnis/fehler-*.txt) { "=== $($f.BaseName)"; Get-Content $f }
+          foreach ($f in Get-ChildItem test-ergebnis/fehler-*.png) {
+            $big = [System.Drawing.Image]::FromFile($f.FullName)
+            $small = [System.Drawing.Bitmap]::new($big, 1100, [int](1100 * $big.Height / $big.Width))
+            $m = [System.IO.MemoryStream]::new(); $small.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+            "BILD $($f.BaseName) $([Convert]::ToBase64String($m.ToArray()))"
+          }
+          "=== bouncer.log"; Get-Content test-ergebnis/bouncer.log -Tail 40
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

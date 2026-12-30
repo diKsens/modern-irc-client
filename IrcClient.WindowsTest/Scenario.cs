@@ -174,7 +174,9 @@ internal sealed class Scenario(App app, Servers servers, string data, string out
             app.Find("#bouncer", ControlType.Button, 40);
             app.Click("#bouncer", ControlType.Button);
             app.Sees("Das hast du verpasst", 40);
+            app.Click("Posteingang und Lesezeichen");
             app.Sees("Neues Topic in deiner Abwesenheit");
+            app.Press(VirtualKeyShort.ESCAPE);
         });
 
         Step("N4", "„Bouncer verwalten“ zeigt Netze, Geräte, Dateien und Skripte", () =>

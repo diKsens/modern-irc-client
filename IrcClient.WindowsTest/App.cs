@@ -34,7 +34,7 @@ internal sealed class App : IDisposable
         // Auf dem kleinen Bildschirm des Build-Rechners liegt sonst ein Teil der Knöpfe außerhalb.
         _window.Patterns.Window.PatternOrDefault?.SetWindowVisualState(WindowVisualState.Maximized);
         _window.SetForeground();
-        Wait.Until("die Oberfläche ist aufgebaut", () => TryFind("Einstellungen") is not null, 60);
+        Wait.Until("die Oberfläche ist aufgebaut", () => TryFind("InputBox") is not null, 60);
     }
 
     /// <summary>Schließt wie über das X, damit der Client speichert und sich abmeldet.</summary>
@@ -153,7 +153,10 @@ internal sealed class App : IDisposable
     public void Snapshot(string folder, string name)
     {
         Directory.CreateDirectory(folder);
-        using (var picture = Capture.Screen()) picture.ToFile(Path.Combine(folder, name + ".png"));
+        using (var picture = Capture.Screen())
+        {
+            picture.ToFile(Path.Combine(folder, name + ".png"));
+        }
         if (!IsRunning || _window is null) return;
         var tree = new StringBuilder();
         Dump(_window, 0, tree);
