@@ -74,7 +74,8 @@ internal sealed class Scenario(App app, Servers servers, string data, string out
             app.Sees("Darauf bitte reagieren");
             Hover("Darauf bitte reagieren");
             app.Click("Reagieren");
-            app.Click("Daumen hoch");
+            app.Type("SearchBox", "Daumen hoch");
+            app.Click("Daumen hoch", ControlType.Button);
             Mara.Expect("👍");
         });
 
@@ -181,7 +182,7 @@ internal sealed class Scenario(App app, Servers servers, string data, string out
 
         Step("N4", "„Bouncer verwalten“ zeigt Netze, Geräte, Dateien und Skripte", () =>
         {
-            app.RightClick(app.Find("testnetz (localhost)", ControlType.Button));
+            app.RightClick(app.Find("Testnetz", ControlType.Button));
             app.Click("Bouncer verwalten …");
             app.Sees("testnetz");
             foreach (var tab in new[] { "Geräte", "Dateien", "Skripte", "Netze" })
@@ -278,9 +279,7 @@ internal sealed class Scenario(App app, Servers servers, string data, string out
     {
         var line = app.Find(message);
         var box = line.BoundingRectangle;
-        FlaUI.Core.Input.Mouse.Position = new(box.X + Math.Min(40, box.Width / 2), box.Y + box.Height / 2);
-        FlaUI.Core.Input.Mouse.MoveBy(3, 0);
-        Thread.Sleep(600);
+        app.Hover(box.X + Math.Min(40, box.Width / 2), box.Y + box.Height / 2);
     }
 
     private string Value(string id) => app.Find(id).Patterns.Value.Pattern.Value.Value;

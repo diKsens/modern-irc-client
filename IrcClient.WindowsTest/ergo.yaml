@@ -33,7 +33,8 @@ accounts:
         allowed-by-default: true
         always-on: opt-in
 channels:
-    default-modes: +nt
+    # Ohne +t: Im Test ändert auch ein Nutzer ohne Rechte das Topic.
+    default-modes: +n
     registration:
         enabled: true
 datastore:

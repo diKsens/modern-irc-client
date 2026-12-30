@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
@@ -128,6 +129,26 @@ internal sealed class App : IDisposable
     {
         Type("InputBox", text);
         Press(VirtualKeyShort.ENTER);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern void mouse_event(uint flags, int dx, int dy, uint data, nuint extra);
+
+    /// <summary>
+    /// Führt die Maus auf eine Stelle. Das Versetzen allein meldet der Oberfläche nichts, erst eine Bewegung wie vom Gerät.
+    /// </summary>
+    public void Hover(int x, int y)
+    {
+        const uint Move = 0x0001;
+        Mouse.Position = new(x - 40, y);
+        Thread.Sleep(100);
+        for (var i = 0; i < 20; i++)
+        {
+            Mouse.Position = new(x - 40 + i * 2, y);
+            mouse_event(Move, 1, 0, 0, 0);
+            Thread.Sleep(20);
+        }
+        Thread.Sleep(600);
     }
 
     public void RightClick(AutomationElement element)
