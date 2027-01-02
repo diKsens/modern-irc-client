@@ -8,15 +8,15 @@ using Microsoft.UI.Xaml.Media;
 namespace IrcClient;
 
 /// <summary>
-/// Der Reiter "Skripte": Skripte des Bouncers ansehen, starten und anhalten, und wenn der Nutzer dafür freigeschaltet ist,
-/// hochladen, ändern und löschen.
+/// Der Reiter "Skripte": Skripte des Bouncers ansehen und für sich starten und anhalten, als Admin auch hochladen,
+/// ändern und löschen.
 /// </summary>
 public sealed partial class BouncerDialog
 {
     /// <summary>So viele Zeichen nimmt der Bouncer je Skript an.</summary>
     private const int MaxScriptLength = 100_000;
 
-    private sealed record RemoteScript(string Name, bool Active, string? Error);
+    private sealed record RemoteScript(string Name, bool Active, string? Error, bool Shared);
 
     private List<RemoteScript> _remote = [];
     /// <summary>Das Netz und die Datei im Editor.</summary>
@@ -218,7 +218,8 @@ public sealed partial class BouncerDialog
             if (answer.TryGetProperty("scripts", out var scripts) && scripts.ValueKind == JsonValueKind.Array)
                 _remote = [.. scripts.EnumerateArray().Select(s => new RemoteScript(
                     s.GetProperty("name").GetString() ?? "", s.GetProperty("active").GetBoolean(),
-                    s.TryGetProperty("error", out var error) ? error.GetString() : null))];
+                    s.TryGetProperty("error", out var error) ? error.GetString() : null,
+                    s.TryGetProperty("shared", out var shared) && shared.ValueKind == JsonValueKind.True))];
         }
 
         var wanted = select ?? _scriptFile ?? _remote.FirstOrDefault()?.Name;
@@ -244,7 +245,10 @@ public sealed partial class BouncerDialog
         _fillingScripts = true;
         _scriptList.Items.Clear();
         foreach (var script in _remote)
-            _scriptList.Items.Add(T("{0}  ({1})", script.Name, !script.Active ? T("angehalten") : script.Error is null ? T("läuft") : T("Fehler")));
+        {
+            var status = !script.Active ? T("angehalten") : script.Error is null ? T("läuft") : T("Fehler");
+            _scriptList.Items.Add(T("{0}  ({1})", script.Name, script.Shared ? T("{0}, für alle", status) : status));
+        }
         _scriptList.SelectedIndex = _remote.FindIndex(s => s.Name == select);
         _fillingScripts = false;
     }
@@ -284,7 +288,9 @@ public sealed partial class BouncerDialog
         var network = _network is not null;
         var script = Selected;
         _scriptHint.Text = !network ? "" : !supported ? T("Dieser Bouncer ist zu alt, um Skripte vom Client aus zu verwalten. Die Dateien legst du dort selbst ab.")
-            : !allowed ? T("Hochladen und Bearbeiten ist für dich nicht freigeschaltet, weil Skripte mit den Rechten des Bouncers laufen. Auf dem Server geht das mit: modern-irc-bouncer scripts bouncer.json <nutzer> on") : "";
+            : _state.Admin == false ? T("Skripte hinzufügen und ändern kann nur der Admin des Bouncers. Starten und anhalten kannst du sie für dich.")
+            : !allowed ? T("Hochladen und Bearbeiten ist für dich nicht freigeschaltet, weil Skripte mit den Rechten des Bouncers laufen. Auf dem Server geht das mit: modern-irc-bouncer scripts bouncer.json <nutzer> on")
+            : _state.Admin == true ? T("Hochgeladene Skripte stehen allen Nutzern zur Wahl. Jeder startet sie für sich.") : "";
         _scriptHint.Visibility = Ui.ShowText(_scriptHint.Text);
         // Ein älterer Bouncer nennt nur den Stand als Text.
         _scripts.Visibility = Ui.Show(network && !supported);
@@ -296,6 +302,8 @@ public sealed partial class BouncerDialog
         _delete.Visibility = Ui.Show(script is not null && allowed);
         _editor.Visibility = _saveScript.Visibility = Ui.Show(_scriptFile is not null);
         _saveScript.IsEnabled = ScriptDirty;
+        if (_delete.Flyout is Flyout { Content: Button confirm })
+            confirm.Content = script?.Shared == true ? T("Dieses Skript für alle Nutzer löschen") : T("Dieses Skript auf dem Bouncer löschen");
         if (script is not null)
         {
             var label = script.Active ? T("Anhalten") : T("Starten");

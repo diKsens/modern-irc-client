@@ -1427,5 +1427,13 @@
   "Über den Bouncer kommen neue Befehle auf Tasten oder neue Seiten für die Vorschau. Übernimm sie nur, wenn du sie selbst auf einem anderen Gerät angelegt hast.": "The bouncer brings new commands on keys or new sites for previews. Only apply them if you added them yourself on another device.",
   "Neues aus dem Abgleich": "New from sync",
   "Meinen Stand behalten": "Keep mine",
-  "Später": "Later"
+  "Später": "Later",
+  "Netz zur Auswahl": "Available network",
+  "Es gibt kein weiteres Netz zur Auswahl. Neue Netze legt der Admin des Bouncers an.": "There is no further network to choose from. New networks are added by the bouncer's admin.",
+  "Server und neue Netze legt der Admin des Bouncers fest.": "Servers and new networks are set by the bouncer's admin.",
+  "Netze, die du anlegst, stehen allen Nutzern des Bouncers zur Wahl.": "Networks you add can be chosen by all users of the bouncer.",
+  "{0}, für alle": "{0}, for everyone",
+  "Skripte hinzufügen und ändern kann nur der Admin des Bouncers. Starten und anhalten kannst du sie für dich.": "Only the bouncer's admin can add and change scripts. You can start and stop them for yourself.",
+  "Hochgeladene Skripte stehen allen Nutzern zur Wahl. Jeder startet sie für sich.": "Uploaded scripts are offered to all users. Everyone starts them for themselves.",
+  "Dieses Skript für alle Nutzer löschen": "Delete this script for all users"
 }

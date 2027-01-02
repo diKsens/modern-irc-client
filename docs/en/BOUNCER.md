@@ -8,10 +8,10 @@ A bouncer stays connected to the network for you and delivers what you missed wh
 
 Our own bouncer, [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer#readme), is still at an early stage. With it, right-click the network in the sidebar and choose "Manage bouncer …":
 
-- **Networks:** add, change, remove, reconnect, fallback servers, channels, auto-op and away. Saved passwords are never shown, only replaced or deleted.
+- **Networks:** add, change, remove, reconnect, fallback servers, channels, auto-op and away. Only the bouncer's admin adds new networks and sets server addresses; everyone else chooses from the admin's networks and enters their own nick, password and channels. Saved passwords are never shown, only replaced or deleted.
 - **Devices:** see paired devices, revoke them and create codes for new ones.
 - **Files:** whose files the bouncer accepts while no device is connected.
-- **Scripts:** start, stop and reload the scripts of the network. Users enabled for it on the server (`modern-irc-bouncer scripts bouncer.json <user> on`) can also upload (a file from the computer or one of their own scripts), create, edit and delete them. This is off by default because scripts run with the bouncer's rights. New scripts stay stopped until you start them.
+- **Scripts:** everyone can start, stop and reload scripts for themselves. Only the admin can upload (a file from the computer or one of their own scripts), create, edit and delete them, because scripts run with the bouncer's rights. Uploaded scripts are offered to all users and stay stopped until started. You become an admin on the server with `modern-irc-bouncer admin bouncer.json <user> on`.
 
 Every logged-in device may manage the bouncer.
 
