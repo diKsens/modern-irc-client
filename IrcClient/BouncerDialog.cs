@@ -29,6 +29,10 @@ public sealed partial class BouncerDialog : ContentDialog, ITallDialog
     private readonly SelectorBar _tabs = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly ComboBox _networks = new() { Header = T("Netz"), HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly Button _new = Sections.Button("\uE710", T("Neues Netz"));
+    /// <summary>Wer kein Admin ist, wählt ein neues Netz hier aus.</summary>
+    private readonly ComboBox _choice = new() { Header = T("Netz zur Auswahl"), HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly TextBlock _roleHint = Hint("");
+    private List<BouncerOffer> _offers = [];
     private readonly Grid _picker;
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Foreground = Ui.AlertBrush, IsTextSelectionEnabled = true };
     private readonly TextBlock _done = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
@@ -93,8 +97,10 @@ public sealed partial class BouncerDialog : ContentDialog, ITallDialog
             _filling = false;
             Fill(null);
             _tabs.SelectedItem = _tabs.Items[0];
-            _name.Focus(FocusState.Programmatic);
+            (Restricted ? (Control)_choice : _name).Focus(FocusState.Programmatic);
         };
+        AutomationProperties.SetName(_choice, T("Netz zur Auswahl"));
+        _choice.SelectionChanged += (_, _) => ApplyOffer();
         _new.VerticalAlignment = VerticalAlignment.Bottom;
         _picker = Stretched(_networks, _new);
 
@@ -164,7 +170,7 @@ public sealed partial class BouncerDialog : ContentDialog, ITallDialog
         foreach (var child in new UIElement[]
         {
             _status,
-            Sections.Card(T("Server"), _name, Columns(_host, _port), _tls, _fallbacks, Hint(T("Ein + vor dem Port heißt TLS. Die Ersatzserver kommen der Reihe nach dran, wenn der erste nicht antwortet."))),
+            Sections.Card(T("Server"), _roleHint, _choice, _name, Columns(_host, _port), _tls, _fallbacks, Hint(T("Ein + vor dem Port heißt TLS. Die Ersatzserver kommen der Reihe nach dran, wenn der erste nicht antwortet."))),
             Sections.Card(T("Anmeldung"), Columns(_nick, _realName), Columns(_account, _accountPassword), _dropAccountPassword, _serverPassword, _dropServerPassword),
             Sections.Card(T("Operator und Abwesenheit"), _autoOp, Columns(_opService, _opText), _away, _awayText, _keepNick),
             _addEntry, Sections.Buttons(_save, _reconnect, _remove), _channelPart,
@@ -216,6 +222,8 @@ public sealed partial class BouncerDialog : ContentDialog, ITallDialog
         _new.Visibility = Ui.Show(tab == 0);
         _error.Visibility = _done.Visibility = Visibility.Collapsed;
         _scroller?.ChangeView(null, 0, null, disableAnimation: true);
+        // Nach "Neues Netz" gehören die anderen Reiter wieder zu einem vorhandenen.
+        if (tab != 0 && _network is null && _state.Networks.Count > 0) _networks.SelectedIndex = 0;
     }
 
     /// <param name="select">Name des Netzes, das danach gewählt sein soll.</param>
@@ -270,7 +278,44 @@ public sealed partial class BouncerDialog : ContentDialog, ITallDialog
         _addEntry.Visibility = Ui.Show(network is null && _addToClient is not null);
         _reconnect.Visibility = _remove.Visibility = _channelPart.Visibility = _status.Visibility = Ui.Show(network is not null);
         _save.Content = network is null ? T("Netz anlegen") : T("Speichern");
+        ShowRole();
         FillLists();
+    }
+
+    private bool Restricted => _state.Admin == false;
+
+    /// <summary>Was nur der Admin ändern darf, ist für alle anderen gesperrt.</summary>
+    private void ShowRole()
+    {
+        var choosing = Restricted && _network is null;
+        foreach (var field in new Control[] { _name, _host, _port, _tls, _fallbacks }) field.IsEnabled = !Restricted;
+        _name.Visibility = Ui.Show(!choosing);
+        // Schon gewählte Netze stehen nicht noch einmal zur Wahl.
+        _offers = [.. (_state.Available ?? []).Where(o => _state.Networks.All(n => !n.Name.Equals(o.Name, StringComparison.OrdinalIgnoreCase)))];
+        _choice.Visibility = Ui.Show(choosing && _offers.Count > 0);
+        _roleHint.Text = choosing && _offers.Count == 0 ? T("Es gibt kein weiteres Netz zur Auswahl. Neue Netze legt der Admin des Bouncers an.")
+            : Restricted ? T("Server und neue Netze legt der Admin des Bouncers fest.")
+            : _state.Admin == true && _network is null ? T("Netze, die du anlegst, stehen allen Nutzern des Bouncers zur Wahl.") : "";
+        _roleHint.Visibility = Ui.ShowText(_roleHint.Text);
+        _save.IsEnabled = !choosing || _offers.Count > 0;
+        if (!choosing) return;
+        _choice.Items.Clear();
+        foreach (var offer in _offers) _choice.Items.Add(offer.Name);
+        _choice.SelectedIndex = _offers.Count > 0 ? 0 : -1;
+        ApplyOffer();
+    }
+
+    private void ApplyOffer()
+    {
+        if (_choice.SelectedIndex is var i && (i < 0 || i >= _offers.Count)) return;
+        var offer = _offers[_choice.SelectedIndex];
+        _name.Text = offer.Name;
+        _host.Text = offer.Host;
+        _port.Text = $"{offer.Port}";
+        _tls.IsChecked = offer.Tls;
+        _fallbacks.Text = string.Join('\n', (offer.Fallbacks ?? []).Select(f => $"{f.Host}:{(f.Tls ? "+" : "")}{f.Port}"));
+        _opService.Text = offer.OpService;
+        _opText.Text = offer.OpText;
     }
 
     /// <summary>Alles, was nicht zum Formular gehört.</summary>
@@ -365,6 +410,9 @@ public sealed partial class BouncerDialog : ContentDialog, ITallDialog
         var before = _network is { } old ? Settings(old) : [];
         foreach (var (key, value) in form)
             if (isNew || JsonSerializer.Serialize(value) != JsonSerializer.Serialize(before[key])) request[key] = value;
+        // Bei einem gewählten Netz nimmt der Bouncer die Adresse selbst.
+        if (isNew && Restricted)
+            foreach (var key in new[] { "host", "port", "tls", "fallbacks" }) request.Remove(key);
         if (!isNew && name != _network!.Name) request["newName"] = name;
         var moved = !isNew && new[] { "host", "port", "tls", "fallbacks" }.Any(request.ContainsKey);
         // Ohne Angabe bleibt das gespeicherte Passwort, leer löscht es.

@@ -38,8 +38,13 @@ public sealed record BouncerNetwork
     public List<BouncerFile> Files { get; init; } = [];
 }
 
+/// <summary>Ein Netz, das ein Admin des Bouncers zur Auswahl stellt.</summary>
+public sealed record BouncerOffer(string Name, string Host, int Port, bool Tls, List<BouncerEndpoint>? Fallbacks = null, string OpService = "ChanServ", string OpText = "OP $chan");
+
 /// <param name="ManageScripts">Ob der Nutzer Skripte hochladen und ändern darf. Null bei einem Bouncer, der das noch nicht kann.</param>
-public sealed record BouncerState(List<BouncerNetwork> Networks, List<BouncerDevice> Devices, bool? ManageScripts = null);
+/// <param name="Admin">Ob der Nutzer Netze frei anlegen darf, sonst wählt er aus <paramref name="Available"/>. Null bei einem Bouncer ohne diese Rolle.</param>
+public sealed record BouncerState(List<BouncerNetwork> Networks, List<BouncerDevice> Devices, bool? ManageScripts = null, bool? Admin = null,
+    List<BouncerOffer>? Available = null);
 
 /// <summary>
 /// Verwaltung des eigenen Bouncers. Fragen und Antworten sind JSON in privaten Nachrichten an "*modernirc",

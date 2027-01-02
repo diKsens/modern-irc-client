@@ -8,10 +8,10 @@ Ein Bouncer bleibt für dich mit dem Netz verbunden und liefert beim nächsten V
 
 Unser eigener Bouncer, [modern-irc-bouncer](https://github.com/diKsens/modern-irc-bouncer/blob/main/README.de.md), ist noch in einem frühen Stand. Bei ihm öffnet ein Rechtsklick auf das Netz in der Seitenleiste „Bouncer verwalten …“:
 
-- **Netze:** hinzufügen, ändern, entfernen, neu verbinden, Ersatzserver, Channels, Auto-OP und Abwesenheit. Gespeicherte Passwörter werden nie angezeigt, nur ersetzt oder gelöscht.
+- **Netze:** hinzufügen, ändern, entfernen, neu verbinden, Ersatzserver, Channels, Auto-OP und Abwesenheit. Neue Netze und Serveradressen legt nur der Admin des Bouncers fest, alle anderen wählen aus dessen Netzen und geben eigenen Nick, Passwort und Channels an. Gespeicherte Passwörter werden nie angezeigt, nur ersetzt oder gelöscht.
 - **Geräte:** gekoppelte Geräte ansehen, sperren und Codes für neue erzeugen.
 - **Dateien:** von wem der Bouncer Dateien annimmt, während kein Gerät verbunden ist.
-- **Skripte:** Skripte des Netzes starten, anhalten und neu laden. Wer auf dem Server dafür freigeschaltet ist (`modern-irc-bouncer scripts bouncer.json <nutzer> on`), kann sie auch hochladen (eine Datei vom Rechner oder eines der eigenen Skripte), neu anlegen, bearbeiten und löschen. Die Freigabe ist ab Werk aus, weil Skripte mit den Rechten des Bouncers laufen. Neue Skripte bleiben angehalten, bis du sie startest.
+- **Skripte:** Jeder kann Skripte für sich starten, anhalten und neu laden. Hochladen (eine Datei vom Rechner oder eines der eigenen Skripte), Anlegen, Bearbeiten und Löschen kann nur der Admin, weil Skripte mit den Rechten des Bouncers laufen. Hochgeladene Skripte stehen allen Nutzern zur Wahl und bleiben angehalten, bis man sie startet. Admin wird man auf dem Server mit `modern-irc-bouncer admin bouncer.json <nutzer> on`.
 
 Jedes angemeldete Gerät darf den Bouncer verwalten.
 

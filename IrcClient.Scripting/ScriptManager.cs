@@ -64,14 +64,26 @@ public sealed class ScriptManager(string folder, SynchronizationContext ui, Func
 
     public string Folder { get; } = folder;
 
+    /// <summary>Zweiter Ordner für Skripte, die sich mehrere teilen. Eine gleichnamige Datei in <see cref="Folder"/> geht vor.</summary>
+    public string? SharedFolder { get; init; }
+
     internal TimeSpan TimeLimit { get; init; } = TimeSpan.FromSeconds(5);
 
     /// <summary>Ein Skript hat einen Fehler gemeldet oder die Skripte wurden neu geladen.</summary>
     public event Action? Changed;
 
-    public IReadOnlyList<string> Files() => Directory.Exists(Folder)
-        ? [.. Directory.EnumerateFiles(Folder).Where(f => LanguageOf(f) is not null).Select(f => Path.GetFileName(f)!).Order(StringComparer.OrdinalIgnoreCase)]
+    public IReadOnlyList<string> Files() =>
+        [.. FilesIn(Folder).Union(SharedFolder is null ? [] : FilesIn(SharedFolder), StringComparer.Ordinal).Order(StringComparer.OrdinalIgnoreCase)];
+
+    private static IEnumerable<string> FilesIn(string folder) => Directory.Exists(folder)
+        ? Directory.EnumerateFiles(folder).Where(f => LanguageOf(f) is not null).Select(f => Path.GetFileName(f)!)
         : [];
+
+    private string PathOf(string file)
+    {
+        var own = Path.Combine(Folder, file);
+        return SharedFolder is null || File.Exists(own) ? own : Path.Combine(SharedFolder, file);
+    }
 
     public string? ErrorOf(string file) => _errors.GetValueOrDefault(file);
 
@@ -88,7 +100,7 @@ public sealed class ScriptManager(string folder, SynchronizationContext ui, Func
         foreach (var file in Files().Where(f => !disabled.Contains(f, StringComparer.OrdinalIgnoreCase)))
         {
             string source;
-            try { source = File.ReadAllText(Path.Combine(Folder, file)); }
+            try { source = File.ReadAllText(PathOf(file)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 _errors[file] = ex.Message;
